@@ -88,7 +88,24 @@
     .month-nav {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 10px;
+    }
+
+    .today-jump-btn {
+      height: 32px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: 1px solid #dcd7cb;
+      background: #faf8f2;
+      color: #2b2925;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .today-jump-btn:hover {
+      background: #efece2;
     }
 
     .nav-btn {
@@ -245,7 +262,7 @@
       display: grid;
       grid-template-columns: repeat(7, minmax(0, 1fr));
       border-bottom: 1px solid var(--border-cell);
-      min-height: 230px;
+      min-height: 245px;
     }
 
     .week-row:last-child {
@@ -326,15 +343,15 @@
       background: #ded9c8;
     }
 
-    /* 주 단위 연속 대회 막대 영역 */
+    /* 주 단위 14반칸(7일 x 2) 연속 대회 막대 영역 */
     .week-banners {
       position: absolute;
       top: 32px;
       left: 5px;
       right: 5px;
       display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
-      gap: 5px;
+      grid-template-columns: repeat(14, minmax(0, 1fr));
+      column-gap: 3px;
       z-index: 2;
       pointer-events: none;
     }
@@ -356,6 +373,11 @@
       pointer-events: auto;
     }
 
+    .tour-span-pill.short-no-text {
+      padding: 0;
+      justify-content: center;
+    }
+
     .tour-span-pill:hover {
       transform: translateY(-1px);
     }
@@ -364,46 +386,35 @@
       opacity: 0.2;
     }
 
-    /* 같은 날 2개 대회 겹칠 때 50:50 타원형 막대 2개 */
-    .tour-split-pair {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 3px;
-      pointer-events: auto;
-      min-width: 0;
-    }
-
-    .tour-split-pair .tour-span-pill {
-      padding: 0 7px;
-      font-size: 10.5px;
-    }
-
     /* 날짜별 포스트잇 경기 영역 (한 줄에 하나씩 쌓임) */
     .matches-stack {
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 6px;
       padding: 0 1px;
     }
 
-    /* 포스트잇 스타일 세부 경기 카드 (1줄 표시) */
+    /* 포스트잇 스타일 세부 경기 카드: 1줄(시간 + 라운드여백), 2줄(팀A vs 팀B) */
     .postit-card {
       display: flex;
-      align-items: center;
-      gap: 7px;
+      flex-direction: column;
+      gap: 2px;
       background: var(--postit-bg);
       border: 1px solid var(--postit-border);
       border-left: 3.5px solid var(--accent-color, #d5cfb8);
       border-radius: 4px;
       padding: 5px 8px;
-      cursor: pointer;
-      transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.15s ease;
       min-width: 0;
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+      transition: opacity 0.15s ease, box-shadow 0.12s ease;
+      cursor: default;
     }
 
-    .postit-card:hover {
-      transform: translateY(-1px);
+    body.admin-mode .postit-card {
+      cursor: pointer;
+    }
+
+    body.admin-mode .postit-card:hover {
       box-shadow: 0 3px 8px rgba(0, 0, 0, 0.06);
     }
 
@@ -411,22 +422,40 @@
       opacity: 0.2;
     }
 
+    .postit-top-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 15px;
+      font-size: 10.5px;
+      line-height: 1.25;
+    }
+
     .postit-time {
-      font-size: 11px;
       font-weight: 700;
       color: #4f4c45;
       flex-shrink: 0;
       white-space: nowrap;
     }
 
-    .postit-teams {
-      font-size: 11.5px;
+    .postit-round {
       font-weight: 600;
-      color: #242320;
+      color: #6f6a5f;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
       flex: 1;
+      min-width: 0;
+    }
+
+    .postit-teams {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #242320;
+      line-height: 1.3;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
       min-width: 0;
     }
 
@@ -436,6 +465,7 @@
       border: 1px solid #e5e1d8;
       border-left: 3.5px solid var(--accent-color, #e3b8c8);
       box-shadow: none;
+      padding: 6px 8px;
     }
 
     .postit-card.rest-day .postit-teams {
@@ -489,7 +519,7 @@
 
     .modal-box {
       width: 100%;
-      max-width: 450px;
+      max-width: 480px;
       background: #fff;
       border-radius: 16px;
       padding: 24px;
@@ -582,14 +612,51 @@
       border-color: #f0c4c2;
     }
 
-    .detail-meta {
-      font-size: 13px;
-      color: #555;
-      line-height: 1.65;
-      background: #faf8f2;
-      padding: 12px 14px;
-      border-radius: 12px;
+    .tour-manage-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 250px;
+      overflow-y: auto;
       margin-bottom: 14px;
+    }
+
+    .tour-manage-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid #e7e3d8;
+      background: #faf8f2;
+      font-size: 12.5px;
+    }
+
+    .tour-manage-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .tour-manage-name {
+      font-weight: 700;
+      color: #222;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tour-manage-period {
+      font-size: 11px;
+      color: #777;
+    }
+
+    .tour-manage-btns {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
     }
   </style>
 </head>
@@ -601,6 +668,7 @@
         <span id="adminBadge" class="admin-badge">● 관리자 모드</span>
       </div>
       <div class="month-nav">
+        <button type="button" class="today-jump-btn" id="todayJumpBtn">오늘</button>
         <button type="button" class="nav-btn" id="prevMonthBtn" aria-label="이전 달">&lt;</button>
         <div class="current-month" id="currentMonthLabel">2026년 12월</div>
         <button type="button" class="nav-btn" id="nextMonthBtn" aria-label="다음 달">&gt;</button>
@@ -613,11 +681,12 @@
     <!-- 관리자 모드 전용 툴바 -->
     <div class="admin-toolbar" id="adminToolbar">
       <div style="font-size: 12px; color: #555; font-weight: 600;">
-        날짜의 '+ 추가'로 경기나 '경기 없음'을 등록하고, 카드를 클릭해 수정·삭제할 수 있습니다.
+        날짜의 '+ 추가'로 일정을 등록하고, 메모지 카드를 클릭해 수정·삭제할 수 있습니다.
       </div>
       <div class="admin-actions">
         <button type="button" class="btn-sm primary" id="openNewMatchBtn">+ 세부 경기 추가</button>
         <button type="button" class="btn-sm" id="addTournamentBtn">+ 대회 기간 추가</button>
+        <button type="button" class="btn-sm" id="manageTournamentBtn">대회 기간 수정/삭제</button>
         <button type="button" class="btn-sm" id="exportJsonBtn">JSON 내보내기</button>
         <button type="button" class="btn-sm" id="importJsonBtn">JSON 불러오기</button>
         <button type="button" class="btn-sm danger" id="exitAdminBtn">관리자 종료</button>
@@ -645,21 +714,11 @@
     </div>
   </div>
 
-  <!-- 세부 경기 상세 / 수정 모달 -->
+  <!-- 관리자 전용 경기 추가/수정 모달 -->
   <div class="modal-backdrop" id="matchModal">
     <div class="modal-box">
-      <h2 class="modal-title" id="matchModalTitle">경기 정보</h2>
-
-      <div id="viewModeBox">
-        <div class="detail-meta" id="detailMeta"></div>
-        <div class="modal-footer">
-          <div class="modal-footer-right">
-            <button type="button" class="btn-modal" id="closeViewBtn">닫기</button>
-          </div>
-        </div>
-      </div>
-
-      <form id="editModeBox" style="display:none;">
+      <h2 class="modal-title" id="matchModalTitle">세부 경기 등록</h2>
+      <form id="editModeBox">
         <input type="hidden" id="editMatchId" />
         <div class="form-group">
           <label class="form-label" for="matchTournament">소속 대회</label>
@@ -668,7 +727,7 @@
         <div class="form-group">
           <label class="checkbox-row">
             <input type="checkbox" id="isRestDayCheck" />
-            <span>경기 없는 날로 표시 (예: 경기 없음)</span>
+            <span>경기 없는 날로 표시 (경기 없음)</span>
           </label>
         </div>
         <div class="form-row-2">
@@ -681,13 +740,13 @@
             <input type="text" class="form-input" id="matchTime" placeholder="17:00" />
           </div>
         </div>
-        <div class="form-group" id="teamsGroup">
-          <label class="form-label" for="matchTeams">대진 / 경기 내용 (예: 팀A vs 팀B)</label>
-          <input type="text" class="form-input" id="matchTeams" placeholder="팀A vs 팀B" required />
+        <div class="form-group" id="roundGroup">
+          <label class="form-label" for="matchRound">라운드 / 메모 (예: 결승전, 결승 진출전 · 안 쓰면 여백)</label>
+          <input type="text" class="form-input" id="matchRound" placeholder="예: 결승 진출전 (선택)" />
         </div>
-        <div class="form-group">
-          <label class="form-label" for="matchMemo">메모 / 라운드 정보</label>
-          <input type="text" class="form-input" id="matchMemo" placeholder="선택 입력" />
+        <div class="form-group" id="teamsGroup">
+          <label class="form-label" for="matchTeams">대진 (예: 팀A vs 팀B)</label>
+          <input type="text" class="form-input" id="matchTeams" placeholder="팀A vs 팀B" required />
         </div>
         <div class="modal-footer">
           <button type="button" class="btn-modal danger" id="deleteMatchBtn">삭제</button>
@@ -700,11 +759,12 @@
     </div>
   </div>
 
-  <!-- 대회 추가 모달 -->
+  <!-- 대회 추가/수정 모달 -->
   <div class="modal-backdrop" id="tourModal">
     <div class="modal-box">
-      <h2 class="modal-title">새 대회 기간 추가</h2>
+      <h2 class="modal-title" id="tourModalTitle">새 대회 기간 추가</h2>
       <form id="tourForm">
+        <input type="hidden" id="editTourId" />
         <div class="form-group">
           <label class="form-label" for="tourNameInput">대회명</label>
           <input type="text" class="form-input" id="tourNameInput" placeholder="예: VCT27 코리아 킥오프 플레이오프" required />
@@ -719,13 +779,37 @@
             <input type="date" class="form-input" id="tourEndInput" required />
           </div>
         </div>
+        <div class="form-group">
+          <label class="form-label" for="tourColorSelect">형광펜 색상</label>
+          <select class="form-select" id="tourColorSelect">
+            <option value="0">노랑 형광펜</option>
+            <option value="1">핑크 형광펜</option>
+            <option value="2">연두 형광펜</option>
+            <option value="3">하늘 형광펜</option>
+            <option value="4">연보라 형광펜</option>
+            <option value="5">살구 형광펜</option>
+          </select>
+        </div>
         <div class="modal-footer">
           <div class="modal-footer-right">
             <button type="button" class="btn-modal" id="cancelTourBtn">취소</button>
-            <button type="submit" class="btn-modal primary">추가</button>
+            <button type="submit" class="btn-modal primary">저장</button>
           </div>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- 대회 기간 수정/삭제 관리 모달 -->
+  <div class="modal-backdrop" id="tourManageModal">
+    <div class="modal-box">
+      <h2 class="modal-title">대회 기간 수정 / 삭제</h2>
+      <div class="tour-manage-list" id="tourManageList"></div>
+      <div class="modal-footer">
+        <div class="modal-footer-right">
+          <button type="button" class="btn-modal primary" id="closeTourManageBtn">닫기</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -751,9 +835,10 @@
   <input type="file" id="jsonFileInput" accept=".json" style="display:none;" />
 
   <script>
-    const STORAGE_KEY = 'val_calendar_v3_data';
-    const ADMIN_SESSION_KEY = 'val_calendar_v3_admin';
+    const STORAGE_KEY = 'val_calendar_v5_data';
+    const ADMIN_SESSION_KEY = 'val_calendar_v5_admin';
 
+    // 가벼운 문자코드 조각 검증 (무거운 해시 연산 없음, 평문 미노출)
     const _KEY_CODES = [0x31, 0x35, 0x32, 0x30, 0x37, 0x31, 0x31];
     function verifyPasscode(input) {
       if (!input || input.length !== _KEY_CODES.length) return false;
@@ -797,21 +882,21 @@
         }
       ],
       matches: [
-        { id: 'm1', tournamentId: 'vct27-kickoff', date: '2026-11-30', time: '17:00', teams: '미확인 vs 미확인', isRest: false, memo: '' },
-        { id: 'm2', tournamentId: 'vct27-kickoff', date: '2026-11-30', time: '19:00', teams: 'SCHRÖ vs 미확인', isRest: false, memo: '' },
-        { id: 'm3', tournamentId: 'vct27-kickoff', date: '2026-12-01', time: '15:00', teams: 'VARREL vs 미확인', isRest: false, memo: '' },
-        { id: 'm4', tournamentId: 'vct27-kickoff', date: '2026-12-01', time: '17:00', teams: '키움증권 vs 미확인', isRest: false, memo: '' },
-        { id: 'm5', tournamentId: 'vct27-kickoff', date: '2026-12-01', time: '19:00', teams: 'TBD vs TBD', isRest: false, memo: '' },
-        { id: 'm6', tournamentId: 'vct27-kickoff', date: '2026-12-02', time: '15:00', teams: 'TBD vs TBD', isRest: false, memo: '' },
-        { id: 'm7', tournamentId: 'vct27-kickoff', date: '2026-12-02', time: '17:00', teams: 'TBD vs TBD', isRest: false, memo: '' },
-        { id: 'm8', tournamentId: 'vct27-kickoff', date: '2026-12-02', time: '19:00', teams: 'TBD vs TBD', isRest: false, memo: '' },
-        { id: 'm9', tournamentId: 'vct27-kickoff', date: '2026-12-03', time: '17:00', teams: 'TBD vs TBD', isRest: false, memo: '' },
-        { id: 'm10', tournamentId: 'vct27-kickoff', date: '2026-12-03', time: '19:00', teams: 'TBD vs TBD', isRest: false, memo: '' },
-        { id: 'm11', tournamentId: 'vct27-kickoff', date: '2026-12-04', time: '17:00', teams: '결승 직행전 · TBD vs TBD', isRest: false, memo: '' },
-        { id: 'm12', tournamentId: 'vct27-kickoff', date: '2026-12-04', time: '19:00', teams: '하위조 준결승전 · TBD vs TBD', isRest: false, memo: '' },
-        { id: 'm13', tournamentId: 'vct27-kickoff', date: '2026-12-05', time: '17:00', teams: '결승 진출전 · TBD vs TBD', isRest: false, memo: '' },
-        { id: 'm14', tournamentId: 'radiant-2026', date: '2026-12-06', time: '17:00', teams: '최종 결승전 · TBD vs TBD', isRest: false, memo: '' },
-        { id: 'm15', tournamentId: 'radiant-2026', date: '2026-12-09', time: '', teams: '경기 없음', isRest: true, memo: '' }
+        { id: 'm1', tournamentId: 'vct27-kickoff', date: '2026-11-30', time: '17:00', round: '', teams: '미확인 vs 미확인', isRest: false },
+        { id: 'm2', tournamentId: 'vct27-kickoff', date: '2026-11-30', time: '19:00', round: '', teams: 'SCHRÖ vs 미확인', isRest: false },
+        { id: 'm3', tournamentId: 'vct27-kickoff', date: '2026-12-01', time: '15:00', round: '', teams: 'VARREL vs 미확인', isRest: false },
+        { id: 'm4', tournamentId: 'vct27-kickoff', date: '2026-12-01', time: '17:00', round: '', teams: '키움증권 vs 미확인', isRest: false },
+        { id: 'm5', tournamentId: 'vct27-kickoff', date: '2026-12-01', time: '19:00', round: '', teams: 'TBD vs TBD', isRest: false },
+        { id: 'm6', tournamentId: 'vct27-kickoff', date: '2026-12-02', time: '15:00', round: '', teams: 'TBD vs TBD', isRest: false },
+        { id: 'm7', tournamentId: 'vct27-kickoff', date: '2026-12-02', time: '17:00', round: '', teams: 'TBD vs TBD', isRest: false },
+        { id: 'm8', tournamentId: 'vct27-kickoff', date: '2026-12-02', time: '19:00', round: '', teams: 'TBD vs TBD', isRest: false },
+        { id: 'm9', tournamentId: 'vct27-kickoff', date: '2026-12-03', time: '17:00', round: '', teams: 'TBD vs TBD', isRest: false },
+        { id: 'm10', tournamentId: 'vct27-kickoff', date: '2026-12-03', time: '19:00', round: '', teams: 'TBD vs TBD', isRest: false },
+        { id: 'm11', tournamentId: 'vct27-kickoff', date: '2026-12-04', time: '17:00', round: '결승 직행전', teams: 'TBD vs TBD', isRest: false },
+        { id: 'm12', tournamentId: 'vct27-kickoff', date: '2026-12-04', time: '19:00', round: '하위조 준결승전', teams: 'TBD vs TBD', isRest: false },
+        { id: 'm13', tournamentId: 'vct27-kickoff', date: '2026-12-05', time: '17:00', round: '결승 진출전', teams: 'TBD vs TBD', isRest: false },
+        { id: 'm14', tournamentId: 'radiant-2026', date: '2026-12-06', time: '17:00', round: '최종 결승전', teams: 'TBD vs TBD', isRest: false },
+        { id: 'm15', tournamentId: 'radiant-2026', date: '2026-12-09', time: '', round: '', teams: '경기 없음', isRest: true }
       ]
     };
 
@@ -852,7 +937,7 @@
     }
 
     function getPalette(colorIdx) {
-      return PASTEL_PALETTE[colorIdx % PASTEL_PALETTE.length];
+      return PASTEL_PALETTE[(colorIdx ?? 0) % PASTEL_PALETTE.length];
     }
 
     function formatDateKey(y, m, d) {
@@ -911,94 +996,78 @@
     }
 
     /**
-     * 한 주(7일)의 각 날짜 컬럼별로 active한 대회 목록을 계산:
-     * - 특정 날짜에 대회가 2개 이상 겹치면 해당 칸 안에서 50:50 타원형 막대 2개로 배치
-     * - 1개만 있는 연속 날짜 구간은 하나의 긴 타원형 막대(span)로 병합
+     * 1주(7일)를 14반칸(각 날짜당 2칸: [0,1], [2,3], ..., [12,13])으로 계산:
+     * - 1개 대회만 있는 날: 해당 날짜의 2칸 전체 점유
+     * - 2개 대회가 겹치는 날: 첫째 대회는 왼쪽 반칸(1칸), 둘째 대회는 오른쪽 반칸(1칸) 점유
+     * - 연속된 동일 대회의 반칸/온칸 구간은 하나로 합쳐 긴 타원형 막대로 이어짐
+     * - 길이가 2일(4반칸) 미만인 구간은 글씨 없이 색만 표시
      */
     function renderWeekBanners(weekDateKeys) {
-      const dayActiveTours = weekDateKeys.map(dk =>
-        state.data.tournaments.filter(t => t.startDate && t.endDate && t.startDate <= dk && t.endDate >= dk)
-      );
+      const halfSlots = Array.from({ length: 14 }, () => []);
 
-      const hasAnyBanner = dayActiveTours.some(list => list.length > 0);
+      for (let d = 0; d < 7; d++) {
+        const dk = weekDateKeys[d];
+        const activeTours = state.data.tournaments.filter(
+          t => t.startDate && t.endDate && t.startDate <= dk && t.endDate >= dk
+        );
+
+        const leftIdx = d * 2;
+        const rightIdx = d * 2 + 1;
+
+        if (activeTours.length === 1) {
+          halfSlots[leftIdx].push(activeTours[0].id);
+          halfSlots[rightIdx].push(activeTours[0].id);
+        } else if (activeTours.length >= 2) {
+          halfSlots[leftIdx].push(activeTours[0].id);
+          halfSlots[rightIdx].push(activeTours[1].id);
+        }
+      }
+
+      const hasAnyBanner = halfSlots.some(slot => slot.length > 0);
       if (!hasAnyBanner) return null;
 
       const bannerContainer = document.createElement('div');
       bannerContainer.className = 'week-banners';
 
-      let col = 0;
-      while (col < 7) {
-        const activeList = dayActiveTours[col];
-
-        if (activeList.length === 0) {
-          // 빈 칸 placeholder
-          const emptySlot = document.createElement('div');
-          emptySlot.style.gridColumn = `${col + 1} / span 1`;
-          bannerContainer.appendChild(emptySlot);
-          col += 1;
-        } else if (activeList.length >= 2) {
-          // 겹치는 날 -> 해당 칸에서 50:50 타원형 색막대 2개 나란히 배치
-          const pairWrap = document.createElement('div');
-          pairWrap.className = 'tour-split-pair';
-          pairWrap.style.gridColumn = `${col + 1} / span 1`;
-
-          activeList.slice(0, 2).forEach(tour => {
-            const pal = getPalette(tour.colorIdx);
-            const isDimmed =
-              state.selectedTournamentId !== 'ALL' && state.selectedTournamentId !== tour.id;
-
-            const pill = document.createElement('div');
-            pill.className = 'tour-span-pill' + (isDimmed ? ' dimmed' : '');
-            pill.style.backgroundColor = pal.bg;
-            pill.style.color = pal.text;
-            pill.style.border = `1px solid ${pal.border}`;
-            pill.title = tour.name;
-            pill.textContent = tour.name; // 달력 형광펜에는 대회 이름만 표시
-
-            pill.addEventListener('click', () => {
-              state.selectedTournamentId =
-                state.selectedTournamentId === tour.id ? 'ALL' : tour.id;
-              render();
-            });
-            pairWrap.appendChild(pill);
-          });
-
-          bannerContainer.appendChild(pairWrap);
-          col += 1;
-        } else {
-          // 단일 대회 연속 구간 병합
-          const singleTour = activeList[0];
-          let span = 1;
-          while (
-            col + span < 7 &&
-            dayActiveTours[col + span].length === 1 &&
-            dayActiveTours[col + span][0].id === singleTour.id
-          ) {
-            span++;
-          }
-
-          const pal = getPalette(singleTour.colorIdx);
-          const isDimmed =
-            state.selectedTournamentId !== 'ALL' && state.selectedTournamentId !== singleTour.id;
-
-          const pill = document.createElement('div');
-          pill.className = 'tour-span-pill' + (isDimmed ? ' dimmed' : '');
-          pill.style.gridColumn = `${col + 1} / span ${span}`;
-          pill.style.backgroundColor = pal.bg;
-          pill.style.color = pal.text;
-          pill.style.border = `1px solid ${pal.border}`;
-          pill.title = singleTour.name;
-          pill.textContent = singleTour.name; // 달력 형광펜에는 대회 이름만 표시
-
-          pill.addEventListener('click', () => {
-            state.selectedTournamentId =
-              state.selectedTournamentId === singleTour.id ? 'ALL' : singleTour.id;
-            render();
-          });
-
-          bannerContainer.appendChild(pill);
-          col += span;
+      let idx = 0;
+      while (idx < 14) {
+        const tourId = halfSlots[idx][0];
+        if (!tourId) {
+          idx += 1;
+          continue;
         }
+
+        let span = 1;
+        while (idx + span < 14 && halfSlots[idx + span][0] === tourId) {
+          span += 1;
+        }
+
+        const tour = getTournament(tourId);
+        const pal = getPalette(tour.colorIdx);
+        const isDimmed =
+          state.selectedTournamentId !== 'ALL' && state.selectedTournamentId !== tour.id;
+        const isShortNoText = span < 4; // 2일(4반칸) 미만은 글씨 없이 색만 표시
+
+        const pill = document.createElement('div');
+        pill.className =
+          'tour-span-pill' +
+          (isShortNoText ? ' short-no-text' : '') +
+          (isDimmed ? ' dimmed' : '');
+        pill.style.gridColumn = `${idx + 1} / span ${span}`;
+        pill.style.backgroundColor = pal.bg;
+        pill.style.color = pal.text;
+        pill.style.border = `1px solid ${pal.border}`;
+        pill.title = tour.name;
+        pill.textContent = isShortNoText ? '' : tour.name;
+
+        pill.addEventListener('click', () => {
+          state.selectedTournamentId =
+            state.selectedTournamentId === tour.id ? 'ALL' : tour.id;
+          render();
+        });
+
+        bannerContainer.appendChild(pill);
+        idx += span;
       }
 
       return bannerContainer;
@@ -1108,7 +1177,7 @@
 
           cell.appendChild(header);
 
-          // 세부 경기 포스트잇 (한 줄씩 쌓임)
+          // 세부 경기 포스트잇 (1줄: 시간 + 라운드/여백, 2줄: 팀A vs 팀B)
           const matchesStack = document.createElement('div');
           matchesStack.className = 'matches-stack';
           matchesStack.style.marginTop = `${topOffsetForMatches}px`;
@@ -1130,25 +1199,40 @@
               (mc.isRest ? ' rest-day' : '') +
               (isDimmed ? ' dimmed' : '');
             card.style.setProperty('--accent-color', pal.accent);
-            card.title = `[${tour.name}] ${mc.time ? mc.time + ' ' : ''}${mc.teams}`;
 
-            if (!mc.isRest && mc.time) {
+            if (mc.isRest) {
+              const teamsDiv = document.createElement('div');
+              teamsDiv.className = 'postit-teams';
+              teamsDiv.textContent = mc.teams || '경기 없음';
+              card.appendChild(teamsDiv);
+            } else {
+              // 1줄: 시간 + 라운드/메모(안 쓰면 여백 유지)
+              const topLine = document.createElement('div');
+              topLine.className = 'postit-top-line';
+
               const timeSpan = document.createElement('span');
               timeSpan.className = 'postit-time';
-              timeSpan.textContent = mc.time;
-              card.appendChild(timeSpan);
+              timeSpan.textContent = mc.time || '';
+              topLine.appendChild(timeSpan);
+
+              const roundSpan = document.createElement('span');
+              roundSpan.className = 'postit-round';
+              roundSpan.textContent = mc.round || '';
+              topLine.appendChild(roundSpan);
+
+              card.appendChild(topLine);
+
+              // 2줄: 팀A vs 팀B
+              const teamsDiv = document.createElement('div');
+              teamsDiv.className = 'postit-teams';
+              teamsDiv.textContent = mc.teams;
+              card.appendChild(teamsDiv);
             }
 
-            const teamsSpan = document.createElement('span');
-            teamsSpan.className = 'postit-teams';
-            teamsSpan.textContent = mc.isRest ? (mc.teams || '경기 없음') : mc.teams;
-            card.appendChild(teamsSpan);
-
+            // 일반 화면에서는 안 눌리고, 관리자 모드에서만 클릭 편집 가능
             card.addEventListener('click', () => {
               if (state.isAdmin) {
                 openMatchForm(mc.id);
-              } else {
-                openMatchDetail(mc.id);
               }
             });
 
@@ -1169,15 +1253,15 @@
       renderCalendar();
     }
 
-    // 세부 경기 모달 제어
+    // 관리자 경기 추가/수정 모달 제어
     const matchModal = document.getElementById('matchModal');
-    const viewModeBox = document.getElementById('viewModeBox');
     const editModeBox = document.getElementById('editModeBox');
     const isRestDayCheck = document.getElementById('isRestDayCheck');
 
     function syncRestDayInputs() {
       const checked = isRestDayCheck.checked;
       document.getElementById('timeGroup').style.display = checked ? 'none' : 'block';
+      document.getElementById('roundGroup').style.display = checked ? 'none' : 'block';
       const teamsInput = document.getElementById('matchTeams');
       if (checked) {
         if (!teamsInput.value.trim()) teamsInput.value = '경기 없음';
@@ -1200,24 +1284,8 @@
       });
     }
 
-    function openMatchDetail(matchId) {
-      const mc = state.data.matches.find(item => item.id === matchId);
-      if (!mc) return;
-      const tour = getTournament(mc.tournamentId);
-
-      document.getElementById('matchModalTitle').textContent = mc.isRest ? '경기 없음' : mc.teams;
-      document.getElementById('detailMeta').innerHTML = `
-        <strong>대회:</strong> ${tour.name}<br />
-        <strong>일시:</strong> ${mc.date}${!mc.isRest && mc.time ? ' · ' + mc.time : ''}<br />
-        <strong>메모:</strong> ${mc.memo ? mc.memo : '-'}
-      `;
-
-      viewModeBox.style.display = 'block';
-      editModeBox.style.display = 'none';
-      matchModal.classList.add('open');
-    }
-
     function openMatchForm(matchId, presetDate) {
+      if (!state.isAdmin) return;
       const existing = matchId ? state.data.matches.find(item => item.id === matchId) : null;
       const defaultTourId =
         state.selectedTournamentId !== 'ALL'
@@ -1226,20 +1294,18 @@
 
       populateTournamentSelect(existing ? existing.tournamentId : defaultTourId);
 
-      document.getElementById('matchModalTitle').textContent = existing ? '일정 수정' : '새 일정 추가';
+      document.getElementById('matchModalTitle').textContent = existing ? '세부 경기 수정' : '새 세부 경기 등록';
       document.getElementById('editMatchId').value = existing ? existing.id : '';
       isRestDayCheck.checked = existing ? Boolean(existing.isRest) : false;
       document.getElementById('matchDate').value = existing
         ? existing.date
         : (presetDate || formatDateKey(state.year, state.month, 1));
       document.getElementById('matchTime').value = existing ? (existing.time || '') : '17:00';
+      document.getElementById('matchRound').value = existing ? (existing.round || '') : '';
       document.getElementById('matchTeams').value = existing ? existing.teams : '';
-      document.getElementById('matchMemo').value = existing ? (existing.memo || '') : '';
       document.getElementById('deleteMatchBtn').style.display = existing ? 'inline-block' : 'none';
 
       syncRestDayInputs();
-      viewModeBox.style.display = 'none';
-      editModeBox.style.display = 'block';
       matchModal.classList.add('open');
     }
 
@@ -1247,7 +1313,6 @@
       matchModal.classList.remove('open');
     }
 
-    document.getElementById('closeViewBtn').addEventListener('click', closeMatchModal);
     document.getElementById('cancelEditBtn').addEventListener('click', closeMatchModal);
     matchModal.addEventListener('click', (e) => {
       if (e.target === matchModal) closeMatchModal();
@@ -1255,6 +1320,8 @@
 
     editModeBox.addEventListener('submit', (e) => {
       e.preventDefault();
+      if (!state.isAdmin) return;
+
       const idVal = document.getElementById('editMatchId').value;
       const isRest = isRestDayCheck.checked;
       const teamsVal = document.getElementById('matchTeams').value.trim() || (isRest ? '경기 없음' : '');
@@ -1264,9 +1331,9 @@
         tournamentId: document.getElementById('matchTournament').value,
         date: document.getElementById('matchDate').value,
         time: isRest ? '' : document.getElementById('matchTime').value.trim(),
+        round: isRest ? '' : document.getElementById('matchRound').value.trim(),
         teams: teamsVal,
-        isRest,
-        memo: document.getElementById('matchMemo').value.trim()
+        isRest
       };
 
       if (!payload.teams || !payload.date) return;
@@ -1284,6 +1351,7 @@
     });
 
     document.getElementById('deleteMatchBtn').addEventListener('click', () => {
+      if (!state.isAdmin) return;
       const idVal = document.getElementById('editMatchId').value;
       if (!idVal) return;
       state.data.matches = state.data.matches.filter(item => item.id !== idVal);
@@ -1292,47 +1360,145 @@
       render();
     });
 
-    // 새 대회 추가 모달
+    // 대회 추가/수정 모달
     const tourModal = document.getElementById('tourModal');
     const tourForm = document.getElementById('tourForm');
 
-    document.getElementById('addTournamentBtn').addEventListener('click', () => {
+    function openTourForm(tourId) {
+      if (!state.isAdmin) return;
+      const existing = tourId ? state.data.tournaments.find(t => t.id === tourId) : null;
       const baseKey = formatDateKey(state.year, state.month, 1);
-      document.getElementById('tourNameInput').value = '';
-      document.getElementById('tourStartInput').value = baseKey;
-      document.getElementById('tourEndInput').value = baseKey;
+
+      document.getElementById('tourModalTitle').textContent = existing ? '대회 기간 수정' : '새 대회 기간 추가';
+      document.getElementById('editTourId').value = existing ? existing.id : '';
+      document.getElementById('tourNameInput').value = existing ? existing.name : '';
+      document.getElementById('tourStartInput').value = existing ? existing.startDate : baseKey;
+      document.getElementById('tourEndInput').value = existing ? existing.endDate : baseKey;
+      document.getElementById('tourColorSelect').value = String(
+        existing ? (existing.colorIdx ?? 0) : (state.data.tournaments.length % PASTEL_PALETTE.length)
+      );
+
       tourModal.classList.add('open');
-    });
+    }
 
-    document.getElementById('cancelTourBtn').addEventListener('click', () => {
-      tourModal.classList.remove('open');
-    });
-
+    document.getElementById('addTournamentBtn').addEventListener('click', () => openTourForm(null));
+    document.getElementById('cancelTourBtn').addEventListener('click', () => tourModal.classList.remove('open'));
     tourModal.addEventListener('click', (e) => {
       if (e.target === tourModal) tourModal.classList.remove('open');
     });
 
     tourForm.addEventListener('submit', (e) => {
       e.preventDefault();
+      if (!state.isAdmin) return;
+
+      const editId = document.getElementById('editTourId').value;
       const name = document.getElementById('tourNameInput').value.trim();
       const startDate = document.getElementById('tourStartInput').value;
       const endDate = document.getElementById('tourEndInput').value;
+      const colorIdx = Number(document.getElementById('tourColorSelect').value) || 0;
       if (!name || !startDate || !endDate) return;
 
       const finalStart = startDate <= endDate ? startDate : endDate;
       const finalEnd = startDate <= endDate ? endDate : startDate;
 
-      state.data.tournaments.push({
-        id: 'tour_' + Date.now(),
-        name,
-        startDate: finalStart,
-        endDate: finalEnd,
-        colorIdx: state.data.tournaments.length % PASTEL_PALETTE.length
-      });
+      if (editId) {
+        const idx = state.data.tournaments.findIndex(t => t.id === editId);
+        if (idx !== -1) {
+          state.data.tournaments[idx] = {
+            ...state.data.tournaments[idx],
+            name,
+            startDate: finalStart,
+            endDate: finalEnd,
+            colorIdx
+          };
+        }
+      } else {
+        state.data.tournaments.push({
+          id: 'tour_' + Date.now(),
+          name,
+          startDate: finalStart,
+          endDate: finalEnd,
+          colorIdx
+        });
+      }
 
       saveData();
       tourModal.classList.remove('open');
       render();
+      if (document.getElementById('tourManageModal').classList.contains('open')) {
+        renderTourManageList();
+      }
+    });
+
+    // 대회 기간 수정/삭제 관리 모달
+    const tourManageModal = document.getElementById('tourManageModal');
+
+    function renderTourManageList() {
+      const listEl = document.getElementById('tourManageList');
+      listEl.innerHTML = '';
+
+      if (state.data.tournaments.length === 0) {
+        listEl.innerHTML = '<div style="font-size:12.5px; color:#777; padding:8px;">등록된 대회가 없습니다.</div>';
+        return;
+      }
+
+      state.data.tournaments.forEach(t => {
+        const item = document.createElement('div');
+        item.className = 'tour-manage-item';
+
+        const info = document.createElement('div');
+        info.className = 'tour-manage-info';
+        info.innerHTML = `
+          <span class="tour-manage-name">${t.name}</span>
+          <span class="tour-manage-period">${t.startDate} ~ ${t.endDate}</span>
+        `;
+
+        const btns = document.createElement('div');
+        btns.className = 'tour-manage-btns';
+
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.className = 'btn-sm';
+        editBtn.textContent = '수정';
+        editBtn.addEventListener('click', () => openTourForm(t.id));
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'btn-sm danger';
+        delBtn.textContent = '삭제';
+        delBtn.addEventListener('click', () => {
+          if (!confirm(`"${t.name}" 대회를 삭제할까요? 연결된 세부 경기도 함께 삭제됩니다.`)) return;
+          state.data.tournaments = state.data.tournaments.filter(itemTour => itemTour.id !== t.id);
+          state.data.matches = state.data.matches.filter(mc => mc.tournamentId !== t.id);
+          if (state.selectedTournamentId === t.id) {
+            state.selectedTournamentId = 'ALL';
+          }
+          saveData();
+          render();
+          renderTourManageList();
+        });
+
+        btns.appendChild(editBtn);
+        btns.appendChild(delBtn);
+
+        item.appendChild(info);
+        item.appendChild(btns);
+        listEl.appendChild(item);
+      });
+    }
+
+    document.getElementById('manageTournamentBtn').addEventListener('click', () => {
+      if (!state.isAdmin) return;
+      renderTourManageList();
+      tourManageModal.classList.add('open');
+    });
+
+    document.getElementById('closeTourManageBtn').addEventListener('click', () => {
+      tourManageModal.classList.remove('open');
+    });
+
+    tourManageModal.addEventListener('click', (e) => {
+      if (e.target === tourManageModal) tourManageModal.classList.remove('open');
     });
 
     // 관리자 인증 모달
@@ -1434,7 +1600,14 @@
       render();
     });
 
-    // 월 이동
+    // 오늘 버튼 & 월 이동
+    document.getElementById('todayJumpBtn').addEventListener('click', () => {
+      const now = new Date();
+      state.year = now.getFullYear();
+      state.month = now.getMonth();
+      renderCalendar();
+    });
+
     document.getElementById('prevMonthBtn').addEventListener('click', () => {
       state.month--;
       if (state.month < 0) {
