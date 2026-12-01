@@ -52,7 +52,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 18px;
+      margin-bottom: 20px;
     }
 
     .title-wrap {
@@ -133,50 +133,6 @@
       color: #222;
       min-width: 112px;
       text-align: center;
-    }
-
-    /* 상단 대회 필터 칩 */
-    .filter-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 18px;
-    }
-
-    .filter-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      border: 1px solid transparent;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      user-select: none;
-    }
-
-    .filter-chip.all-chip {
-      background: #f2f0e8;
-      color: #444;
-      border-color: #e2dfd5;
-    }
-
-    .filter-chip.all-chip.active {
-      background: #222;
-      color: #fff;
-      border-color: #222;
-    }
-
-    .filter-chip.dimmed {
-      opacity: 0.4;
-    }
-
-    .filter-chip.selected {
-      box-shadow: 0 0 0 2px rgba(34, 34, 34, 0.22);
-      transform: translateY(-1px);
     }
 
     /* 관리자 툴바 */
@@ -675,9 +631,6 @@
       </div>
     </div>
 
-    <!-- 상단 대회 필터 칩 -->
-    <div class="filter-bar" id="filterBar"></div>
-
     <!-- 관리자 모드 전용 툴바 -->
     <div class="admin-toolbar" id="adminToolbar">
       <div style="font-size: 12px; color: #555; font-weight: 600;">
@@ -835,12 +788,10 @@
   <input type="file" id="jsonFileInput" accept=".json" style="display:none;" />
 
   <script>
-    // 고정 저장 키 (새 코드에서도 기존 데이터 유지)
     const STORAGE_KEY = 'val_calendar_data';
     const LEGACY_KEYS = ['val_calendar_v5_data', 'val_calendar_v4_data', 'val_calendar_v3_data'];
     const ADMIN_SESSION_KEY = 'val_calendar_admin_session';
 
-    // 가벼운 문자코드 조각 검증 (무거운 해시 연산 없음, 평문 미노출)
     const _KEY_CODES = [0x31, 0x35, 0x32, 0x30, 0x37, 0x31, 0x31];
     function verifyPasscode(input) {
       if (!input || input.length !== _KEY_CODES.length) return false;
@@ -938,7 +889,7 @@
 
     let state = {
       year: 2026,
-      month: 11, // 2026년 12월
+      month: 11,
       selectedTournamentId: 'ALL',
       isAdmin: sessionStorage.getItem(ADMIN_SESSION_KEY) === '1',
       data: loadData()
@@ -964,53 +915,11 @@
       return `${y}-${mm}-${dd}`;
     }
 
-    function shortDate(dateStr) {
-      if (!dateStr) return '';
-      const parts = dateStr.split('-');
-      if (parts.length !== 3) return dateStr;
-      return `${Number(parts[1])}/${Number(parts[2])}`;
-    }
-
     function applyAdminUI() {
       document.body.classList.toggle('admin-mode', state.isAdmin);
       document.getElementById('adminBadge').classList.toggle('active', state.isAdmin);
       document.getElementById('adminToolbar').classList.toggle('active', state.isAdmin);
       sessionStorage.setItem(ADMIN_SESSION_KEY, state.isAdmin ? '1' : '0');
-    }
-
-    function renderFilters() {
-      const bar = document.getElementById('filterBar');
-      bar.innerHTML = '';
-
-      const allChip = document.createElement('button');
-      allChip.type = 'button';
-      allChip.className = 'filter-chip all-chip' + (state.selectedTournamentId === 'ALL' ? ' active' : '');
-      allChip.textContent = '전체 보기';
-      allChip.addEventListener('click', () => {
-        state.selectedTournamentId = 'ALL';
-        render();
-      });
-      bar.appendChild(allChip);
-
-      state.data.tournaments.forEach(t => {
-        const pal = getPalette(t.colorIdx);
-        const isSelected = state.selectedTournamentId === t.id;
-        const isDimmed = state.selectedTournamentId !== 'ALL' && !isSelected;
-
-        const chip = document.createElement('button');
-        chip.type = 'button';
-        chip.className = 'filter-chip' + (isSelected ? ' selected' : '') + (isDimmed ? ' dimmed' : '');
-        chip.style.backgroundColor = pal.bg;
-        chip.style.color = pal.text;
-        chip.style.borderColor = pal.border;
-        chip.textContent = `${t.name} · ${shortDate(t.startDate)}–${shortDate(t.endDate)}`;
-
-        chip.addEventListener('click', () => {
-          state.selectedTournamentId = isSelected ? 'ALL' : t.id;
-          render();
-        });
-        bar.appendChild(chip);
-      });
     }
 
     function renderWeekBanners(weekDateKeys) {
@@ -1256,7 +1165,6 @@
 
     function render() {
       applyAdminUI();
-      renderFilters();
       renderCalendar();
     }
 
@@ -1370,9 +1278,13 @@
     // 대회 추가/수정 모달
     const tourModal = document.getElementById('tourModal');
     const tourForm = document.getElementById('tourForm');
+    const tourManageModal = document.getElementById('tourManageModal');
 
     function openTourForm(tourId) {
       if (!state.isAdmin) return;
+      // 대회 수정 목록 창이 열려 있다면 먼저 닫아서 겹치지 않게 처리
+      tourManageModal.classList.remove('open');
+
       const existing = tourId ? state.data.tournaments.find(t => t.id === tourId) : null;
       const baseKey = formatDateKey(state.year, state.month, 1);
 
@@ -1432,14 +1344,9 @@
       saveData();
       tourModal.classList.remove('open');
       render();
-      if (document.getElementById('tourManageModal').classList.contains('open')) {
-        renderTourManageList();
-      }
     });
 
     // 대회 기간 수정/삭제 관리 모달
-    const tourManageModal = document.getElementById('tourManageModal');
-
     function renderTourManageList() {
       const listEl = document.getElementById('tourManageList');
       listEl.innerHTML = '';
