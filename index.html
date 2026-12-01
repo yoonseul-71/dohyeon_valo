@@ -708,7 +708,7 @@
 
     <div class="footer-bar">
       <span class="footer-notice">
-        본 사이트는 편의성을 위해 정리된 사이트로 모든 대회 일정이 정리되어 있진 않습니다.
+        본 사이트는 편의성을 위해 정리된 사이트로 모든 대회 일정이 정리되어 있진 않습니다
       </span>
       <span class="creator-sig" id="creatorSig" title="관리자 인증">made by 윤슬ツ</span>
     </div>
@@ -835,8 +835,10 @@
   <input type="file" id="jsonFileInput" accept=".json" style="display:none;" />
 
   <script>
-    const STORAGE_KEY = 'val_calendar_v5_data';
-    const ADMIN_SESSION_KEY = 'val_calendar_v5_admin';
+    // 고정 저장 키 (새 코드에서도 기존 데이터 유지)
+    const STORAGE_KEY = 'val_calendar_data';
+    const LEGACY_KEYS = ['val_calendar_v5_data', 'val_calendar_v4_data', 'val_calendar_v3_data'];
+    const ADMIN_SESSION_KEY = 'val_calendar_admin_session';
 
     // 가벼운 문자코드 조각 검증 (무거운 해시 연산 없음, 평문 미노출)
     const _KEY_CODES = [0x31, 0x35, 0x32, 0x30, 0x37, 0x31, 0x31];
@@ -900,6 +902,40 @@
       ]
     };
 
+    function parseValidData(raw) {
+      if (!raw) return null;
+      try {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.tournaments) && Array.isArray(parsed.matches)) {
+          return parsed;
+        }
+      } catch {
+        return null;
+      }
+      return null;
+    }
+
+    function loadData() {
+      const current = parseValidData(localStorage.getItem(STORAGE_KEY));
+      if (current) return current;
+
+      for (const oldKey of LEGACY_KEYS) {
+        const legacy = parseValidData(localStorage.getItem(oldKey));
+        if (legacy) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(legacy));
+          return legacy;
+        }
+      }
+
+      const initial = structuredClone(DEFAULT_DATA);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
+      return initial;
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
+    }
+
     let state = {
       year: 2026,
       month: 11, // 2026년 12월
@@ -907,24 +943,6 @@
       isAdmin: sessionStorage.getItem(ADMIN_SESSION_KEY) === '1',
       data: loadData()
     };
-
-    function loadData() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(DEFAULT_DATA);
-        const parsed = JSON.parse(raw);
-        if (!Array.isArray(parsed.tournaments) || !Array.isArray(parsed.matches)) {
-          return structuredClone(DEFAULT_DATA);
-        }
-        return parsed;
-      } catch {
-        return structuredClone(DEFAULT_DATA);
-      }
-    }
-
-    function saveData() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
-    }
 
     function getTournament(id) {
       return state.data.tournaments.find(t => t.id === id) || {
@@ -995,13 +1013,6 @@
       });
     }
 
-    /**
-     * 1주(7일)를 14반칸(각 날짜당 2칸: [0,1], [2,3], ..., [12,13])으로 계산:
-     * - 1개 대회만 있는 날: 해당 날짜의 2칸 전체 점유
-     * - 2개 대회가 겹치는 날: 첫째 대회는 왼쪽 반칸(1칸), 둘째 대회는 오른쪽 반칸(1칸) 점유
-     * - 연속된 동일 대회의 반칸/온칸 구간은 하나로 합쳐 긴 타원형 막대로 이어짐
-     * - 길이가 2일(4반칸) 미만인 구간은 글씨 없이 색만 표시
-     */
     function renderWeekBanners(weekDateKeys) {
       const halfSlots = Array.from({ length: 14 }, () => []);
 
@@ -1046,7 +1057,7 @@
         const pal = getPalette(tour.colorIdx);
         const isDimmed =
           state.selectedTournamentId !== 'ALL' && state.selectedTournamentId !== tour.id;
-        const isShortNoText = span < 4; // 2일(4반칸) 미만은 글씨 없이 색만 표시
+        const isShortNoText = span < 4;
 
         const pill = document.createElement('div');
         pill.className =
@@ -1177,7 +1188,6 @@
 
           cell.appendChild(header);
 
-          // 세부 경기 포스트잇 (1줄: 시간 + 라운드/여백, 2줄: 팀A vs 팀B)
           const matchesStack = document.createElement('div');
           matchesStack.className = 'matches-stack';
           matchesStack.style.marginTop = `${topOffsetForMatches}px`;
@@ -1206,7 +1216,6 @@
               teamsDiv.textContent = mc.teams || '경기 없음';
               card.appendChild(teamsDiv);
             } else {
-              // 1줄: 시간 + 라운드/메모(안 쓰면 여백 유지)
               const topLine = document.createElement('div');
               topLine.className = 'postit-top-line';
 
@@ -1222,14 +1231,12 @@
 
               card.appendChild(topLine);
 
-              // 2줄: 팀A vs 팀B
               const teamsDiv = document.createElement('div');
               teamsDiv.className = 'postit-teams';
               teamsDiv.textContent = mc.teams;
               card.appendChild(teamsDiv);
             }
 
-            // 일반 화면에서는 안 눌리고, 관리자 모드에서만 클릭 편집 가능
             card.addEventListener('click', () => {
               if (state.isAdmin) {
                 openMatchForm(mc.id);
@@ -1534,7 +1541,7 @@
       }
     });
 
-    // PC: Alt + A / 모바일: made by 윤슬 1.2초 길게 누르기
+    // PC: Alt + A / 모바일: made by 윤슬ツ 1.2초 길게 누르기
     document.addEventListener('keydown', (e) => {
       if (e.altKey && e.key.toLowerCase() === 'a') {
         e.preventDefault();
