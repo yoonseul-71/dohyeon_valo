@@ -8,21 +8,26 @@
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <style>
         @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
-        /* 🖌️ STREAM STARTING SOON 느낌의 거친 붓터치 브러시 폰트 불러오기 */
-        @import url('https://fonts.googleapis.com/css2?family=Permanent+Marker&display=swap');
 
         body { font-family: 'Pretendard', sans-serif; }
-        
-        /* 타이틀 전용 붓터치 폰트 스타일 */
-        .brush-title {
-            font-family: 'Permanent Marker', cursive;
-        }
 
         /* 월 타이틀 전용 형광펜 하이라이트 */
         .hl-title {
             background: linear-gradient(180deg, transparent 56%, #fef08a 56%);
             padding: 0 6px;
             border-radius: 2px;
+        }
+
+        /* 상단 배너 타이틀 전용 형광펜 하이라이트 */
+        .hl-banner-yellow {
+            background: linear-gradient(180deg, transparent 58%, #fef08a 58%);
+            padding: 0 6px 2px 6px;
+            border-radius: 3px;
+        }
+        .hl-banner-pink {
+            background: linear-gradient(180deg, transparent 58%, #fecdd3 58%);
+            padding: 0 6px 2px 6px;
+            border-radius: 3px;
         }
 
         /* 카테고리 반쪽 형광펜 스타일 */
@@ -47,10 +52,11 @@
     <header class="w-full bg-[#EAECEF] border-b border-zinc-300/80 relative overflow-hidden shadow-sm">
         <div class="max-w-[1550px] mx-auto px-4 pt-6 pb-4 flex flex-row items-center justify-between gap-6">
             
-            <!-- 🖌️ 가로 한 줄로 표시되는 타이틀 영역 -->
+            <!-- 깔끔한 고딕 + 반쪽 형광펜 스타일 타이틀 -->
             <div class="text-left z-10 min-w-0 shrink-0">
-                <h1 class="brush-title text-5xl font-black tracking-wider text-black whitespace-nowrap drop-shadow-[0_1px_3px_rgba(0,0,0,0.1)]">
-                    DOHYEON <span class="text-red-600">CALENDAR</span>
+                <h1 class="text-4xl font-black tracking-tight text-zinc-900 whitespace-nowrap flex items-center gap-1.5">
+                    <span class="hl-banner-yellow">DOHYEON</span>
+                    <span class="hl-banner-pink text-red-600">CALENDAR</span>
                 </h1>
             </div>
             
@@ -440,7 +446,6 @@
         const PRESET_CATEGORIES = ['소통', '발로', '옵치', '롤', '마크', '종겜', '배그', '서든'];
 
         // 지정된 카테고리 색상 맵
-        // 소통-연회색 / 발로-분홍 / 옵치-주황 / 롤-하늘 / 마크-연두 / 종겜-보라 / 배그-살구 / 자유입력-민트 / 서든-연갈색
         const CATEGORY_HEX = {
             '소통': '#e4e4e7', // 연회색
             '발로': '#fbcfe8', // 분홍
@@ -796,7 +801,7 @@
                 const dayHasActiveMatch = activeCategory === 'ALL' || matchedSchedules.some(s => isScheduleHighlighted(s));
 
                 const cell = document.createElement('div');
-                let cellBaseClass = "min-h-[215px] border-r border-b border-zinc-200 p-2.5 flex flex-col justify-between transition cursor-pointer relative overflow-hidden ";
+                let cellBaseClass = "min-h-[215px] border-r border-b border-zinc-200 pt-2.5 px-2.5 pb-1.5 flex flex-col justify-between transition cursor-pointer relative overflow-hidden ";
                 let bgStyle = hasRestOrLongRest
                     ? "bg-[#F5F6F8] hover:bg-[#EEF0F3] text-zinc-600"
                     : "bg-white hover:bg-zinc-50/70";
@@ -930,7 +935,7 @@
                     cell.appendChild(restEl);
                 }
 
-                // 하단 빨간 강조 문구 (기본 하단 중앙정렬, 별도 아이콘 없음)
+                // 하단 빨간 강조 문구 (슬림하게 줄이고 바닥에 밀착)
                 const allAnniversaries = [];
                 matchedSchedules.forEach(s => {
                     if (s.anniversary && s.anniversary.trim() !== '') {
@@ -940,10 +945,10 @@
 
                 if (allAnniversaries.length > 0) {
                     const anniFooterContainer = document.createElement('div');
-                    anniFooterContainer.className = "w-full pt-1 mt-auto border-t border-zinc-200/80 text-center flex flex-col items-center gap-0.5 z-20";
+                    anniFooterContainer.className = "w-full pt-0.5 mt-auto border-t border-zinc-200/70 text-center flex flex-col items-center gap-0 z-20";
                     allAnniversaries.forEach(anni => {
                         const anniBadge = document.createElement('div');
-                        anniBadge.className = "text-xs font-extrabold text-red-600 truncate w-full text-center";
+                        anniBadge.className = "text-[10px] leading-tight font-bold text-red-600 truncate w-full text-center";
                         anniBadge.innerText = anni;
                         anniFooterContainer.appendChild(anniBadge);
                     });
@@ -991,7 +996,7 @@
                 if (allAnniversaries.length > 0) {
                     allAnniversaries.forEach(anni => {
                         const anniBox = document.createElement('div');
-                        anniBox.className = "w-full bg-red-50 border border-red-200 rounded-xl p-2.5 text-center text-red-600 font-extrabold text-sm";
+                        anniBox.className = "w-full bg-red-50 border border-red-200 rounded-xl p-2 text-center text-red-600 font-extrabold text-xs";
                         anniBox.innerText = anni;
                         body.appendChild(anniBox);
                     });
