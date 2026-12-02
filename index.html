@@ -18,16 +18,23 @@
             font-family: 'Permanent Marker', cursive;
         }
 
-        /* 형광펜 하이라이트 스타일 */
+        /* 월 타이틀 전용 형광펜 하이라이트 */
         .hl-title {
-            background: linear-gradient(180deg, transparent 54%, #fef08a 54%);
+            background: linear-gradient(180deg, transparent 56%, #fef08a 56%);
             padding: 0 6px;
-            border-radius: 3px;
-        }
-        .hl-text {
-            background: linear-gradient(180deg, transparent 60%, rgba(254, 240, 138, 0.85) 60%);
-            padding: 0 3px;
             border-radius: 2px;
+        }
+
+        /* 휴방 칸 대각선 스트라이프 배경 */
+        .rest-stripe {
+            background-color: #f4f4f6;
+            background-image: repeating-linear-gradient(
+                -45deg,
+                rgba(161, 161, 170, 0.14),
+                rgba(161, 161, 170, 0.14) 6px,
+                transparent 6px,
+                transparent 12px
+            );
         }
     </style>
 </head>
@@ -157,7 +164,7 @@
         
         <!-- 해당 달 카테고리 모음 & 연도/월 선택 바 -->
         <div class="flex flex-row items-center justify-between gap-4 mb-4 bg-[#EAECEF] p-3 rounded-xl border border-zinc-300/80 shadow-sm">
-            <!-- 현재 달에 작성된 카테고리만 동적 표시 -->
+            <!-- 현재 달에 작성된 카테고리만 동적 표시 (휴방 제외) -->
             <div id="category-filter-bar" class="flex flex-wrap items-center justify-start gap-2 text-xs font-extrabold text-zinc-800"></div>
 
             <!-- 연도/월 선택 박스 -->
@@ -167,31 +174,34 @@
             </div>
         </div>
 
-        <!-- 캘린더 본체 -->
-        <div class="bg-white text-zinc-900 rounded-2xl shadow-xl p-4 border border-zinc-200 w-full">
+        <!-- 캘린더 본체 (사진 구조 반영) -->
+        <div class="bg-white text-zinc-900 rounded-xl shadow-md p-5 border border-zinc-200 w-full">
             <!-- 상단 네비게이션 -->
-            <div class="flex justify-between items-center mb-4 px-2">
-                <button onclick="changeMonth(-1)" class="px-3.5 py-2 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 rounded-xl font-bold transition text-sm cursor-pointer border border-zinc-200">&lt; 이전달</button>
-                <div class="flex items-center gap-3">
-                    <h2 id="calendar-title" class="text-2xl font-black text-zinc-800 hl-title"></h2>
-                    <button onclick="goToday()" class="px-2.5 py-1 bg-red-50 text-red-600 border border-red-200 hover:bg-red-100 rounded-lg text-xs font-bold transition cursor-pointer">오늘</button>
+            <div class="flex justify-between items-start mb-5 px-1">
+                <button onclick="changeMonth(-1)" class="px-3.5 py-1.5 bg-white hover:bg-zinc-50 text-zinc-700 rounded-lg font-bold transition text-xs cursor-pointer border border-zinc-300 shadow-2xs">&lt; 이전달</button>
+                <div class="flex flex-col items-center">
+                    <div class="flex items-center gap-2.5">
+                        <h2 id="calendar-title" class="text-2xl font-black text-zinc-900 hl-title"></h2>
+                        <button onclick="goToday()" class="px-2 py-0.5 bg-red-50 text-red-600 border border-red-200 hover:bg-red-100 rounded text-[11px] font-bold transition cursor-pointer">오늘</button>
+                    </div>
+                    <p id="month-summary-text" class="text-xs text-zinc-500 font-medium mt-1"></p>
                 </div>
-                <button onclick="changeMonth(1)" class="px-3.5 py-2 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 rounded-xl font-bold transition text-sm cursor-pointer border border-zinc-200">다음달 &gt;</button>
+                <button onclick="changeMonth(1)" class="px-3.5 py-1.5 bg-white hover:bg-zinc-50 text-zinc-700 rounded-lg font-bold transition text-xs cursor-pointer border border-zinc-300 shadow-2xs">다음달 &gt;</button>
             </div>
 
             <!-- 요일 헤더 -->
-            <div class="grid grid-cols-7 gap-2 text-center font-bold text-zinc-600 text-sm mb-2">
-                <div class="text-red-600">일</div>
+            <div class="grid grid-cols-7 text-center font-bold text-zinc-500 text-xs border-b border-zinc-200 pb-2">
+                <div class="text-red-500">일</div>
                 <div>월</div>
                 <div>화</div>
                 <div>수</div>
                 <div>목</div>
                 <div>금</div>
-                <div class="text-blue-600">토</div>
+                <div>토</div>
             </div>
 
-            <!-- 날짜 그리드 -->
-            <div id="calendar-grid" class="grid grid-cols-7 gap-2"></div>
+            <!-- 날짜 그리드 (연결된 표/그리드 스타일) -->
+            <div id="calendar-grid" class="grid grid-cols-7 border-l border-zinc-200"></div>
         </div>
     </main>
 
@@ -429,65 +439,64 @@
         let currentYear = today.getFullYear();
         let currentMonth = today.getMonth();
 
-        // 개별 카테고리 고정 형광펜 컬러 정의 (2번째 캡처 톤 참고)
+        // 카테고리 라벨 전용 형광펜 컬러 (2번 사진 톤 참고)[cite: 10]
         const CATEGORY_STYLES = {
             '소통': {
-                pill: 'bg-[#dcfce7] text-[#166534] border-[#86efac]',
-                marker: 'linear-gradient(180deg, transparent 56%, #bbf7d0 56%)',
+                pill: 'bg-[#dcfce7] text-[#15803d] border-[#86efac]',
+                highlighter: 'bg-[#bbf7d0] text-[#14532d]',
                 dot: '#4ade80'
             },
             '발로': {
-                pill: 'bg-[#fef08a] text-[#713f12] border-[#fde047]',
-                marker: 'linear-gradient(180deg, transparent 56%, #fef08a 56%)',
-                dot: '#eab308'
+                pill: 'bg-[#ffe4e6] text-[#be123c] border-[#fda4af]',
+                highlighter: 'bg-[#fecdd3] text-[#881337]',
+                dot: '#fb7185'
             },
             '마크': {
-                pill: 'bg-[#e0f2fe] text-[#075985] border-[#7dd3fc]',
-                marker: 'linear-gradient(180deg, transparent 56%, #bae6fd 56%)',
+                pill: 'bg-[#e0f2fe] text-[#0369a1] border-[#7dd3fc]',
+                highlighter: 'bg-[#bae6fd] text-[#0c4a6e]',
                 dot: '#38bdf8'
             },
             '롤': {
-                pill: 'bg-[#dbeafe] text-[#1e40af] border-[#93c5fd]',
-                marker: 'linear-gradient(180deg, transparent 56%, #bfdbfe 56%)',
+                pill: 'bg-[#dbeafe] text-[#1d4ed8] border-[#93c5fd]',
+                highlighter: 'bg-[#bfdbfe] text-[#1e3a8a]',
                 dot: '#60a5fa'
             },
             '종겜': {
-                pill: 'bg-[#f3e8ff] text-[#6b21a8] border-[#d8b4fe]',
-                marker: 'linear-gradient(180deg, transparent 56%, #e9d5ff 56%)',
+                pill: 'bg-[#f3e8ff] text-[#7e22ce] border-[#d8b4fe]',
+                highlighter: 'bg-[#e9d5ff] text-[#581c87]',
                 dot: '#c084fc'
             },
             '옵치': {
-                pill: 'bg-[#ffedd5] text-[#9a3412] border-[#fdba74]',
-                marker: 'linear-gradient(180deg, transparent 56%, #fed7aa 56%)',
+                pill: 'bg-[#ffedd5] text-[#c2410c] border-[#fdba74]',
+                highlighter: 'bg-[#fed7aa] text-[#7c2d12]',
                 dot: '#fb923c'
             },
             '배그': {
-                pill: 'bg-[#fef9c3] text-[#854d0e] border-[#fde047]',
-                marker: 'linear-gradient(180deg, transparent 56%, #fef08a 56%)',
+                pill: 'bg-[#fef9c3] text-[#a16207] border-[#fde047]',
+                highlighter: 'bg-[#fef08a] text-[#713f12]',
                 dot: '#facc15'
             },
             '포나': {
-                pill: 'bg-[#ccfbf1] text-[#115e59] border-[#5eead4]',
-                marker: 'linear-gradient(180deg, transparent 56%, #99f6e4 56%)',
+                pill: 'bg-[#ccfbf1] text-[#0f766e] border-[#5eead4]',
+                highlighter: 'bg-[#99f6e4] text-[#134e4a]',
                 dot: '#2dd4bf'
             },
             '서든': {
-                pill: 'bg-[#fce7f3] text-[#9d174d] border-[#f9a8d4]',
-                marker: 'linear-gradient(180deg, transparent 56%, #fbcfe8 56%)',
+                pill: 'bg-[#fce7f3] text-[#be185d] border-[#f9a8d4]',
+                highlighter: 'bg-[#fbcfe8] text-[#831843]',
                 dot: '#f472b6'
             }
         };
 
         const DEFAULT_CAT_STYLE = {
             pill: 'bg-[#f4f4f5] text-[#27272a] border-[#d4d4d8]',
-            marker: 'linear-gradient(180deg, transparent 56%, #fef08a 56%)',
+            highlighter: 'bg-[#fef08a] text-[#18181b]',
             dot: '#a1a1aa'
         };
 
         function getMonthCategories(year, month) {
-            const prefix = `${year}-${String(month + 1).padStart(2, '0')}`;
+            const monthStart = `${year}-${String(month + 1).padStart(2, '0')}-01`;
             const monthEnd = `${year}-${String(month + 1).padStart(2, '0')}-${String(new Date(year, month + 1, 0).getDate()).padStart(2, '0')}`;
-            const monthStart = `${prefix}-01`;
 
             const found = new Set();
             for (let id in schedules) {
@@ -640,7 +649,7 @@
         };
 
         const ITEM_COLOR_MAP = {
-            default: "bg-white text-zinc-900 border-zinc-300",
+            default: "bg-white text-zinc-900 border-zinc-200",
             yellow: "bg-amber-100 text-amber-950 border-amber-300",
             orange: "bg-orange-100 text-orange-950 border-orange-300",
             pink: "bg-pink-100 text-pink-950 border-pink-300",
@@ -721,6 +730,37 @@
             return `${year}-${m}-${d}`;
         }
 
+        function updateMonthSummaryText(year, month, totalDays) {
+            const summaryEl = document.getElementById('month-summary-text');
+            if (!summaryEl) return;
+
+            let liveDays = 0;
+            let restDays = 0;
+
+            for (let day = 1; day <= totalDays; day++) {
+                const dateStr = formatDateStr(year, month, day);
+                let dayItems = [];
+                for (let id in schedules) {
+                    const item = schedules[id];
+                    const start = item.startDate;
+                    const end = item.endDate || item.startDate;
+                    if (dateStr >= start && dateStr <= end) {
+                        dayItems.push(item);
+                    }
+                }
+                if (dayItems.length === 0) continue;
+
+                const isRest = dayItems.some(s => s.type === 'rest' || s.type === 'longrest');
+                const hasBroadcast = dayItems.some(s => s.type !== 'rest' && s.type !== 'longrest' && (s.summary || s.game || s.desc));
+
+                if (isRest && !hasBroadcast) restDays++;
+                else if (hasBroadcast) liveDays++;
+                else if (isRest) restDays++;
+            }
+
+            summaryEl.innerText = `방송 ${liveDays}일 · 휴방 ${restDays}일`;
+        }
+
         function renderCalendar() {
             updateSelectBoxesUI();
             renderCategoryFilterBar();
@@ -733,9 +773,11 @@
             const firstDayIndex = new Date(currentYear, currentMonth, 1).getDay();
             const totalDays = new Date(currentYear, currentMonth + 1, 0).getDate();
 
+            updateMonthSummaryText(currentYear, currentMonth, totalDays);
+
             for (let i = 0; i < firstDayIndex; i++) {
                 const emptyCell = document.createElement('div');
-                emptyCell.className = "min-h-[225px] rounded-xl border border-transparent";
+                emptyCell.className = "min-h-[225px] border-r border-b border-zinc-200 bg-zinc-50/40";
                 grid.appendChild(emptyCell);
             }
 
@@ -759,10 +801,10 @@
                 const dayHasActiveMatch = activeCategory === 'ALL' || matchedSchedules.some(s => isScheduleHighlighted(s));
 
                 const cell = document.createElement('div');
-                let cellBaseClass = "min-h-[225px] rounded-2xl p-2.5 flex flex-col justify-between transition hover:shadow-md cursor-pointer relative overflow-hidden ";
+                let cellBaseClass = "min-h-[225px] border-r border-b border-zinc-200 p-2.5 flex flex-col justify-between transition hover:bg-zinc-50/70 cursor-pointer relative overflow-hidden ";
                 let bgStyle = hasRestOrLongRest
-                    ? "bg-zinc-100/90 border border-zinc-300 text-zinc-700 shadow-inner"
-                    : "bg-white border border-zinc-200";
+                    ? "rest-stripe text-zinc-700"
+                    : "bg-white";
 
                 if (activeCategory !== 'ALL' && !dayHasActiveMatch) {
                     bgStyle += " opacity-45";
@@ -778,37 +820,23 @@
                 topGroup.className = "w-full flex flex-col justify-start overflow-hidden z-10";
 
                 const topHeader = document.createElement('div');
-                topHeader.className = "flex items-center gap-1 mb-1.5 flex-wrap";
+                topHeader.className = "flex items-center gap-1.5 mb-2 flex-wrap";
 
                 const dayNumber = document.createElement('div');
                 if (isToday) {
-                    dayNumber.className = "text-sm font-bold w-6 h-6 flex items-center justify-center rounded-full shrink-0 bg-red-600 text-white shadow-sm";
+                    dayNumber.className = "text-sm font-extrabold w-6 h-6 flex items-center justify-center rounded-full shrink-0 bg-red-600 text-white";
                 } else if (isHoliday) {
-                    dayNumber.className = "text-sm font-bold w-6 h-6 flex items-center justify-center rounded-full shrink-0 text-red-600";
+                    dayNumber.className = "text-sm font-extrabold h-6 flex items-center justify-center shrink-0 text-red-500 px-0.5";
                 } else {
-                    dayNumber.className = "text-sm font-bold w-6 h-6 flex items-center justify-center rounded-full shrink-0 text-zinc-800";
+                    dayNumber.className = "text-sm font-extrabold h-6 flex items-center justify-center shrink-0 text-zinc-800 px-0.5";
                 }
                 dayNumber.innerText = day;
                 topHeader.appendChild(dayNumber);
 
-                if (matchedSchedules.length > 0) {
-                    const uniqueGames = [...new Set(matchedSchedules.map(s => s.game).filter(Boolean))];
-                    uniqueGames.forEach(gName => {
-                        const catStyle = CATEGORY_STYLES[gName] || DEFAULT_CAT_STYLE;
-                        const isCatDimmed = activeCategory !== 'ALL' && gName !== activeCategory;
-                        const gameBadge = document.createElement('span');
-                        gameBadge.className = `text-[10.5px] font-extrabold px-1.5 py-0.5 rounded-full border truncate max-w-[90px] transition ${catStyle.pill} ${
-                            isCatDimmed ? 'opacity-30' : 'opacity-100'
-                        }`;
-                        gameBadge.innerText = gName;
-                        topHeader.appendChild(gameBadge);
-                    });
-                }
-
                 topGroup.appendChild(topHeader);
 
                 const listContainer = document.createElement('div');
-                listContainer.className = "flex flex-col gap-1 overflow-hidden w-full";
+                listContainer.className = "flex flex-col gap-1.5 overflow-hidden w-full";
 
                 let validItemCount = 0;
                 matchedSchedules.forEach((sch) => {
@@ -819,22 +847,27 @@
                     if (sch.summary && sch.summary.trim() !== '') {
                         if (validItemCount < 5) {
                             const isDimmed = activeCategory !== 'ALL' && !isScheduleHighlighted(sch);
-                            const badge = document.createElement('div');
                             const customColorStyle = ITEM_COLOR_MAP[sch.color || 'default'] || ITEM_COLOR_MAP['default'];
-                            badge.className = `text-[13px] px-2 py-0.5 rounded font-bold truncate border shadow-2xs transition ${customColorStyle} ${
+
+                            const lineRow = document.createElement('div');
+                            lineRow.className = `text-[13px] px-1.5 py-0.5 rounded border leading-snug truncate transition ${customColorStyle} ${
                                 isDimmed ? 'opacity-30' : 'opacity-100'
                             }`;
-                            
-                            const gamePrefix = sch.game ? `[${sch.game}] ` : '';
-                            const textSpan = document.createElement('span');
-                            textSpan.innerText = `${gamePrefix}${sch.summary}`;
-                            if (sch.game && CATEGORY_STYLES[sch.game]) {
-                                textSpan.style.background = CATEGORY_STYLES[sch.game].marker;
-                                textSpan.style.padding = '0 2px';
-                                textSpan.style.borderRadius = '2px';
+
+                            if (sch.game && sch.game.trim() !== '') {
+                                const catStyle = CATEGORY_STYLES[sch.game] || DEFAULT_CAT_STYLE;
+                                const catSpan = document.createElement('span');
+                                catSpan.className = `inline-block text-[11px] font-extrabold px-1.5 py-0.2 rounded-xs mr-1.5 align-middle ${catStyle.highlighter}`;
+                                catSpan.innerText = sch.game;
+                                lineRow.appendChild(catSpan);
                             }
-                            badge.appendChild(textSpan);
-                            listContainer.appendChild(badge);
+
+                            const summarySpan = document.createElement('span');
+                            summarySpan.className = "font-semibold text-zinc-900 align-middle";
+                            summarySpan.innerText = sch.summary;
+                            lineRow.appendChild(summarySpan);
+
+                            listContainer.appendChild(lineRow);
                         }
                         validItemCount++;
                     }
@@ -842,7 +875,7 @@
 
                 if (validItemCount > 5) {
                     const moreBadge = document.createElement('div');
-                    moreBadge.className = "text-[9.5px] text-zinc-600 font-bold text-right mt-0.5";
+                    moreBadge.className = "text-[10px] text-zinc-500 font-bold text-right mt-0.5";
                     moreBadge.innerText = `+${validItemCount - 5}개 더보기`;
                     listContainer.appendChild(moreBadge);
                 }
@@ -855,19 +888,20 @@
                     const restText = restItem.type === 'longrest' ? '장기휴방' : '휴방';
                     const isRestDimmed = activeCategory !== 'ALL';
                     
-                    const centerRestEl = document.createElement('div');
-                    centerRestEl.className = `absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-zinc-700 z-0 pt-3 transition ${
+                    const restBadgeEl = document.createElement('div');
+                    restBadgeEl.className = `flex items-center gap-1.5 text-zinc-500 z-10 mt-1 transition ${
                         isRestDimmed ? 'opacity-30' : 'opacity-100'
                     }`;
-                    centerRestEl.innerHTML = `
-                        <svg class="w-8 h-8 mb-1 text-zinc-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    restBadgeEl.innerHTML = `
+                        <svg class="w-3.5 h-3.5 text-zinc-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-                            <path d="M19 3v4"></path>
-                            <path d="M21 5h-4"></path>
                         </svg>
-                        <span class="text-xs font-extrabold tracking-tight text-zinc-700 hl-text">${restText}</span>
+                        <span class="text-xs font-semibold">${restText}</span>
                     `;
-                    cell.appendChild(centerRestEl);
+                    if (validItemCount === 0) {
+                        restBadgeEl.classList.add('my-auto');
+                    }
+                    cell.appendChild(restBadgeEl);
                 }
 
                 const allAnniversaries = [];
@@ -879,11 +913,11 @@
 
                 if (allAnniversaries.length > 0) {
                     const anniFooterContainer = document.createElement('div');
-                    anniFooterContainer.className = "w-full pt-1.5 mt-auto border-t border-red-200 truncate text-center flex flex-col items-center gap-0.5 z-20";
+                    anniFooterContainer.className = "w-full pt-1.5 mt-auto border-t border-zinc-200 truncate text-left flex flex-col gap-0.5 z-20";
                     allAnniversaries.forEach(anni => {
                         const anniBadge = document.createElement('div');
-                        anniBadge.className = "text-[12.5px] font-extrabold text-red-600 truncate w-full text-center";
-                        anniBadge.innerText = anni;
+                        anniBadge.className = "text-[11.5px] font-bold text-rose-500 truncate w-full";
+                        anniBadge.innerText = `▣ ${anni}`;
                         anniFooterContainer.appendChild(anniBadge);
                     });
                     cell.appendChild(anniFooterContainer);
@@ -973,14 +1007,14 @@
                                     </span>
                                 ` : ''}
                                 ${s.game ? `
-                                    <span class="px-2 py-0.5 rounded font-extrabold border shadow-2xs ${catStyle ? catStyle.pill : 'bg-white text-zinc-900 border-zinc-300'}">
+                                    <span class="px-2 py-0.5 rounded font-extrabold shadow-2xs ${catStyle ? catStyle.highlighter : 'bg-white text-zinc-900 border border-zinc-300'}">
                                         ${s.game}
                                     </span>
                                 ` : ''}
                             </div>
                             ` : ''}
 
-                            ${displaySummary ? `<h4 class="font-extrabold text-base text-zinc-900 sm:pr-28"><span class="hl-text">${displaySummary}</span></h4>` : ''}
+                            ${displaySummary ? `<h4 class="font-extrabold text-base text-zinc-900 sm:pr-28">${displaySummary}</h4>` : ''}
                             ${s.desc ? `<p class="text-sm text-zinc-700 font-medium leading-relaxed whitespace-pre-line">${s.desc}</p>` : ''}
                             ${s.members ? `<div class="text-sm text-zinc-900 whitespace-pre-line bg-white p-3 rounded-lg border border-zinc-200 leading-relaxed font-semibold">${s.members}</div>` : ''}
                             ${linksHtml}
