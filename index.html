@@ -21,8 +21,23 @@
         /* 월 타이틀 전용 형광펜 하이라이트 */
         .hl-title {
             background: linear-gradient(180deg, transparent 56%, #fef08a 56%);
-            padding: 0 8px;
+            padding: 0 6px;
             border-radius: 2px;
+        }
+
+        /* 카테고리 반쪽 형광펜 스타일 */
+        .hl-half {
+            background: linear-gradient(180deg, transparent 52%, var(--hl-color, #e4e4e7) 52%);
+            padding: 0 4px 1px 4px;
+            border-radius: 2px;
+        }
+
+        /* 카테고리 풀 색칠 활성 상태 */
+        .hl-full {
+            background: var(--hl-color, #fef08a);
+            padding: 2px 8px;
+            border-radius: 4px;
+            color: #18181b;
         }
     </style>
 </head>
@@ -151,14 +166,14 @@
     <main class="max-w-[1550px] mx-auto px-4 pt-5 pb-0">
         
         <!-- 해당 달 카테고리 모음 & 연도/월 선택 바 -->
-        <div class="flex flex-row items-center justify-between gap-4 mb-4 bg-[#EAECEF] p-3 rounded-xl border border-zinc-300/80 shadow-sm">
+        <div class="flex flex-row items-center justify-between gap-4 mb-4 bg-[#F1F3F5] px-4 py-2.5 rounded-xl border border-zinc-200/90 shadow-2xs">
             <!-- 현재 달에 작성된 카테고리만 동적 표시 (휴방 제외) -->
-            <div id="category-filter-bar" class="flex flex-wrap items-center justify-start gap-2 text-sm font-extrabold text-zinc-800"></div>
+            <div id="category-filter-bar" class="flex flex-wrap items-center justify-start gap-5 text-[13px] font-extrabold text-zinc-800"></div>
 
             <!-- 연도/월 선택 박스 -->
             <div class="flex items-center gap-2 shrink-0">
-                <select id="year-select" onchange="onSelectYearMonth()" class="bg-white text-zinc-900 font-bold px-3 py-1.5 rounded-lg border border-zinc-300 text-sm focus:outline-none focus:border-red-500 cursor-pointer shadow-sm"></select>
-                <select id="month-select" onchange="onSelectYearMonth()" class="bg-white text-zinc-900 font-bold px-3 py-1.5 rounded-lg border border-zinc-300 text-sm focus:outline-none focus:border-red-500 cursor-pointer shadow-sm"></select>
+                <select id="year-select" onchange="onSelectYearMonth()" class="bg-white text-zinc-900 font-bold px-3 py-1.5 rounded-lg border border-zinc-300 text-sm focus:outline-none focus:border-red-500 cursor-pointer shadow-2xs"></select>
+                <select id="month-select" onchange="onSelectYearMonth()" class="bg-white text-zinc-900 font-bold px-3 py-1.5 rounded-lg border border-zinc-300 text-sm focus:outline-none focus:border-red-500 cursor-pointer shadow-2xs"></select>
             </div>
         </div>
 
@@ -166,21 +181,21 @@
         <div class="bg-white text-zinc-900 rounded-xl shadow-md p-5 border border-zinc-200 w-full">
             <!-- 상단 네비게이션 (제목 + 아래 중앙정렬 요약 문구) -->
             <div class="grid grid-cols-[auto_1fr_auto] items-center mb-5 px-1 gap-4">
-                <button onclick="changeMonth(-1)" class="px-4 py-2 bg-white hover:bg-zinc-50 text-zinc-700 rounded-lg font-bold transition text-sm cursor-pointer border border-zinc-300 shadow-2xs justify-self-start">&lt; 이전달</button>
+                <button onclick="changeMonth(-1)" class="px-3.5 py-1.5 bg-white hover:bg-zinc-50 text-zinc-700 rounded-lg font-bold transition text-xs cursor-pointer border border-zinc-300 shadow-2xs justify-self-start">&lt; 이전달</button>
 
                 <div class="flex flex-col items-center justify-center text-center">
                     <div class="relative inline-flex items-center justify-center">
-                        <h2 id="calendar-title" class="text-[28px] font-black text-zinc-900 hl-title"></h2>
-                        <button onclick="goToday()" class="ml-2.5 px-2.5 py-1 bg-red-50 text-red-600 border border-red-200 hover:bg-red-100 rounded text-xs font-bold transition cursor-pointer">오늘</button>
+                        <h2 id="calendar-title" class="text-2xl font-black text-zinc-900 hl-title"></h2>
+                        <button onclick="goToday()" class="ml-2.5 px-2 py-0.5 bg-red-50 text-red-600 border border-red-200 hover:bg-red-100 rounded text-[11px] font-bold transition cursor-pointer">오늘</button>
                     </div>
-                    <p id="month-summary-text" class="text-sm text-zinc-600 font-semibold mt-1.5 text-center w-full"></p>
+                    <p id="month-summary-text" class="text-xs text-zinc-500 font-medium mt-1 text-center w-full"></p>
                 </div>
 
-                <button onclick="changeMonth(1)" class="px-4 py-2 bg-white hover:bg-zinc-50 text-zinc-700 rounded-lg font-bold transition text-sm cursor-pointer border border-zinc-300 shadow-2xs justify-self-end">다음달 &gt;</button>
+                <button onclick="changeMonth(1)" class="px-3.5 py-1.5 bg-white hover:bg-zinc-50 text-zinc-700 rounded-lg font-bold transition text-xs cursor-pointer border border-zinc-300 shadow-2xs justify-self-end">다음달 &gt;</button>
             </div>
 
             <!-- 요일 헤더 -->
-            <div class="grid grid-cols-7 text-center font-bold text-zinc-600 text-sm border-b border-zinc-200 pb-2.5">
+            <div class="grid grid-cols-7 text-center font-bold text-zinc-500 text-xs border-b border-zinc-200 pb-2">
                 <div class="text-red-500">일</div>
                 <div>월</div>
                 <div>화</div>
@@ -206,10 +221,10 @@
     <!-- [모달 1] 날짜 클릭 시 상세 팝업 -->
     <div id="detail-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm hidden items-center justify-center z-50 p-4 overflow-y-auto">
         <div class="bg-white border border-zinc-200 rounded-2xl max-w-lg w-full p-6 text-zinc-900 shadow-2xl relative my-auto">
-            <h3 id="modal-date-title" class="text-xl font-black text-red-600 mb-2"></h3>
+            <h3 id="modal-date-title" class="text-lg font-black text-red-600 mb-2"></h3>
             <div id="modal-content-body" class="space-y-4 my-4 max-h-96 overflow-y-auto pr-1"></div>
             <div class="flex justify-end gap-2 mt-6">
-                <button onclick="closeDetailModal()" class="px-4 py-2 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 rounded-xl text-sm font-bold transition cursor-pointer border border-zinc-300">닫기</button>
+                <button onclick="closeDetailModal()" class="px-4 py-2 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 rounded-xl text-xs font-bold transition cursor-pointer border border-zinc-300">닫기</button>
             </div>
         </div>
     </div>
@@ -289,36 +304,36 @@
                     </div>
                 </div>
 
-                <!-- 🎨 상세 일정 배경색 픽커 (원래 색감 + 진한 검정 글씨) -->
+                <!-- 🎨 상세 일정 배경색 픽커 (연한 배경 + 진한 검정 글씨) -->
                 <div>
                     <label class="block text-xs text-zinc-600 mb-1.5 font-semibold">📌 상세 일정 배경색 선택 (카테고리 제외 · 글씨 진한 검정)</label>
                     <div class="flex flex-wrap gap-2 items-center" id="color-picker-group">
                         <button type="button" onclick="selectItemColor('default')" data-color-key="default" class="color-btn border-2 border-red-500 bg-white text-black px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 transition shadow-2xs">
                             <span class="w-3 h-3 rounded-full bg-zinc-200 border border-zinc-400 inline-block"></span> 기본(흰색)
                         </button>
-                        <button type="button" onclick="selectItemColor('yellow')" data-color-key="yellow" class="color-btn border border-zinc-300 bg-amber-100 text-black px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 transition shadow-2xs">
-                            <span class="w-3 h-3 rounded-full bg-amber-200 border border-amber-400 inline-block"></span> 연노랑
+                        <button type="button" onclick="selectItemColor('yellow')" data-color-key="yellow" class="color-btn border border-zinc-300 bg-amber-50 text-black px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 transition shadow-2xs">
+                            <span class="w-3 h-3 rounded-full bg-amber-100 border border-amber-300 inline-block"></span> 연노랑
                         </button>
-                        <button type="button" onclick="selectItemColor('orange')" data-color-key="orange" class="color-btn border border-zinc-300 bg-orange-100 text-black px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 transition shadow-2xs">
-                            <span class="w-3 h-3 rounded-full bg-orange-200 border border-orange-400 inline-block"></span> 연주황
+                        <button type="button" onclick="selectItemColor('orange')" data-color-key="orange" class="color-btn border border-zinc-300 bg-orange-50 text-black px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 transition shadow-2xs">
+                            <span class="w-3 h-3 rounded-full bg-orange-100 border border-orange-300 inline-block"></span> 연주황
                         </button>
-                        <button type="button" onclick="selectItemColor('pink')" data-color-key="pink" class="color-btn border border-zinc-300 bg-pink-100 text-black px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 transition shadow-2xs">
-                            <span class="w-3 h-3 rounded-full bg-pink-200 border border-pink-400 inline-block"></span> 연분홍
+                        <button type="button" onclick="selectItemColor('pink')" data-color-key="pink" class="color-btn border border-zinc-300 bg-pink-50 text-black px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 transition shadow-2xs">
+                            <span class="w-3 h-3 rounded-full bg-pink-100 border border-pink-300 inline-block"></span> 연분홍
                         </button>
-                        <button type="button" onclick="selectItemColor('blue')" data-color-key="blue" class="color-btn border border-zinc-300 bg-sky-100 text-black px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 transition shadow-2xs">
-                            <span class="w-3 h-3 rounded-full bg-sky-200 border border-sky-400 inline-block"></span> 연하늘
+                        <button type="button" onclick="selectItemColor('blue')" data-color-key="blue" class="color-btn border border-zinc-300 bg-sky-50 text-black px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 transition shadow-2xs">
+                            <span class="w-3 h-3 rounded-full bg-sky-100 border border-sky-300 inline-block"></span> 연하늘
                         </button>
-                        <button type="button" onclick="selectItemColor('green')" data-color-key="green" class="color-btn border border-zinc-300 bg-emerald-100 text-black px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 transition shadow-2xs">
-                            <span class="w-3 h-3 rounded-full bg-emerald-200 border border-emerald-400 inline-block"></span> 연연두
+                        <button type="button" onclick="selectItemColor('green')" data-color-key="green" class="color-btn border border-zinc-300 bg-emerald-50 text-black px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 transition shadow-2xs">
+                            <span class="w-3 h-3 rounded-full bg-emerald-100 border border-emerald-300 inline-block"></span> 연연두
                         </button>
-                        <button type="button" onclick="selectItemColor('purple')" data-color-key="purple" class="color-btn border border-zinc-300 bg-purple-100 text-black px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 transition shadow-2xs">
-                            <span class="w-3 h-3 rounded-full bg-purple-200 border border-purple-400 inline-block"></span> 연보라
+                        <button type="button" onclick="selectItemColor('purple')" data-color-key="purple" class="color-btn border border-zinc-300 bg-purple-50 text-black px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 transition shadow-2xs">
+                            <span class="w-3 h-3 rounded-full bg-purple-100 border border-purple-300 inline-block"></span> 연보라
                         </button>
-                        <button type="button" onclick="selectItemColor('teal')" data-color-key="teal" class="color-btn border border-zinc-300 bg-teal-100 text-black px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 transition shadow-2xs">
-                            <span class="w-3 h-3 rounded-full bg-teal-200 border border-teal-400 inline-block"></span> 민트
+                        <button type="button" onclick="selectItemColor('teal')" data-color-key="teal" class="color-btn border border-zinc-300 bg-teal-50 text-black px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 transition shadow-2xs">
+                            <span class="w-3 h-3 rounded-full bg-teal-100 border border-teal-300 inline-block"></span> 민트
                         </button>
-                        <button type="button" onclick="selectItemColor('apricot')" data-color-key="apricot" class="color-btn border border-zinc-300 bg-orange-100 text-black px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 transition shadow-2xs">
-                            <span class="w-3 h-3 rounded-full bg-amber-200 border border-amber-400 inline-block"></span> 살구
+                        <button type="button" onclick="selectItemColor('apricot')" data-color-key="apricot" class="color-btn border border-zinc-300 bg-orange-50 text-black px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 transition shadow-2xs">
+                            <span class="w-3 h-3 rounded-full bg-orange-100 border border-orange-300 inline-block"></span> 살구
                         </button>
                     </div>
                 </div>
@@ -424,76 +439,39 @@
 
         const PRESET_CATEGORIES = ['소통', '발로', '옵치', '롤', '마크', '종겜', '배그', '서든'];
 
-        // 지정된 카테고리 형광펜 색상 맵
+        // 지정된 카테고리 색상 맵
         // 소통-연회색 / 발로-분홍 / 옵치-주황 / 롤-하늘 / 마크-연두 / 종겜-보라 / 배그-살구 / 자유입력-민트 / 서든-연갈색
-        const CATEGORY_STYLES = {
-            '소통': {
-                pill: 'bg-zinc-200 text-zinc-900 border-zinc-300',
-                highlighter: 'bg-zinc-200 text-black',
-                dot: '#a1a1aa'
-            },
-            '발로': {
-                pill: 'bg-pink-200 text-pink-950 border-pink-300',
-                highlighter: 'bg-pink-200 text-black',
-                dot: '#f472b6'
-            },
-            '옵치': {
-                pill: 'bg-orange-200 text-orange-950 border-orange-300',
-                highlighter: 'bg-orange-200 text-black',
-                dot: '#fb923c'
-            },
-            '롤': {
-                pill: 'bg-sky-200 text-sky-950 border-sky-300',
-                highlighter: 'bg-sky-200 text-black',
-                dot: '#38bdf8'
-            },
-            '마크': {
-                pill: 'bg-lime-200 text-lime-950 border-lime-300',
-                highlighter: 'bg-lime-200 text-black',
-                dot: '#a3e635'
-            },
-            '종겜': {
-                pill: 'bg-purple-200 text-purple-950 border-purple-300',
-                highlighter: 'bg-purple-200 text-black',
-                dot: '#c084fc'
-            },
-            '배그': {
-                pill: 'bg-amber-200/80 text-amber-950 border-amber-300',
-                highlighter: 'bg-[#fed7aa] text-black',
-                dot: '#fdba74'
-            },
-            '서든': {
-                pill: 'bg-stone-300/80 text-stone-900 border-stone-400/60',
-                highlighter: 'bg-[#d6c2ad] text-black',
-                dot: '#a88f74'
-            }
+        const CATEGORY_HEX = {
+            '소통': '#e4e4e7', // 연회색
+            '발로': '#fbcfe8', // 분홍
+            '옵치': '#fed7aa', // 주황
+            '롤':   '#bae6fd', // 하늘
+            '마크': '#d9f99d', // 연두
+            '종겜': '#e9d5ff', // 보라
+            '배그': '#ffedd5', // 살구
+            '서든': '#e6d5c3'  // 연갈색
         };
 
-        // 자유입력(직접 입력한 커스텀 카테고리) 형광펜 색상: 민트
-        const CUSTOM_CAT_STYLE = {
-            pill: 'bg-teal-200 text-teal-950 border-teal-300',
-            highlighter: 'bg-teal-200 text-black',
-            dot: '#2dd4bf'
-        };
+        // 자유입력(직접 입력한 커스텀 카테고리) 색상: 민트
+        const CUSTOM_CATEGORY_HEX = '#99f6e4';
 
-        function getCategoryStyle(catName) {
-            if (!catName) return CUSTOM_CAT_STYLE;
+        function getCategoryHex(catName) {
+            if (!catName) return CUSTOM_CATEGORY_HEX;
             const trimmed = catName.trim();
-            if (CATEGORY_STYLES[trimmed]) return CATEGORY_STYLES[trimmed];
-            return CUSTOM_CAT_STYLE;
+            return CATEGORY_HEX[trimmed] || CUSTOM_CATEGORY_HEX;
         }
 
-        // 상세 일정 배경색 맵 (진한 색감 복원 + 글씨는 진한 검정)
-        const ITEM_COLOR_MAP = {
-            default: "bg-white text-black border-zinc-300",
-            yellow: "bg-amber-100 text-black border-amber-300",
-            orange: "bg-orange-100 text-black border-orange-300",
-            pink: "bg-pink-100 text-black border-pink-300",
-            blue: "bg-sky-100 text-black border-sky-300",
-            green: "bg-emerald-100 text-black border-emerald-300",
-            purple: "bg-purple-100 text-black border-purple-300",
-            teal: "bg-teal-100 text-black border-teal-300",
-            apricot: "bg-[#ffedd5] text-black border-orange-300"
+        // 상세 일정 배경색 맵 (연한 배경 + 진한 검정 글씨, 테두리 없음)
+        const ITEM_BG_MAP = {
+            default: "bg-transparent text-black",
+            yellow:  "bg-amber-50 text-black",
+            orange:  "bg-orange-50 text-black",
+            pink:    "bg-pink-50 text-black",
+            blue:    "bg-sky-50 text-black",
+            green:   "bg-emerald-50 text-black",
+            purple:  "bg-purple-50 text-black",
+            teal:    "bg-teal-50 text-black",
+            apricot: "bg-orange-50/80 text-black"
         };
 
         window.onCategorySelectChange = function() {
@@ -569,6 +547,7 @@
             });
         }
 
+        // 상단 필터 바: 기본은 반쪽 형광펜, 누르면 풀 색칠
         function renderCategoryFilterBar() {
             const bar = document.getElementById('category-filter-bar');
             if (!bar) return;
@@ -582,26 +561,24 @@
             const allBtn = document.createElement('button');
             allBtn.type = 'button';
             const isAllActive = activeCategory === 'ALL';
-            allBtn.className = `px-4 py-1.5 rounded-full border transition cursor-pointer ${
-                isAllActive
-                    ? 'bg-zinc-900 text-white border-zinc-900 shadow-xs'
-                    : 'bg-white text-zinc-700 border-zinc-300 hover:bg-zinc-100'
+            allBtn.className = `transition cursor-pointer text-zinc-900 ${
+                isAllActive ? 'hl-full font-black' : 'hl-half font-extrabold opacity-80 hover:opacity-100'
             }`;
+            allBtn.style.setProperty('--hl-color', '#fef08a');
             allBtn.innerText = '전체';
             allBtn.onclick = () => window.selectCategory('ALL');
             bar.appendChild(allBtn);
 
             monthCats.forEach(cat => {
-                const styleObj = getCategoryStyle(cat);
+                const hex = getCategoryHex(cat);
                 const isSelected = activeCategory === cat;
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                btn.className = `px-4 py-1.5 rounded-full border flex items-center gap-1.5 transition cursor-pointer ${
-                    isSelected
-                        ? 'bg-zinc-900 text-white border-zinc-900 shadow-xs'
-                        : `${styleObj.pill} opacity-95 hover:opacity-100`
+                btn.className = `transition cursor-pointer text-zinc-900 ${
+                    isSelected ? 'hl-full font-black' : 'hl-half font-extrabold opacity-85 hover:opacity-100'
                 }`;
-                btn.innerHTML = `<span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${isSelected ? '#ffffff' : styleObj.dot}"></span><span>${cat}</span>`;
+                btn.style.setProperty('--hl-color', hex);
+                btn.innerText = cat;
                 btn.onclick = () => window.selectCategory(cat);
                 bar.appendChild(btn);
             });
@@ -795,7 +772,7 @@
 
             for (let i = 0; i < firstDayIndex; i++) {
                 const emptyCell = document.createElement('div');
-                emptyCell.className = "min-h-[245px] border-r border-b border-zinc-200 bg-zinc-50/40";
+                emptyCell.className = "min-h-[215px] border-r border-b border-zinc-200 bg-zinc-50/40";
                 grid.appendChild(emptyCell);
             }
 
@@ -819,10 +796,10 @@
                 const dayHasActiveMatch = activeCategory === 'ALL' || matchedSchedules.some(s => isScheduleHighlighted(s));
 
                 const cell = document.createElement('div');
-                let cellBaseClass = "min-h-[245px] border-r border-b border-zinc-200 p-3 flex flex-col justify-between transition hover:bg-zinc-50/70 cursor-pointer relative overflow-hidden ";
+                let cellBaseClass = "min-h-[215px] border-r border-b border-zinc-200 p-2.5 flex flex-col justify-between transition cursor-pointer relative overflow-hidden ";
                 let bgStyle = hasRestOrLongRest
-                    ? "bg-zinc-50/90 text-zinc-700"
-                    : "bg-white";
+                    ? "bg-[#ECEFF2] hover:bg-[#E3E7EB] text-zinc-700"
+                    : "bg-white hover:bg-zinc-50/70";
 
                 if (activeCategory !== 'ALL' && !dayHasActiveMatch) {
                     bgStyle += " opacity-40";
@@ -838,15 +815,17 @@
                 topGroup.className = "w-full flex flex-col justify-start overflow-hidden z-10";
 
                 const topHeader = document.createElement('div');
-                topHeader.className = "flex items-center gap-1.5 mb-2.5";
+                topHeader.className = "flex items-center gap-1.5 mb-1.5";
 
                 const dayNumber = document.createElement('div');
                 if (isToday) {
-                    dayNumber.className = "text-lg font-extrabold w-7 h-7 flex items-center justify-center rounded-full shrink-0 bg-red-600 text-white";
+                    dayNumber.className = "text-sm font-extrabold w-6 h-6 flex items-center justify-center rounded-full shrink-0 bg-red-600 text-white";
+                } else if (hasRestOrLongRest) {
+                    dayNumber.className = "text-sm font-extrabold h-6 flex items-center justify-center shrink-0 text-zinc-500 px-0.5";
                 } else if (isHoliday) {
-                    dayNumber.className = "text-lg font-extrabold h-7 flex items-center justify-center shrink-0 text-red-500 px-0.5";
+                    dayNumber.className = "text-sm font-extrabold h-6 flex items-center justify-center shrink-0 text-red-500 px-0.5";
                 } else {
-                    dayNumber.className = "text-lg font-extrabold h-7 flex items-center justify-center shrink-0 text-zinc-800 px-0.5";
+                    dayNumber.className = "text-sm font-extrabold h-6 flex items-center justify-center shrink-0 text-zinc-800 px-0.5";
                 }
                 dayNumber.innerText = day;
                 topHeader.appendChild(dayNumber);
@@ -870,10 +849,10 @@
                 });
 
                 const listContainer = document.createElement('div');
-                listContainer.className = "flex flex-col gap-2.5 overflow-hidden w-full";
+                listContainer.className = "flex flex-col gap-1.5 overflow-hidden w-full";
 
                 let renderedLines = 0;
-                const maxLines = 7;
+                const maxLines = 8;
                 let hasOverflow = false;
 
                 for (let gKey of groupOrder) {
@@ -885,28 +864,30 @@
                     const catDimmed = activeCategory !== 'ALL' && gKey !== activeCategory;
 
                     const groupBlock = document.createElement('div');
-                    groupBlock.className = `flex flex-col gap-1 transition ${catDimmed ? 'opacity-30' : 'opacity-100'}`;
+                    groupBlock.className = `flex flex-col gap-0.5 transition ${catDimmed ? 'opacity-30' : 'opacity-100'}`;
 
+                    // 카테고리는 작고 반쪽 형광펜 스타일
                     if (gKey !== '__NONE__') {
-                        const catStyle = getCategoryStyle(gKey);
+                        const hex = getCategoryHex(gKey);
                         const catLabel = document.createElement('div');
-                        catLabel.className = "leading-tight mb-0.5";
-                        catLabel.innerHTML = `<span class="inline-block text-sm font-extrabold px-2 py-0.5 rounded-xs ${catStyle.highlighter}">${gKey}</span>`;
+                        catLabel.className = "leading-none";
+                        catLabel.innerHTML = `<span class="inline-block text-[10px] font-extrabold text-black hl-half" style="--hl-color:${hex}">${gKey}</span>`;
                         groupBlock.appendChild(catLabel);
                         renderedLines++;
                     }
 
+                    // 상세 일정은 원래 크기의 칸 없는 줄글 형태 + 연한 배경 + 진한 검정 글씨
                     for (let i = 0; i < itemsInCat.length; i++) {
                         if (renderedLines >= maxLines) {
                             hasOverflow = true;
                             break;
                         }
                         const sch = itemsInCat[i];
-                        const colorClass = ITEM_COLOR_MAP[sch.color || 'default'] || ITEM_COLOR_MAP['default'];
+                        const bgClass = ITEM_BG_MAP[sch.color || 'default'] || ITEM_BG_MAP['default'];
                         const itemDimmed = activeCategory !== 'ALL' && !isScheduleHighlighted(sch);
 
                         const detailLine = document.createElement('div');
-                        detailLine.className = `text-[15px] font-bold px-2 py-1 rounded border leading-snug truncate transition ${colorClass} ${
+                        detailLine.className = `text-xs font-semibold leading-snug truncate transition px-1 py-0.5 rounded-xs ${bgClass} ${
                             itemDimmed ? 'opacity-30' : 'opacity-100'
                         }`;
                         detailLine.innerText = sch.summary;
@@ -919,7 +900,7 @@
 
                 if (broadcastItems.length > 0 && hasOverflow) {
                     const moreEl = document.createElement('div');
-                    moreEl.className = "text-xs text-zinc-500 font-bold text-right";
+                    moreEl.className = "text-[11px] text-zinc-500 font-bold text-right";
                     moreEl.innerText = "더보기";
                     listContainer.appendChild(moreEl);
                 }
@@ -934,14 +915,14 @@
                     const isRestDimmed = activeCategory !== 'ALL';
 
                     const restEl = document.createElement('div');
-                    restEl.className = `flex items-center gap-1.5 text-zinc-500 z-10 mt-1 transition ${
+                    restEl.className = `flex items-center gap-1 text-zinc-500 z-10 mt-1 transition ${
                         isRestDimmed ? 'opacity-30' : 'opacity-100'
                     }`;
                     restEl.innerHTML = `
-                        <svg class="w-4 h-4 text-zinc-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <svg class="w-3.5 h-3.5 text-zinc-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
                         </svg>
-                        <span class="text-sm font-bold">${restText}</span>
+                        <span class="text-xs font-medium">${restText}</span>
                     `;
                     if (broadcastItems.length === 0) {
                         restEl.classList.add('my-auto');
@@ -959,10 +940,10 @@
 
                 if (allAnniversaries.length > 0) {
                     const anniFooterContainer = document.createElement('div');
-                    anniFooterContainer.className = "w-full pt-1.5 mt-auto border-t border-zinc-200 text-center flex flex-col items-center gap-0.5 z-20";
+                    anniFooterContainer.className = "w-full pt-1 mt-auto border-t border-zinc-200/80 text-center flex flex-col items-center gap-0.5 z-20";
                     allAnniversaries.forEach(anni => {
                         const anniBadge = document.createElement('div');
-                        anniBadge.className = "text-sm font-extrabold text-red-600 truncate w-full text-center";
+                        anniBadge.className = "text-xs font-extrabold text-red-600 truncate w-full text-center";
                         anniBadge.innerText = anni;
                         anniFooterContainer.appendChild(anniBadge);
                     });
@@ -1010,7 +991,7 @@
                 if (allAnniversaries.length > 0) {
                     allAnniversaries.forEach(anni => {
                         const anniBox = document.createElement('div');
-                        anniBox.className = "w-full bg-red-50 border border-red-200 rounded-xl p-3 text-center text-red-600 font-extrabold text-base";
+                        anniBox.className = "w-full bg-red-50 border border-red-200 rounded-xl p-2.5 text-center text-red-600 font-extrabold text-sm";
                         anniBox.innerText = anni;
                         body.appendChild(anniBox);
                     });
@@ -1019,13 +1000,13 @@
                 matchedSchedules.forEach(s => {
                     if (s.summary || s.desc || s.members || s.type === 'rest' || s.type === 'longrest') {
                         const isDimmed = activeCategory !== 'ALL' && !isScheduleHighlighted(s);
-                        const colorClass = ITEM_COLOR_MAP[s.color || 'default'] || "bg-zinc-50 text-black border-zinc-200";
+                        const bgClass = ITEM_BG_MAP[s.color || 'default'] || ITEM_BG_MAP['default'];
                         const div = document.createElement('div');
-                        div.className = `p-4 rounded-xl border space-y-2 relative transition ${colorClass === ITEM_COLOR_MAP.default ? 'bg-zinc-50 border-zinc-200' : colorClass} ${
+                        div.className = `p-4 rounded-xl border border-zinc-200 space-y-1.5 relative transition ${bgClass === ITEM_BG_MAP.default ? 'bg-zinc-50 text-black' : bgClass} ${
                             isDimmed ? 'opacity-40' : 'opacity-100'
                         }`;
 
-                        const catStyle = s.game && getCategoryStyle(s.game);
+                        const hex = s.game && getCategoryHex(s.game);
 
                         let linksHtml = '';
                         if (s.customLinks && Array.isArray(s.customLinks) && s.customLinks.length > 0) {
@@ -1045,16 +1026,16 @@
 
                         div.innerHTML = `
                             ${s.game ? `
-                            <div class="flex items-center gap-2 text-sm sm:pr-28">
-                                <span class="px-2 py-0.5 rounded-xs font-extrabold ${catStyle ? catStyle.highlighter : 'bg-zinc-200 text-black'}">
+                            <div class="flex items-center gap-2 text-xs sm:pr-28">
+                                <span class="font-extrabold text-black hl-half" style="--hl-color:${hex}">
                                     ${s.game}
                                 </span>
                             </div>
                             ` : ''}
 
-                            ${displaySummary ? `<h4 class="font-extrabold text-lg text-black sm:pr-28">${displaySummary}</h4>` : ''}
-                            ${s.desc ? `<p class="text-base text-zinc-800 font-medium leading-relaxed whitespace-pre-line">${s.desc}</p>` : ''}
-                            ${s.members ? `<div class="text-base text-black whitespace-pre-line bg-white/85 p-3 rounded-lg border border-zinc-200 leading-relaxed font-semibold">${s.members}</div>` : ''}
+                            ${displaySummary ? `<h4 class="font-bold text-base text-black sm:pr-28">${displaySummary}</h4>` : ''}
+                            ${s.desc ? `<p class="text-sm text-zinc-800 leading-relaxed whitespace-pre-line">${s.desc}</p>` : ''}
+                            ${s.members ? `<div class="text-sm text-black whitespace-pre-line bg-white/80 p-2.5 rounded-lg border border-zinc-200 leading-relaxed font-medium">${s.members}</div>` : ''}
                             ${linksHtml}
                         `;
                         body.appendChild(div);
