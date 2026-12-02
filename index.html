@@ -18,18 +18,6 @@
             border-radius: 2px;
         }
 
-        /* 상단 배너 타이틀 전용 형광펜 하이라이트 */
-        .hl-banner-yellow {
-            background: linear-gradient(180deg, transparent 58%, #fef08a 58%);
-            padding: 0 6px 2px 6px;
-            border-radius: 3px;
-        }
-        .hl-banner-pink {
-            background: linear-gradient(180deg, transparent 58%, #fecdd3 58%);
-            padding: 0 6px 2px 6px;
-            border-radius: 3px;
-        }
-
         /* 카테고리 반쪽 형광펜 스타일 */
         .hl-half {
             background: linear-gradient(180deg, transparent 52%, var(--hl-color, #e4e4e7) 52%);
@@ -46,17 +34,17 @@
         }
     </style>
 </head>
-<body class="bg-[#F4F6F8] text-zinc-900 min-w-[1200px] overflow-x-clip">
+<body class="bg-[#FAF6F0] text-zinc-900 min-w-[1200px] overflow-x-clip">
 
     <!-- 상단 배너 영역 -->
     <header class="w-full bg-[#EAECEF] border-b border-zinc-300/80 relative overflow-hidden shadow-sm">
         <div class="max-w-[1550px] mx-auto px-4 pt-6 pb-4 flex flex-row items-center justify-between gap-6">
             
-            <!-- 깔끔한 고딕 + 반쪽 형광펜 스타일 타이틀 -->
+            <!-- 형광펜 밑줄 제거된 깔끔한 타이틀 -->
             <div class="text-left z-10 min-w-0 shrink-0">
-                <h1 class="text-4xl font-black tracking-tight text-zinc-900 whitespace-nowrap flex items-center gap-1.5">
-                    <span class="hl-banner-yellow">DOHYEON</span>
-                    <span class="hl-banner-pink text-red-600">CALENDAR</span>
+                <h1 class="text-4xl font-black tracking-tight text-black whitespace-nowrap flex items-center gap-2">
+                    <span>DOHYEON</span>
+                    <span class="text-red-600">CALENDAR</span>
                 </h1>
             </div>
             
