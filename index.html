@@ -1,1546 +1,1302 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=1440, initial-scale=1.0" />
-  <title>VALORANT CALENDAR</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Pretendard:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --bg-outer: #f5f4ef;
-      --bg-card: #ffffff;
-      --border-light: #ebe8df;
-      --border-cell: #ece9df;
-      --text-main: #222222;
-      --text-sub: #6b6860;
-      --text-muted: #9e9a90;
-      --sun-color: #d9534f;
-      --sat-color: #3b7ddd;
-      --header-bg: #f6f4ed;
-      --postit-bg: #fbf9f2;
-      --postit-border: #e6e1d3;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      background-color: var(--bg-outer);
-      color: var(--text-main);
-      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
-      padding: 26px 24px 44px;
-      min-width: 1420px;
-    }
-
-    .container {
-      max-width: 1440px;
-      margin: 0 auto;
-      background: var(--bg-card);
-      border: 1px solid var(--border-light);
-      border-radius: 8px;
-      padding: 34px 36px 26px;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.025);
-    }
-
-    /* 상단 헤더 */
-    .top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 20px;
-    }
-
-    .title-wrap {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .cal-title {
-      font-family: 'Montserrat', sans-serif;
-      font-size: 27px;
-      font-weight: 800;
-      letter-spacing: 0.02em;
-      color: #16181d;
-    }
-
-    .admin-badge {
-      display: none;
-      align-items: center;
-      gap: 6px;
-      background: #16181d;
-      color: #fff;
-      font-size: 12px;
-      font-weight: 600;
-      padding: 5px 12px;
-      border-radius: 999px;
-    }
-
-    .admin-badge.active {
-      display: inline-flex;
-    }
-
-    .month-nav {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .today-jump-btn {
-      height: 32px;
-      padding: 0 13px;
-      border-radius: 999px;
-      border: 1px solid #dcd7cb;
-      background: #faf8f2;
-      color: #2b2925;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background 0.15s ease;
-    }
-
-    .today-jump-btn:hover {
-      background: #efece2;
-    }
-
-    .nav-btn {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      border: 1px solid #e2dfd7;
-      background: #fff;
-      color: #444;
-      font-size: 14px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: background 0.15s;
-    }
-
-    .nav-btn:hover {
-      background: #f5f3ec;
-    }
-
-    .current-month {
-      font-size: 18px;
-      font-weight: 700;
-      color: #222;
-      min-width: 112px;
-      text-align: center;
-    }
-
-    /* 관리자 툴바 */
-    .admin-toolbar {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      background: #faf8f2;
-      border: 1px dashed #d5d0c3;
-      border-radius: 10px;
-      padding: 10px 14px;
-      margin-bottom: 16px;
-      gap: 10px;
-    }
-
-    .admin-toolbar.active {
-      display: flex;
-    }
-
-    .admin-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .btn-sm {
-      padding: 6px 12px;
-      border-radius: 999px;
-      border: 1px solid #d6d2c7;
-      background: #fff;
-      font-size: 12px;
-      font-weight: 600;
-      color: #333;
-      cursor: pointer;
-    }
-
-    .btn-sm:hover {
-      background: #f1efe8;
-    }
-
-    .btn-sm.primary {
-      background: #222;
-      color: #fff;
-      border-color: #222;
-    }
-
-    .btn-sm.danger {
-      color: #d9534f;
-      border-color: #ecc5c4;
-    }
-
-    /* 달력 그리드 */
-    .calendar-wrapper {
-      border: 1px solid var(--border-cell);
-      border-radius: 10px;
-      overflow: hidden;
-    }
-
-    .weekdays {
-      display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
-      background: var(--header-bg);
-      border-bottom: 1px solid var(--border-cell);
-    }
-
-    .weekday {
-      padding: 10px 12px;
-      font-size: 12px;
-      font-weight: 700;
-      color: #555;
-    }
-
-    .weekday.sun { color: var(--sun-color); }
-    .weekday.sat { color: var(--sat-color); }
-
-    .weeks-wrap {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .week-row {
-      position: relative;
-      display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
-      border-bottom: 1px solid var(--border-cell);
-      min-height: 245px;
-    }
-
-    .week-row:last-child {
-      border-bottom: none;
-    }
-
-    .day-cell {
-      border-right: 1px solid var(--border-cell);
-      padding: 9px 8px 14px;
-      display: flex;
-      flex-direction: column;
-      background: #fff;
-      min-width: 0;
-    }
-
-    .day-cell:last-child {
-      border-right: none;
-    }
-
-    .day-cell.other-month {
-      background: #fcfbf8;
-    }
-
-    .day-cell.other-month .day-num {
-      color: var(--text-muted);
-      font-weight: 500;
-    }
-
-    .day-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 0 3px;
-      margin-bottom: 6px;
-    }
-
-    .day-num-wrap {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .day-num {
-      font-size: 12.5px;
-      font-weight: 700;
-      color: #222;
-    }
-
-    .day-num.sun { color: var(--sun-color); }
-    .day-num.sat { color: var(--sat-color); }
-
-    .today-pill {
-      font-size: 10px;
-      font-weight: 700;
-      background: #222;
-      color: #fff;
-      padding: 1px 6px;
-      border-radius: 999px;
-    }
-
-    .quick-add-btn {
-      display: none;
-      border: none;
-      background: #ece9df;
-      color: #333;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 999px;
-      cursor: pointer;
-    }
-
-    body.admin-mode .quick-add-btn {
-      display: inline-block;
-    }
-
-    .quick-add-btn:hover {
-      background: #ded9c8;
-    }
-
-    /* 주 단위 14반칸(7일 x 2) 연속 대회 막대 영역 */
-    .week-banners {
-      position: absolute;
-      top: 32px;
-      left: 5px;
-      right: 5px;
-      display: grid;
-      grid-template-columns: repeat(14, minmax(0, 1fr));
-      column-gap: 3px;
-      z-index: 2;
-      pointer-events: none;
-    }
-
-    .tour-span-pill {
-      height: 24px;
-      border-radius: 999px;
-      padding: 0 11px;
-      display: flex;
-      align-items: center;
-      font-size: 11px;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      cursor: pointer;
-      transition: opacity 0.15s ease, transform 0.12s ease;
-      user-select: none;
-      pointer-events: auto;
-    }
-
-    .tour-span-pill.short-no-text {
-      padding: 0;
-      justify-content: center;
-    }
-
-    .tour-span-pill:hover {
-      transform: translateY(-1px);
-    }
-
-    .tour-span-pill.dimmed {
-      opacity: 0.2;
-    }
-
-    /* 날짜별 포스트잇 경기 영역 (한 줄에 하나씩 쌓임) */
-    .matches-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      padding: 0 1px;
-    }
-
-    /* 포스트잇 스타일 세부 경기 카드: 1줄(시간 + 라운드여백), 2줄(팀A vs 팀B) */
-    .postit-card {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      background: var(--postit-bg);
-      border: 1px solid var(--postit-border);
-      border-left: 3.5px solid var(--accent-color, #d5cfb8);
-      border-radius: 4px;
-      padding: 5px 8px;
-      min-width: 0;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
-      transition: opacity 0.15s ease, box-shadow 0.12s ease;
-      cursor: default;
-    }
-
-    body.admin-mode .postit-card {
-      cursor: pointer;
-    }
-
-    body.admin-mode .postit-card:hover {
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.06);
-    }
-
-    .postit-card.dimmed {
-      opacity: 0.2;
-    }
-
-    .postit-top-line {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      min-height: 15px;
-      font-size: 10.5px;
-      line-height: 1.25;
-    }
-
-    .postit-time {
-      font-weight: 700;
-      color: #4f4c45;
-      flex-shrink: 0;
-      white-space: nowrap;
-    }
-
-    .postit-round {
-      font-weight: 600;
-      color: #6f6a5f;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      flex: 1;
-      min-width: 0;
-    }
-
-    .postit-teams {
-      font-size: 11.5px;
-      font-weight: 600;
-      color: #242320;
-      line-height: 1.3;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      min-width: 0;
-    }
-
-    /* 경기 없음 카드 스타일 */
-    .postit-card.rest-day {
-      background: #ffffff;
-      border: 1px solid #e5e1d8;
-      border-left: 3.5px solid var(--accent-color, #e3b8c8);
-      box-shadow: none;
-      padding: 6px 8px;
-    }
-
-    .postit-card.rest-day .postit-teams {
-      color: #8b867c;
-      font-weight: 500;
-    }
-
-    /* 달력 하단 문구 */
-    .footer-bar {
-      margin-top: 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    .footer-notice {
-      line-height: 1.45;
-    }
-
-    .creator-sig {
-      font-weight: 600;
-      color: #8c887e;
-      cursor: pointer;
-      user-select: none;
-      -webkit-user-select: none;
-      -webkit-touch-callout: none;
-      padding: 4px 8px;
-      border-radius: 999px;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    /* 모달 공통 */
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(18, 19, 22, 0.42);
-      z-index: 1000;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal-box {
-      width: 100%;
-      max-width: 480px;
-      background: #fff;
-      border-radius: 16px;
-      padding: 24px;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.16);
-    }
-
-    .modal-title {
-      font-size: 17px;
-      font-weight: 700;
-      margin-bottom: 16px;
-      color: #181818;
-    }
-
-    .form-group {
-      margin-bottom: 13px;
-    }
-
-    .form-label {
-      display: block;
-      font-size: 12px;
-      font-weight: 600;
-      color: #555;
-      margin-bottom: 5px;
-    }
-
-    .form-input,
-    .form-select {
-      width: 100%;
-      padding: 9px 12px;
-      border: 1px solid #dcd8ce;
-      border-radius: 10px;
-      font-size: 13px;
-      font-family: inherit;
-      background: #fff;
-    }
-
-    .form-row-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .checkbox-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 12.5px;
-      font-weight: 600;
-      color: #444;
-      background: #faf8f2;
-      padding: 9px 12px;
-      border-radius: 10px;
-      border: 1px solid #e6e2d6;
-      cursor: pointer;
-    }
-
-    .modal-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 18px;
-      gap: 8px;
-    }
-
-    .modal-footer-right {
-      display: flex;
-      gap: 8px;
-      margin-left: auto;
-    }
-
-    .btn-modal {
-      padding: 8px 15px;
-      border-radius: 999px;
-      border: 1px solid #d8d4c8;
-      background: #fff;
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn-modal.primary {
-      background: #222;
-      color: #fff;
-      border-color: #222;
-    }
-
-    .btn-modal.danger {
-      background: #fff3f2;
-      color: #c93b37;
-      border-color: #f0c4c2;
-    }
-
-    .tour-manage-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-height: 250px;
-      overflow-y: auto;
-      margin-bottom: 14px;
-    }
-
-    .tour-manage-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      padding: 9px 12px;
-      border-radius: 10px;
-      border: 1px solid #e7e3d8;
-      background: #faf8f2;
-      font-size: 12.5px;
-    }
-
-    .tour-manage-info {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      min-width: 0;
-    }
-
-    .tour-manage-name {
-      font-weight: 700;
-      color: #222;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .tour-manage-period {
-      font-size: 11px;
-      color: #777;
-    }
-
-    .tour-manage-btns {
-      display: flex;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1200, initial-scale=0.32, minimum-scale=0.2, maximum-scale=5.0, user-scalable=yes">
+    <title>방송 일정표</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+        /* 🖌️ STREAM STARTING SOON 느낌의 거친 붓터치 브러시 폰트 불러오기 */
+        @import url('https://fonts.googleapis.com/css2?family=Permanent+Marker&display=swap');
+
+        body { font-family: 'Pretendard', sans-serif; }
+        
+        /* 타이틀 전용 붓터치 폰트 스타일 */
+        .brush-title {
+            font-family: 'Permanent Marker', cursive;
+        }
+
+        /* 형광펜 하이라이트 스타일 */
+        .hl-title {
+            background: linear-gradient(180deg, transparent 52%, #fef08a 52%);
+            padding: 0 6px;
+            border-radius: 3px;
+        }
+        .hl-text {
+            background: linear-gradient(180deg, transparent 58%, rgba(254, 240, 138, 0.75) 58%);
+            padding: 0 3px;
+            border-radius: 2px;
+        }
+    </style>
 </head>
-<body>
-  <div class="container">
-    <div class="top-bar">
-      <div class="title-wrap">
-        <h1 class="cal-title">VALORANT CALENDAR</h1>
-        <span id="adminBadge" class="admin-badge">● 관리자 모드</span>
-      </div>
-      <div class="month-nav">
-        <button type="button" class="today-jump-btn" id="todayJumpBtn">오늘</button>
-        <button type="button" class="nav-btn" id="prevMonthBtn" aria-label="이전 달">&lt;</button>
-        <div class="current-month" id="currentMonthLabel">2026년 12월</div>
-        <button type="button" class="nav-btn" id="nextMonthBtn" aria-label="다음 달">&gt;</button>
-      </div>
+<body class="bg-[#F4F6F8] text-zinc-900 min-w-[1200px] overflow-x-clip">
+
+    <!-- 상단 배너 영역 -->
+    <header class="w-full bg-[#EAECEF] border-b border-zinc-300/80 relative overflow-hidden shadow-sm">
+        <div class="max-w-[1550px] mx-auto px-4 pt-6 pb-4 flex flex-row items-center justify-between gap-6">
+            
+            <!-- 🖌️ 가로 한 줄로 표시되는 타이틀 영역 -->
+            <div class="text-left z-10 min-w-0 shrink-0">
+                <h1 class="brush-title text-5xl font-black tracking-wider text-black whitespace-nowrap drop-shadow-[0_1px_3px_rgba(0,0,0,0.1)]">
+                    DOHYEON <span class="text-red-600">CALENDAR</span>
+                </h1>
+            </div>
+            
+            <!-- 배너 공식 링크 모음 -->
+            <nav class="flex flex-nowrap items-center justify-end gap-2.5 z-10 self-end shrink-0">
+                
+                <!-- 1. SOOP 방송국 -->
+                <div class="relative group flex items-center justify-center">
+                    <a href="https://www.sooplive.com/station/dobby1031" target="_blank" class="w-9 h-9 bg-red-600 hover:bg-red-500 border border-red-400 rounded-full flex items-center justify-center transition hover:scale-105 active:scale-95 shadow-sm">
+                        <svg viewBox="0 0 24 24" class="w-5 h-5 fill-current text-white block">
+                            <path d="M12 3L2 12h3v8h5v-6h4v6h5v-8h3L12 3z"/>
+                        </svg>
+                    </a>
+                    <div class="absolute bottom-full mb-2 hidden group-hover:flex flex-col items-center pointer-events-none z-30">
+                        <span class="bg-zinc-900 text-red-300 text-xs font-bold px-2.5 py-1 rounded-md border border-zinc-700 whitespace-nowrap shadow-lg">SOOP 방송국</span>
+                        <div class="w-2 h-2 bg-zinc-900 rotate-45 -mt-1 border-r border-b border-zinc-700"></div>
+                    </div>
+                </div>
+
+                <!-- 2. 도튜브 -->
+                <div class="relative group flex items-center justify-center">
+                    <a href="https://www.youtube.com/@d_obby" target="_blank" class="w-9 h-9 bg-zinc-800/90 hover:bg-zinc-700 border border-zinc-700 rounded-full flex items-center justify-center transition shadow-md hover:scale-105 active:scale-95 p-2">
+                        <svg viewBox="0 0 24 24" class="w-full h-full fill-current text-white">
+                            <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+                        </svg>
+                    </a>
+                    <div class="absolute bottom-full mb-2 hidden group-hover:flex flex-col items-center pointer-events-none z-30">
+                        <span class="bg-zinc-900 text-zinc-200 text-xs font-bold px-2.5 py-1 rounded-md border border-zinc-700 whitespace-nowrap shadow-lg">도튜브</span>
+                        <div class="w-2 h-2 bg-zinc-900 rotate-45 -mt-1 border-r border-b border-zinc-700"></div>
+                    </div>
+                </div>
+
+                <!-- 3. 도밥천국 -->
+                <div class="relative group flex items-center justify-center">
+                    <a href="https://cafe.naver.com/jamdo" target="_blank" class="w-9 h-9 bg-zinc-800/90 hover:bg-zinc-700 border border-zinc-700 rounded-full flex items-center justify-center transition shadow-md hover:scale-105 active:scale-95 p-2">
+                        <svg viewBox="0 0 24 24" class="w-full h-full fill-current text-white">
+                            <path d="M20 3H4v10c0 2.21 1.79 4 4 4h6c2.21 0 4-1.79 4-4v-3h2c1.11 0 2-.89 2-2V5c0-1.1-.9-2-2-2zm0 5h-2V5h2v3zM2 21h20v-2H2v2z"/>
+                        </svg>
+                    </a>
+                    <div class="absolute bottom-full mb-2 hidden group-hover:flex flex-col items-center pointer-events-none z-30">
+                        <span class="bg-zinc-900 text-zinc-200 text-xs font-bold px-2.5 py-1 rounded-md border border-zinc-700 whitespace-nowrap shadow-lg">도밥천국</span>
+                        <div class="w-2 h-2 bg-zinc-900 rotate-45 -mt-1 border-r border-b border-zinc-700"></div>
+                    </div>
+                </div>
+
+                <!-- 4. 아카이브 -->
+                <div class="relative group flex items-center justify-center">
+                    <a href="https://yoonseul-71.github.io/dobby_record/#home" target="_blank" class="w-9 h-9 bg-zinc-800/90 hover:bg-zinc-700 border border-zinc-700 rounded-full flex items-center justify-center transition shadow-md hover:scale-105 active:scale-95 p-2">
+                        <svg viewBox="0 0 24 24" class="w-full h-full fill-current text-white">
+                            <path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H8V4h12v12z"/>
+                        </svg>
+                    </a>
+                    <div class="absolute bottom-full mb-2 hidden group-hover:flex flex-col items-center pointer-events-none z-30">
+                        <span class="bg-zinc-900 text-zinc-200 text-xs font-bold px-2.5 py-1 rounded-md border border-zinc-700 whitespace-nowrap shadow-lg">아카이브</span>
+                        <div class="w-2 h-2 bg-zinc-900 rotate-45 -mt-1 border-r border-b border-zinc-700"></div>
+                    </div>
+                </div>
+
+                <!-- 5. 🦊 도현 이모티콘 -->
+                <div class="relative group flex items-center justify-center">
+                    <a href="https://ogqmarket.sooplive.com/emoticon/63fee49b8e6ff" target="_blank" class="w-9 h-9 bg-zinc-800/90 hover:bg-zinc-700 border border-zinc-700 rounded-full flex items-center justify-center transition shadow-md hover:scale-105 active:scale-95 p-1.5">
+                        <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow">
+                            <polygon points="15,10 40,40 10,45" fill="#c4b5fd" />
+                            <polygon points="85,10 60,40 90,45" fill="#c4b5fd" />
+                            <polygon points="22,18 36,36 16,40" fill="#f472b6" />
+                            <polygon points="78,18 64,36 84,40" fill="#f472b6" />
+                            <ellipse cx="50" cy="55" rx="38" ry="32" fill="#d8b4fe" />
+                            <ellipse cx="50" cy="62" rx="24" ry="20" fill="#ffffff" />
+                            <circle cx="36" cy="50" r="5" fill="#1e1b4b" />
+                            <circle cx="64" cy="50" r="5" fill="#1e1b4b" />
+                            <circle cx="38" cy="48" r="1.8" fill="#ffffff" />
+                            <circle cx="66" cy="48" r="1.8" fill="#ffffff" />
+                            <polygon points="50,57 45,53 55,53" fill="#4c1d95" />
+                            <circle cx="28" cy="58" r="4" fill="#f472b6" opacity="0.6" />
+                            <circle cx="72" cy="58" r="4" fill="#f472b6" opacity="0.6" />
+                        </svg>
+                    </a>
+                    <div class="absolute bottom-full mb-2 hidden group-hover:flex flex-col items-center pointer-events-none z-30">
+                        <span class="bg-zinc-900 text-purple-300 text-xs font-bold px-2.5 py-1 rounded-md border border-zinc-700 whitespace-nowrap shadow-lg">도현 이모티콘</span>
+                        <div class="w-2 h-2 bg-zinc-900 rotate-45 -mt-1 border-r border-b border-zinc-700"></div>
+                    </div>
+                </div>
+
+                <!-- 6. 🦊 도현 움직이는 이모티콘 -->
+                <div class="relative group flex items-center justify-center">
+                    <a href="https://ogqmarket.sooplive.com/emoticon/65c3ea120a90d" target="_blank" class="w-9 h-9 bg-zinc-800/90 hover:bg-zinc-700 border border-zinc-700 rounded-full flex items-center justify-center transition shadow-md hover:scale-105 active:scale-95 p-1.5">
+                        <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow">
+                            <polygon points="15,10 40,40 10,45" fill="#c4b5fd" />
+                            <polygon points="85,10 60,40 90,45" fill="#c4b5fd" />
+                            <polygon points="22,18 36,36 16,40" fill="#f472b6" />
+                            <polygon points="78,18 64,36 84,40" fill="#f472b6" />
+                            <ellipse cx="50" cy="55" rx="38" ry="32" fill="#d8b4fe" />
+                            <ellipse cx="50" cy="62" rx="24" ry="20" fill="#ffffff" />
+                            <path d="M 31 52 Q 36 45 41 52" stroke="#1e1b4b" stroke-width="3.5" fill="none" stroke-linecap="round" />
+                            <path d="M 59 52 Q 64 45 69 52" stroke="#1e1b4b" stroke-width="3.5" fill="none" stroke-linecap="round" />
+                            <polygon points="50,57 45,53 55,53" fill="#4c1d95" />
+                            <circle cx="28" cy="58" r="4.5" fill="#f472b6" opacity="0.7" />
+                            <circle cx="72" cy="58" r="4.5" fill="#f472b6" opacity="0.7" />
+                        </svg>
+                    </a>
+                    <div class="absolute bottom-full mb-2 hidden group-hover:flex flex-col items-center pointer-events-none z-30">
+                        <span class="bg-zinc-900 text-fuchsia-300 text-xs font-bold px-2.5 py-1 rounded-md border border-zinc-700 whitespace-nowrap shadow-lg">도현 움직이는 이모티콘</span>
+                        <div class="w-2 h-2 bg-zinc-900 rotate-45 -mt-1 border-r border-b border-zinc-700"></div>
+                    </div>
+                </div>
+            </nav>
+        </div>
+        <!-- 쨍하고 밝은 레드 그라데이션 포인트 라인 -->
+        <div class="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-red-500 via-rose-600 to-red-400"></div>
+    </header>
+
+    <!-- 메인 콘텐츠 -->
+    <main class="max-w-[1550px] mx-auto px-4 pt-5 pb-0">
+        
+        <!-- 고정 고유색 카테고리 필터 바 & 연도/월 선택 바 -->
+        <div class="flex flex-row items-center justify-between gap-4 mb-4 bg-[#EAECEF] p-3 rounded-xl border border-zinc-300/80 shadow-sm">
+            <!-- 전체 + 고정 고유색 카테고리 모음 -->
+            <div id="category-filter-bar" class="flex flex-wrap items-center justify-start gap-2 text-xs font-extrabold text-zinc-800"></div>
+
+            <!-- 연도/월 선택 박스 -->
+            <div class="flex items-center gap-2 shrink-0">
+                <select id="year-select" onchange="onSelectYearMonth()" class="bg-white text-zinc-900 font-bold px-3 py-1.5 rounded-lg border border-zinc-300 text-sm focus:outline-none focus:border-red-500 cursor-pointer shadow-sm"></select>
+                <select id="month-select" onchange="onSelectYearMonth()" class="bg-white text-zinc-900 font-bold px-3 py-1.5 rounded-lg border border-zinc-300 text-sm focus:outline-none focus:border-red-500 cursor-pointer shadow-sm"></select>
+            </div>
+        </div>
+
+        <!-- 캘린더 본체 -->
+        <div class="bg-white text-zinc-900 rounded-2xl shadow-xl p-4 border border-zinc-200 w-full">
+            <!-- 상단 네비게이션 -->
+            <div class="flex justify-between items-center mb-4 px-2">
+                <button onclick="changeMonth(-1)" class="px-3.5 py-2 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 rounded-xl font-bold transition text-sm cursor-pointer border border-zinc-200">&lt; 이전달</button>
+                <div class="flex items-center gap-3">
+                    <h2 id="calendar-title" class="text-2xl font-black text-zinc-800 hl-title"></h2>
+                    <button onclick="goToday()" class="px-2.5 py-1 bg-red-50 text-red-600 border border-red-200 hover:bg-red-100 rounded-lg text-xs font-bold transition cursor-pointer">오늘</button>
+                </div>
+                <button onclick="changeMonth(1)" class="px-3.5 py-2 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 rounded-xl font-bold transition text-sm cursor-pointer border border-zinc-200">다음달 &gt;</button>
+            </div>
+
+            <!-- 요일 헤더 -->
+            <div class="grid grid-cols-7 gap-2 text-center font-bold text-zinc-600 text-sm mb-2">
+                <div class="text-red-600">일</div>
+                <div>월</div>
+                <div>화</div>
+                <div>수</div>
+                <div>목</div>
+                <div>금</div>
+                <div class="text-blue-600">토</div>
+            </div>
+
+            <!-- 날짜 그리드 -->
+            <div id="calendar-grid" class="grid grid-cols-7 gap-2"></div>
+        </div>
+    </main>
+
+    <!-- 푸터 -->
+    <footer class="max-w-[1550px] mx-auto w-full px-4 py-2.5 text-zinc-600 text-xs border-t border-zinc-300/60 mt-1 mb-0 flex flex-row items-center justify-between gap-2 select-none">
+        <p class="text-left font-medium">본 사이트는 비공식 일정표로 스트리머의 사정에 따라 일정이 변경될 수 있습니다.</p>
+        <div class="flex items-center gap-3 shrink-0">
+            <span id="admin-long-press-trigger" class="text-zinc-700 font-bold tracking-wide select-none py-1 px-1.5 rounded">made by 윤슬ツ</span>
+        </div>
+    </footer>
+
+    <!-- [모달 1] 날짜 클릭 시 상세 팝업 -->
+    <div id="detail-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm hidden items-center justify-center z-50 p-4 overflow-y-auto">
+        <div class="bg-white border border-zinc-200 rounded-2xl max-w-lg w-full p-6 text-zinc-900 shadow-2xl relative my-auto">
+            <h3 id="modal-date-title" class="text-lg font-black text-red-600 mb-2"></h3>
+            <div id="modal-content-body" class="space-y-4 my-4 max-h-96 overflow-y-auto pr-1"></div>
+            <div class="flex justify-end gap-2 mt-6">
+                <button onclick="closeDetailModal()" class="px-4 py-2 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 rounded-xl text-xs font-bold transition cursor-pointer border border-zinc-300">닫기</button>
+            </div>
+        </div>
     </div>
 
-    <!-- 관리자 모드 전용 툴바 -->
-    <div class="admin-toolbar" id="adminToolbar">
-      <div style="font-size: 12px; color: #555; font-weight: 600;">
-        날짜의 '+ 추가'로 일정을 등록하고, 메모지 카드를 클릭해 수정·삭제할 수 있습니다.
-      </div>
-      <div class="admin-actions">
-        <button type="button" class="btn-sm primary" id="openNewMatchBtn">+ 세부 경기 추가</button>
-        <button type="button" class="btn-sm" id="addTournamentBtn">+ 대회 기간 추가</button>
-        <button type="button" class="btn-sm" id="manageTournamentBtn">대회 기간 수정/삭제</button>
-        <button type="button" class="btn-sm" id="exportJsonBtn">JSON 내보내기</button>
-        <button type="button" class="btn-sm" id="importJsonBtn">JSON 불러오기</button>
-        <button type="button" class="btn-sm danger" id="exitAdminBtn">관리자 종료</button>
-      </div>
+    <!-- [모달 2] 관리자 로그인 팝업 -->
+    <div id="admin-login-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm hidden items-center justify-center z-50 p-4 overflow-y-auto">
+        <div class="bg-white border border-zinc-300 rounded-2xl max-w-sm w-full p-6 text-zinc-900 shadow-2xl my-auto">
+            <h3 class="text-lg font-bold mb-1 text-zinc-800">관리자 인증</h3>
+            <p class="text-xs text-zinc-500 mb-4">관리자 비밀번호를 입력하세요.</p>
+            <input type="password" id="admin-pw-input" placeholder="비밀번호" class="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-4 py-2.5 text-sm mb-4 focus:outline-none focus:border-red-500 text-zinc-900" onkeydown="if(event.key==='Enter') verifyAdmin()">
+            <div class="flex justify-end gap-2">
+                <button onclick="closeAdminLogin()" class="px-3.5 py-2 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 rounded-xl text-xs font-bold transition cursor-pointer border border-zinc-300">취소</button>
+                <button onclick="verifyAdmin()" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-bold transition cursor-pointer shadow-sm">확인</button>
+            </div>
+        </div>
     </div>
 
-    <div class="calendar-wrapper">
-      <div class="weekdays">
-        <div class="weekday sun">일</div>
-        <div class="weekday">월</div>
-        <div class="weekday">화</div>
-        <div class="weekday">수</div>
-        <div class="weekday">목</div>
-        <div class="weekday">금</div>
-        <div class="weekday sat">토</div>
-      </div>
-      <div class="weeks-wrap" id="weeksWrap"></div>
+    <!-- [모달 3] 관리자 편집 대시보드 팝업 -->
+    <div id="admin-panel-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm hidden items-start justify-center z-50 p-4 overflow-y-auto">
+        <div class="bg-white border border-zinc-300 rounded-2xl max-w-2xl w-full p-6 text-zinc-900 shadow-2xl my-6 relative">
+
+            <!-- 상단 백업/복구 제어 바 -->
+            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 bg-zinc-100 p-3 rounded-xl border border-zinc-200 mb-6 shadow-2xs">
+                <div>
+                    <h4 class="font-bold text-xs text-zinc-800">💾 데이터 수동 백업 및 복구</h4>
+                    <p class="text-[11px] text-zinc-500">데이터 소실 방지를 위해 주기적으로 백업 파일을 저장하세요.</p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" onclick="exportDataToJson()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold transition cursor-pointer shadow-2xs">백업 다운로드</button>
+                    <label class="px-3 py-1.5 bg-sky-600 hover:bg-sky-500 text-white rounded-lg text-xs font-bold transition cursor-pointer shadow-2xs inline-block">
+                        파일 복구
+                        <input type="file" id="import-file-input" accept=".json" onchange="importDataFromJson(event)" class="hidden">
+                    </label>
+                </div>
+            </div>
+
+            <!-- 일정 입력 폼 -->
+            <div class="bg-zinc-50 p-4 rounded-xl border border-zinc-200 mb-6 space-y-3">
+                <h4 id="form-mode-title" class="font-bold text-sm text-zinc-800">일정 추가</h4>
+                <input type="hidden" id="edit-target-id" value="">
+                <input type="hidden" id="form-item-color" value="default">
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-xs text-zinc-600 mb-1 font-semibold">시작일 *</label>
+                        <input type="date" id="form-start-date" class="w-full bg-white border border-zinc-300 rounded-lg p-2 text-sm focus:outline-none focus:border-red-500 text-zinc-900 shadow-2xs">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-zinc-600 mb-1 font-semibold">종료일 (연속 일정시 선택)</label>
+                        <input type="date" id="form-end-date" class="w-full bg-white border border-zinc-300 rounded-lg p-2 text-sm focus:outline-none focus:border-red-500 text-zinc-900 shadow-2xs">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-xs text-zinc-600 mb-1 font-semibold">방송 종류</label>
+                        <select id="form-type" class="w-full bg-white border border-zinc-300 rounded-lg p-2 text-sm focus:outline-none focus:border-red-500 text-zinc-900 shadow-2xs">
+                            <option value="solo" selected>도현방송</option>
+                            <option value="collab">타스방송</option>
+                            <option value="event">이벤트</option>
+                            <option value="rest">휴방</option>
+                            <option value="longrest">장기휴방</option>
+                            <option value="none">선택 안함 (일반)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-zinc-600 mb-1 font-semibold">게임 / 카테고리</label>
+                        <select id="form-game" class="w-full bg-white border border-zinc-300 rounded-lg p-2 text-sm focus:outline-none focus:border-red-500 text-zinc-900 shadow-2xs">
+                            <option value="">없음</option>
+                            <option value="소통">소통</option>
+                            <option value="발로">발로</option>
+                            <option value="마크">마크</option>
+                            <option value="롤">롤</option>
+                            <option value="종겜">종겜</option>
+                            <option value="옵치">옵치</option>
+                            <option value="배그">배그</option>
+                            <option value="포나">포나</option>
+                            <option value="서든">서든</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 🎨 개별 일정 항목 배경색 픽커 -->
+                <div>
+                    <label class="block text-xs text-zinc-600 mb-1.5 font-semibold">📌 개별 항목 배경색 선택 (강조용 파스텔 픽커)</label>
+                    <div class="flex flex-wrap gap-2 items-center" id="color-picker-group">
+                        <button type="button" onclick="selectItemColor('default')" data-color-key="default" class="color-btn border-2 border-red-500 bg-white text-zinc-800 px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 transition shadow-2xs">
+                            <span class="w-3 h-3 rounded-full bg-zinc-300 border border-zinc-400 inline-block"></span> 기본(회색)
+                        </button>
+                        <button type="button" onclick="selectItemColor('yellow')" data-color-key="yellow" class="color-btn border border-zinc-300 bg-amber-100 text-amber-900 px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 transition shadow-2xs">
+                            <span class="w-3 h-3 rounded-full bg-amber-200 border border-amber-400 inline-block"></span> 연노랑
+                        </button>
+                        <button type="button" onclick="selectItemColor('orange')" data-color-key="orange" class="color-btn border border-zinc-300 bg-orange-100 text-orange-900 px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 transition shadow-2xs">
+                            <span class="w-3 h-3 rounded-full bg-orange-200 border border-orange-400 inline-block"></span> 연주황
+                        </button>
+                        <button type="button" onclick="selectItemColor('pink')" data-color-key="pink" class="color-btn border border-zinc-300 bg-pink-100 text-pink-900 px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 transition shadow-2xs">
+                            <span class="w-3 h-3 rounded-full bg-pink-200 border border-pink-400 inline-block"></span> 연분홍
+                        </button>
+                        <button type="button" onclick="selectItemColor('blue')" data-color-key="blue" class="color-btn border border-zinc-300 bg-sky-100 text-sky-900 px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 transition shadow-2xs">
+                            <span class="w-3 h-3 rounded-full bg-sky-200 border border-sky-400 inline-block"></span> 연하늘
+                        </button>
+                        <button type="button" onclick="selectItemColor('green')" data-color-key="green" class="color-btn border border-zinc-300 bg-emerald-100 text-emerald-900 px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 transition shadow-2xs">
+                            <span class="w-3 h-3 rounded-full bg-emerald-200 border border-emerald-400 inline-block"></span> 연연두
+                        </button>
+                        <button type="button" onclick="selectItemColor('purple')" data-color-key="purple" class="color-btn border border-zinc-300 bg-purple-100 text-purple-900 px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 transition shadow-2xs">
+                            <span class="w-3 h-3 rounded-full bg-purple-200 border border-purple-400 inline-block"></span> 연보라
+                        </button>
+                        <button type="button" onclick="selectItemColor('teal')" data-color-key="teal" class="color-btn border border-zinc-300 bg-teal-100 text-teal-900 px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 transition shadow-2xs">
+                            <span class="w-3 h-3 rounded-full bg-teal-200 border border-teal-400 inline-block"></span> 연청록
+                        </button>
+                        <button type="button" onclick="selectItemColor('apricot')" data-color-key="apricot" class="color-btn border border-zinc-300 bg-fuchsia-100 text-fuchsia-900 px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 transition shadow-2xs">
+                            <span class="w-3 h-3 rounded-full bg-fuchsia-200 border border-fuchsia-400 inline-block"></span> 연살구
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs text-zinc-600 mb-1 font-semibold">방송 요약 내용 (선택사항)</label>
+                    <input type="text" id="form-summary" placeholder="예: 도현x수피 랜드 합방 (휴방/장기휴방 선택 시 비워두세요)" class="w-full bg-white border border-zinc-300 rounded-lg p-2 text-sm focus:outline-none focus:border-red-500 text-zinc-900 shadow-2xs">
+                </div>
+
+                <div>
+                    <label class="block text-xs text-zinc-600 mb-1 font-semibold">📌 하단 강조 문구 (기념일/공지사항 등)</label>
+                    <input type="text" id="form-anniversary" placeholder="예: 🎉 BIRTHDAY 🎉, 📢 복귀 방송" class="w-full bg-white border border-zinc-300 rounded-lg p-2 text-sm focus:outline-none focus:border-red-500 text-zinc-900 shadow-2xs">
+                </div>
+
+                <div>
+                    <label class="block text-xs text-zinc-600 mb-1 font-semibold">👥 참여 멤버 (엔터로 세로 줄바꿈 작성)</label>
+                    <textarea id="form-members" rows="4" placeholder="예:&#10;도현 vs 켄&#10;수피 vs 콩석" class="w-full bg-white border border-zinc-300 rounded-lg p-2.5 text-sm focus:outline-none focus:border-red-500 leading-relaxed text-zinc-900 shadow-2xs"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs text-zinc-600 mb-1 font-semibold">📝 상세 설명 (한 줄씩 줄글로 작성)</label>
+                    <textarea id="form-desc" rows="3" placeholder="예:&#10;1부 소통&#10;2부 발로 멸망전 연습" class="w-full bg-white border border-zinc-300 rounded-lg p-2 text-sm focus:outline-none focus:border-red-500 text-zinc-900 leading-relaxed shadow-2xs"></textarea>
+                </div>
+
+                <!-- 🔗 다시보기/외부 링크 다중 입력 영역 -->
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label class="block text-xs text-zinc-600 font-semibold">🔗 다시보기 링크 추가 (여러 개 등록 가능)</label>
+                        <button type="button" onclick="addLinkForm()" class="px-2.5 py-1 bg-zinc-200 hover:bg-zinc-300 text-zinc-800 rounded text-[11px] font-bold cursor-pointer">+ 링크 추가</button>
+                    </div>
+                    <div id="form-links-container" class="space-y-2">
+                        <!-- 동적 추가됨 -->
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <button onclick="closeAdminPanel()" class="px-3.5 py-1.5 bg-zinc-200 hover:bg-zinc-300 text-zinc-700 rounded-lg text-xs font-bold transition cursor-pointer border border-zinc-300">닫기</button>
+                    <button onclick="resetForm()" class="px-3.5 py-1.5 bg-zinc-200 hover:bg-zinc-300 text-zinc-700 rounded-lg text-xs font-bold transition cursor-pointer border border-zinc-300">취소/초기화</button>
+                    <button onclick="saveSchedule()" id="save-btn" class="px-4 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-bold transition cursor-pointer shadow-2xs">저장하기</button>
+                </div>
+            </div>
+
+            <!-- 등록된 일정 리스트 -->
+            <div class="border-t border-zinc-200 pt-4">
+                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 mb-3">
+                    <h4 class="font-bold text-sm text-zinc-800">📋 등록된 일정 목록</h4>
+                    <div class="flex flex-wrap items-center gap-1.5 w-full sm:w-auto">
+                        <select id="admin-filter-year" onchange="renderAdminList()" class="bg-white text-xs border border-zinc-300 rounded-md px-2 py-1 focus:outline-none text-zinc-800 font-semibold shadow-2xs">
+                        </select>
+                        <select id="admin-filter-month" onchange="renderAdminList()" class="bg-white text-xs border border-zinc-300 rounded-md px-2 py-1 focus:outline-none text-zinc-800 font-semibold shadow-2xs">
+                            <option value="all">전체 월</option>
+                            <option value="0">1월</option>
+                            <option value="1">2월</option>
+                            <option value="2">3월</option>
+                            <option value="3">4월</option>
+                            <option value="4">5월</option>
+                            <option value="5">6월</option>
+                            <option value="6">7월</option>
+                            <option value="7">8월</option>
+                            <option value="8">9월</option>
+                            <option value="9">10월</option>
+                            <option value="10">11월</option>
+                            <option value="11">12월</option>
+                        </select>
+                        <select id="admin-filter-day" onchange="renderAdminList()" class="bg-white text-xs border border-zinc-300 rounded-md px-2 py-1 focus:outline-none text-zinc-800 font-semibold shadow-2xs">
+                            <option value="all">전체 일</option>
+                        </select>
+                        <select id="admin-filter-sort" onchange="renderAdminList()" class="bg-white text-xs border border-zinc-300 rounded-md px-2 py-1 focus:outline-none text-zinc-800 font-semibold shadow-2xs">
+                            <option value="desc">최신순</option>
+                            <option value="asc">과거순</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <input type="text" id="admin-search-input" onkeyup="renderAdminList()" placeholder="🔍 내용, 게임, 멤버, 기념일/공지로 검색..." class="w-full bg-white border border-zinc-300 rounded-lg px-3 py-1.5 text-xs text-zinc-900 focus:outline-none focus:border-red-500 shadow-2xs">
+                </div>
+
+                <div id="admin-schedule-list" class="max-h-60 overflow-y-auto space-y-2 pr-1 text-xs"></div>
+            </div>
+        </div>
     </div>
 
-    <div class="footer-bar">
-      <span class="footer-notice">
-        본 사이트는 편의성을 위해 정리된 사이트로 모든 대회 일정이 정리되어 있진 않습니다
-      </span>
-      <span class="creator-sig" id="creatorSig" title="관리자 인증">made by 윤슬ツ</span>
-    </div>
-  </div>
+    <!-- Firebase SDK 로드 및 메인 로직 -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getDatabase, ref, onValue, set, remove, update } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
-  <!-- 관리자 전용 경기 추가/수정 모달 -->
-  <div class="modal-backdrop" id="matchModal">
-    <div class="modal-box">
-      <h2 class="modal-title" id="matchModalTitle">세부 경기 등록</h2>
-      <form id="editModeBox">
-        <input type="hidden" id="editMatchId" />
-        <div class="form-group">
-          <label class="form-label" for="matchTournament">소속 대회</label>
-          <select class="form-select" id="matchTournament" required></select>
-        </div>
-        <div class="form-group">
-          <label class="checkbox-row">
-            <input type="checkbox" id="isRestDayCheck" />
-            <span>경기 없는 날로 표시 (경기 없음)</span>
-          </label>
-        </div>
-        <div class="form-row-2">
-          <div class="form-group">
-            <label class="form-label" for="matchDate">날짜</label>
-            <input type="date" class="form-input" id="matchDate" required />
-          </div>
-          <div class="form-group" id="timeGroup">
-            <label class="form-label" for="matchTime">시간 (예: 17:00)</label>
-            <input type="text" class="form-input" id="matchTime" placeholder="17:00" />
-          </div>
-        </div>
-        <div class="form-group" id="roundGroup">
-          <label class="form-label" for="matchRound">라운드 / 메모 (예: 결승전, 결승 진출전 · 안 쓰면 여백)</label>
-          <input type="text" class="form-input" id="matchRound" placeholder="예: 결승 진출전 (선택)" />
-        </div>
-        <div class="form-group" id="teamsGroup">
-          <label class="form-label" for="matchTeams">대진 (예: 팀A vs 팀B)</label>
-          <input type="text" class="form-input" id="matchTeams" placeholder="팀A vs 팀B" required />
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn-modal danger" id="deleteMatchBtn">삭제</button>
-          <div class="modal-footer-right">
-            <button type="button" class="btn-modal" id="cancelEditBtn">취소</button>
-            <button type="submit" class="btn-modal primary">저장</button>
-          </div>
-        </div>
-      </form>
-    </div>
-  </div>
+        const firebaseConfig = {
+            apiKey: "AIzaSyD8gylQ9ETBMTLGN-q0qVcTQgqyM7GpL8Y",
+            authDomain: "dohyeon-calander.firebaseapp.com",
+            projectId: "dohyeon-calander",
+            storageBucket: "dohyeon-calander.firebasestorage.app",
+            messagingSenderId: "78037161640",
+            appId: "1:78037161640:web:8219d7ee47804f777ad49d"
+        };
 
-  <!-- 대회 추가/수정 모달 -->
-  <div class="modal-backdrop" id="tourModal">
-    <div class="modal-box">
-      <h2 class="modal-title" id="tourModalTitle">새 대회 기간 추가</h2>
-      <form id="tourForm">
-        <input type="hidden" id="editTourId" />
-        <div class="form-group">
-          <label class="form-label" for="tourNameInput">대회명</label>
-          <input type="text" class="form-input" id="tourNameInput" placeholder="예: VCT27 코리아 킥오프 플레이오프" required />
-        </div>
-        <div class="form-row-2">
-          <div class="form-group">
-            <label class="form-label" for="tourStartInput">시작일</label>
-            <input type="date" class="form-input" id="tourStartInput" required />
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="tourEndInput">종료일</label>
-            <input type="date" class="form-input" id="tourEndInput" required />
-          </div>
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="tourColorSelect">형광펜 색상</label>
-          <select class="form-select" id="tourColorSelect">
-            <option value="0">노랑 형광펜</option>
-            <option value="1">핑크 형광펜</option>
-            <option value="2">연두 형광펜</option>
-            <option value="3">하늘 형광펜</option>
-            <option value="4">연보라 형광펜</option>
-            <option value="5">살구 형광펜</option>
-          </select>
-        </div>
-        <div class="modal-footer">
-          <div class="modal-footer-right">
-            <button type="button" class="btn-modal" id="cancelTourBtn">취소</button>
-            <button type="submit" class="btn-modal primary">저장</button>
-          </div>
-        </div>
-      </form>
-    </div>
-  </div>
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
 
-  <!-- 대회 기간 수정/삭제 관리 모달 -->
-  <div class="modal-backdrop" id="tourManageModal">
-    <div class="modal-box">
-      <h2 class="modal-title">대회 기간 수정 / 삭제</h2>
-      <div class="tour-manage-list" id="tourManageList"></div>
-      <div class="modal-footer">
-        <div class="modal-footer-right">
-          <button type="button" class="btn-modal primary" id="closeTourManageBtn">닫기</button>
-        </div>
-      </div>
-    </div>
-  </div>
+        const checkPass = atob("MTUyMDcxMQ==");
 
-  <!-- 관리자 비밀번호 입력 모달 -->
-  <div class="modal-backdrop" id="authModal">
-    <div class="modal-box" style="max-width: 360px;">
-      <h2 class="modal-title">관리자 모드 인증</h2>
-      <form id="authForm">
-        <div class="form-group">
-          <label class="form-label" for="adminPwInput">비밀번호</label>
-          <input type="password" class="form-input" id="adminPwInput" autocomplete="off" required />
-        </div>
-        <div class="modal-footer">
-          <div class="modal-footer-right">
-            <button type="button" class="btn-modal" id="cancelAuthBtn">취소</button>
-            <button type="submit" class="btn-modal primary">확인</button>
-          </div>
-        </div>
-      </form>
-    </div>
-  </div>
+        let schedules = {};
+        let activeCategory = 'ALL';
 
-  <input type="file" id="jsonFileInput" accept=".json" style="display:none;" />
+        const today = new Date();
+        let currentYear = today.getFullYear();
+        let currentMonth = today.getMonth();
 
-  <script>
-    const STORAGE_KEY = 'val_calendar_data';
-    const LEGACY_KEYS = ['val_calendar_v5_data', 'val_calendar_v4_data', 'val_calendar_v3_data'];
-    const ADMIN_SESSION_KEY = 'val_calendar_admin_session';
+        // 개별 카테고리 고정 형광펜 컬러 정의
+        const CATEGORY_STYLES = {
+            '소통': {
+                pill: 'bg-[#dcfce7] text-[#166534] border-[#86efac]',
+                marker: 'linear-gradient(180deg, transparent 52%, #bbf7d0 52%)',
+                dot: '#4ade80'
+            },
+            '발로': {
+                pill: 'bg-[#ffe4e6] text-[#9f1239] border-[#fda4af]',
+                marker: 'linear-gradient(180deg, transparent 52%, #fecdd3 52%)',
+                dot: '#fb7185'
+            },
+            '마크': {
+                pill: 'bg-[#e0f2fe] text-[#075985] border-[#7dd3fc]',
+                marker: 'linear-gradient(180deg, transparent 52%, #bae6fd 52%)',
+                dot: '#38bdf8'
+            },
+            '롤': {
+                pill: 'bg-[#dbeafe] text-[#1e40af] border-[#93c5fd]',
+                marker: 'linear-gradient(180deg, transparent 52%, #bfdbfe 52%)',
+                dot: '#60a5fa'
+            },
+            '종겜': {
+                pill: 'bg-[#f3e8ff] text-[#6b21a8] border-[#d8b4fe]',
+                marker: 'linear-gradient(180deg, transparent 52%, #e9d5ff 52%)',
+                dot: '#c084fc'
+            },
+            '옵치': {
+                pill: 'bg-[#ffedd5] text-[#9a3412] border-[#fdba74]',
+                marker: 'linear-gradient(180deg, transparent 52%, #fed7aa 52%)',
+                dot: '#fb923c'
+            },
+            '배그': {
+                pill: 'bg-[#fef9c3] text-[#854d0e] border-[#fde047]',
+                marker: 'linear-gradient(180deg, transparent 52%, #fef08a 52%)',
+                dot: '#facc15'
+            },
+            '포나': {
+                pill: 'bg-[#ccfbf1] text-[#115e59] border-[#5eead4]',
+                marker: 'linear-gradient(180deg, transparent 52%, #99f6e4 52%)',
+                dot: '#2dd4bf'
+            },
+            '서든': {
+                pill: 'bg-[#fce7f3] text-[#9d174d] border-[#f9a8d4]',
+                marker: 'linear-gradient(180deg, transparent 52%, #fbcfe8 52%)',
+                dot: '#f472b6'
+            },
+            '휴방': {
+                pill: 'bg-[#e4e4e7] text-[#3f3f46] border-[#a1a1aa]',
+                marker: 'linear-gradient(180deg, transparent 52%, #e4e4e7 52%)',
+                dot: '#a1a1aa'
+            }
+        };
 
-    const _KEY_CODES = [0x31, 0x35, 0x32, 0x30, 0x37, 0x31, 0x31];
-    function verifyPasscode(input) {
-      if (!input || input.length !== _KEY_CODES.length) return false;
-      for (let i = 0; i < _KEY_CODES.length; i++) {
-        if (input.charCodeAt(i) !== _KEY_CODES[i]) return false;
-      }
-      return true;
-    }
+        const FILTER_CATEGORIES = ['소통', '발로', '마크', '롤', '종겜', '옵치', '배그', '포나', '서든', '휴방'];
 
-    const PASTEL_PALETTE = [
-      { bg: '#fff0a8', text: '#5c4900', border: '#f2d96b', accent: '#e6c335' }, // 노랑 형광펜
-      { bg: '#ffd6e6', text: '#6e1d3f', border: '#f5b0cb', accent: '#e88cb0' }, // 핑크 형광펜
-      { bg: '#d8f5d0', text: '#1f5418', border: '#b1e4a6', accent: '#86cc78' }, // 연두 형광펜
-      { bg: '#d8eeff', text: '#174973', border: '#abd6f8', accent: '#78b9f0' }, // 하늘 형광펜
-      { bg: '#e9dcff', text: '#422375', border: '#ccb4f5', accent: '#a887e8' }, // 연보라 형광펜
-      { bg: '#ffe3cc', text: '#6e370c', border: '#f5c296', accent: '#eb9f60' }  // 살구 형광펜
-    ];
+        function renderCategoryFilterBar() {
+            const bar = document.getElementById('category-filter-bar');
+            if (!bar) return;
+            bar.innerHTML = '';
 
-    const DEFAULT_DATA = {
-      tournaments: [
-        {
-          id: 'vct27-kickoff',
-          name: 'VCT27 코리아 킥오프 플레이오프',
-          startDate: '2026-11-30',
-          endDate: '2026-12-06',
-          colorIdx: 0
-        },
-        {
-          id: 'radiant-2026',
-          name: 'Radiant Invitational 2026',
-          startDate: '2026-12-06',
-          endDate: '2026-12-12',
-          colorIdx: 1
-        },
-        {
-          id: 'redbull-hg-2026',
-          name: '레드불 홈그라운드 2026',
-          startDate: '2026-12-12',
-          endDate: '2026-12-15',
-          colorIdx: 2
-        }
-      ],
-      matches: [
-        { id: 'm1', tournamentId: 'vct27-kickoff', date: '2026-11-30', time: '17:00', round: '', teams: '미확인 vs 미확인', isRest: false },
-        { id: 'm2', tournamentId: 'vct27-kickoff', date: '2026-11-30', time: '19:00', round: '', teams: 'SCHRÖ vs 미확인', isRest: false },
-        { id: 'm3', tournamentId: 'vct27-kickoff', date: '2026-12-01', time: '15:00', round: '', teams: 'VARREL vs 미확인', isRest: false },
-        { id: 'm4', tournamentId: 'vct27-kickoff', date: '2026-12-01', time: '17:00', round: '', teams: '키움증권 vs 미확인', isRest: false },
-        { id: 'm5', tournamentId: 'vct27-kickoff', date: '2026-12-01', time: '19:00', round: '', teams: 'TBD vs TBD', isRest: false },
-        { id: 'm6', tournamentId: 'vct27-kickoff', date: '2026-12-02', time: '15:00', round: '', teams: 'TBD vs TBD', isRest: false },
-        { id: 'm7', tournamentId: 'vct27-kickoff', date: '2026-12-02', time: '17:00', round: '', teams: 'TBD vs TBD', isRest: false },
-        { id: 'm8', tournamentId: 'vct27-kickoff', date: '2026-12-02', time: '19:00', round: '', teams: 'TBD vs TBD', isRest: false },
-        { id: 'm9', tournamentId: 'vct27-kickoff', date: '2026-12-03', time: '17:00', round: '', teams: 'TBD vs TBD', isRest: false },
-        { id: 'm10', tournamentId: 'vct27-kickoff', date: '2026-12-03', time: '19:00', round: '', teams: 'TBD vs TBD', isRest: false },
-        { id: 'm11', tournamentId: 'vct27-kickoff', date: '2026-12-04', time: '17:00', round: '결승 직행전', teams: 'TBD vs TBD', isRest: false },
-        { id: 'm12', tournamentId: 'vct27-kickoff', date: '2026-12-04', time: '19:00', round: '하위조 준결승전', teams: 'TBD vs TBD', isRest: false },
-        { id: 'm13', tournamentId: 'vct27-kickoff', date: '2026-12-05', time: '17:00', round: '결승 진출전', teams: 'TBD vs TBD', isRest: false },
-        { id: 'm14', tournamentId: 'radiant-2026', date: '2026-12-06', time: '17:00', round: '최종 결승전', teams: 'TBD vs TBD', isRest: false },
-        { id: 'm15', tournamentId: 'radiant-2026', date: '2026-12-09', time: '', round: '', teams: '경기 없음', isRest: true }
-      ]
-    };
+            const allBtn = document.createElement('button');
+            allBtn.type = 'button';
+            const isAllActive = activeCategory === 'ALL';
+            allBtn.className = `px-3 py-1 rounded-lg border transition cursor-pointer ${
+                isAllActive
+                    ? 'bg-zinc-900 text-white border-zinc-900 shadow-xs'
+                    : 'bg-white text-zinc-700 border-zinc-300 hover:bg-zinc-100'
+            }`;
+            allBtn.innerText = '전체';
+            allBtn.onclick = () => window.selectCategory('ALL');
+            bar.appendChild(allBtn);
 
-    function parseValidData(raw) {
-      if (!raw) return null;
-      try {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed.tournaments) && Array.isArray(parsed.matches)) {
-          return parsed;
-        }
-      } catch {
-        return null;
-      }
-      return null;
-    }
-
-    function loadData() {
-      const current = parseValidData(localStorage.getItem(STORAGE_KEY));
-      if (current) return current;
-
-      for (const oldKey of LEGACY_KEYS) {
-        const legacy = parseValidData(localStorage.getItem(oldKey));
-        if (legacy) {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(legacy));
-          return legacy;
-        }
-      }
-
-      const initial = structuredClone(DEFAULT_DATA);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
-      return initial;
-    }
-
-    function saveData() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
-    }
-
-    let state = {
-      year: 2026,
-      month: 11,
-      selectedTournamentId: 'ALL',
-      isAdmin: sessionStorage.getItem(ADMIN_SESSION_KEY) === '1',
-      data: loadData()
-    };
-
-    function getTournament(id) {
-      return state.data.tournaments.find(t => t.id === id) || {
-        id: 'etc',
-        name: '기타 대회',
-        startDate: '',
-        endDate: '',
-        colorIdx: 3
-      };
-    }
-
-    function getPalette(colorIdx) {
-      return PASTEL_PALETTE[(colorIdx ?? 0) % PASTEL_PALETTE.length];
-    }
-
-    function formatDateKey(y, m, d) {
-      const mm = String(m + 1).padStart(2, '0');
-      const dd = String(d).padStart(2, '0');
-      return `${y}-${mm}-${dd}`;
-    }
-
-    function applyAdminUI() {
-      document.body.classList.toggle('admin-mode', state.isAdmin);
-      document.getElementById('adminBadge').classList.toggle('active', state.isAdmin);
-      document.getElementById('adminToolbar').classList.toggle('active', state.isAdmin);
-      sessionStorage.setItem(ADMIN_SESSION_KEY, state.isAdmin ? '1' : '0');
-    }
-
-    function renderWeekBanners(weekDateKeys) {
-      const halfSlots = Array.from({ length: 14 }, () => []);
-
-      for (let d = 0; d < 7; d++) {
-        const dk = weekDateKeys[d];
-        const activeTours = state.data.tournaments.filter(
-          t => t.startDate && t.endDate && t.startDate <= dk && t.endDate >= dk
-        );
-
-        const leftIdx = d * 2;
-        const rightIdx = d * 2 + 1;
-
-        if (activeTours.length === 1) {
-          halfSlots[leftIdx].push(activeTours[0].id);
-          halfSlots[rightIdx].push(activeTours[0].id);
-        } else if (activeTours.length >= 2) {
-          halfSlots[leftIdx].push(activeTours[0].id);
-          halfSlots[rightIdx].push(activeTours[1].id);
-        }
-      }
-
-      const hasAnyBanner = halfSlots.some(slot => slot.length > 0);
-      if (!hasAnyBanner) return null;
-
-      const bannerContainer = document.createElement('div');
-      bannerContainer.className = 'week-banners';
-
-      let idx = 0;
-      while (idx < 14) {
-        const tourId = halfSlots[idx][0];
-        if (!tourId) {
-          idx += 1;
-          continue;
+            FILTER_CATEGORIES.forEach(cat => {
+                const styleObj = CATEGORY_STYLES[cat];
+                const isSelected = activeCategory === cat;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `px-3 py-1 rounded-lg border flex items-center gap-1.5 transition cursor-pointer ${styleObj.pill} ${
+                    isSelected ? 'ring-2 ring-zinc-900 scale-[1.02] shadow-xs' : 'opacity-90 hover:opacity-100'
+                }`;
+                btn.innerHTML = `<span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${styleObj.dot}"></span><span>${cat}</span>`;
+                btn.onclick = () => window.selectCategory(cat);
+                bar.appendChild(btn);
+            });
         }
 
-        let span = 1;
-        while (idx + span < 14 && halfSlots[idx + span][0] === tourId) {
-          span += 1;
+        window.selectCategory = function(cat) {
+            activeCategory = (activeCategory === cat && cat !== 'ALL') ? 'ALL' : cat;
+            renderCategoryFilterBar();
+            renderCalendar();
+        };
+
+        function matchesActiveCategory(item) {
+            if (activeCategory === 'ALL') return true;
+            if (activeCategory === '휴방') {
+                return item.type === 'rest' || item.type === 'longrest' || item.game === '휴방';
+            }
+            return item.game === activeCategory;
         }
 
-        const tour = getTournament(tourId);
-        const pal = getPalette(tour.colorIdx);
-        const isDimmed =
-          state.selectedTournamentId !== 'ALL' && state.selectedTournamentId !== tour.id;
-        const isShortNoText = span < 4;
+        function isKoreanHoliday(year, month, day, dayOfWeek) {
+            if (dayOfWeek === 0) return true;
 
-        const pill = document.createElement('div');
-        pill.className =
-          'tour-span-pill' +
-          (isShortNoText ? ' short-no-text' : '') +
-          (isDimmed ? ' dimmed' : '');
-        pill.style.gridColumn = `${idx + 1} / span ${span}`;
-        pill.style.backgroundColor = pal.bg;
-        pill.style.color = pal.text;
-        pill.style.border = `1px solid ${pal.border}`;
-        pill.title = tour.name;
-        pill.textContent = isShortNoText ? '' : tour.name;
+            const m = month + 1;
+            const mmdd = String(m).padStart(2, '0') + String(day).padStart(2, '0');
 
-        pill.addEventListener('click', () => {
-          state.selectedTournamentId =
-            state.selectedTournamentId === tour.id ? 'ALL' : tour.id;
-          render();
-        });
+            const fixedHolidays = [
+                '0101', '0301', '0505', '0606', '0815', '1003', '1009', '1225'
+            ];
+            if (fixedHolidays.includes(mmdd)) return true;
 
-        bannerContainer.appendChild(pill);
-        idx += span;
-      }
+            const variableHolidays = {
+                2024: ['0209', '0210', '0211', '0212', '0506', '0515', '0916', '0917', '0918'],
+                2025: ['0128', '0129', '0130', '0303', '0505', '0506', '1005', '1006', '1007', '1008'],
+                2026: ['0216', '0217', '0218', '0302', '0524', '0525', '0924', '0925', '0926'],
+                2027: ['0206', '0207', '0208', '0209', '0513', '0914', '0915', '0916'],
+                2028: ['0126', '0127', '0128', '0502', '1002', '1003', '1004', '1005']
+            };
 
-      return bannerContainer;
-    }
-
-    function renderCalendar() {
-      document.getElementById('currentMonthLabel').textContent = `${state.year}년 ${state.month + 1}월`;
-
-      const weeksWrap = document.getElementById('weeksWrap');
-      weeksWrap.innerHTML = '';
-
-      const firstDayOfMonth = new Date(state.year, state.month, 1);
-      const startWeekday = firstDayOfMonth.getDay();
-      const daysInMonth = new Date(state.year, state.month + 1, 0).getDate();
-      const daysInPrevMonth = new Date(state.year, state.month, 0).getDate();
-      const totalCells = startWeekday + daysInMonth > 35 ? 42 : 35;
-
-      const now = new Date();
-      const todayKey = formatDateKey(now.getFullYear(), now.getMonth(), now.getDate());
-
-      const allCells = [];
-      for (let idx = 0; idx < totalCells; idx++) {
-        let cellYear = state.year;
-        let cellMonth = state.month;
-        let cellDate;
-        let isOtherMonth = false;
-
-        if (idx < startWeekday) {
-          cellDate = daysInPrevMonth - startWeekday + idx + 1;
-          cellMonth = state.month - 1;
-          if (cellMonth < 0) {
-            cellMonth = 11;
-            cellYear--;
-          }
-          isOtherMonth = true;
-        } else if (idx >= startWeekday + daysInMonth) {
-          cellDate = idx - (startWeekday + daysInMonth) + 1;
-          cellMonth = state.month + 1;
-          if (cellMonth > 11) {
-            cellMonth = 0;
-            cellYear++;
-          }
-          isOtherMonth = true;
-        } else {
-          cellDate = idx - startWeekday + 1;
-        }
-
-        allCells.push({
-          year: cellYear,
-          month: cellMonth,
-          date: cellDate,
-          dateKey: formatDateKey(cellYear, cellMonth, cellDate),
-          dayOfWeek: idx % 7,
-          isOtherMonth
-        });
-      }
-
-      for (let w = 0; w < allCells.length; w += 7) {
-        const weekCells = allCells.slice(w, w + 7);
-        const weekDateKeys = weekCells.map(c => c.dateKey);
-
-        const weekRowEl = document.createElement('div');
-        weekRowEl.className = 'week-row';
-
-        const bannerContainer = renderWeekBanners(weekDateKeys);
-        const topOffsetForMatches = bannerContainer ? 32 : 4;
-        if (bannerContainer) {
-          weekRowEl.appendChild(bannerContainer);
-        }
-
-        weekCells.forEach(cellInfo => {
-          const cell = document.createElement('div');
-          cell.className = 'day-cell' + (cellInfo.isOtherMonth ? ' other-month' : '');
-
-          const header = document.createElement('div');
-          header.className = 'day-header';
-
-          const numWrap = document.createElement('div');
-          numWrap.className = 'day-num-wrap';
-
-          const numEl = document.createElement('span');
-          numEl.className =
-            'day-num' + (cellInfo.dayOfWeek === 0 ? ' sun' : cellInfo.dayOfWeek === 6 ? ' sat' : '');
-          numEl.textContent = cellInfo.isOtherMonth
-            ? `${cellInfo.month + 1}/${cellInfo.date}`
-            : String(cellInfo.date);
-          numWrap.appendChild(numEl);
-
-          if (cellInfo.dateKey === todayKey) {
-            const todayBadge = document.createElement('span');
-            todayBadge.className = 'today-pill';
-            todayBadge.textContent = '오늘';
-            numWrap.appendChild(todayBadge);
-          }
-
-          header.appendChild(numWrap);
-
-          const quickAdd = document.createElement('button');
-          quickAdd.type = 'button';
-          quickAdd.className = 'quick-add-btn';
-          quickAdd.textContent = '+ 추가';
-          quickAdd.addEventListener('click', (e) => {
-            e.stopPropagation();
-            openMatchForm(null, cellInfo.dateKey);
-          });
-          header.appendChild(quickAdd);
-
-          cell.appendChild(header);
-
-          const matchesStack = document.createElement('div');
-          matchesStack.className = 'matches-stack';
-          matchesStack.style.marginTop = `${topOffsetForMatches}px`;
-
-          const dayMatches = state.data.matches
-            .filter(m => m.date === cellInfo.dateKey)
-            .sort((a, b) => (a.time || '').localeCompare(b.time || ''));
-
-          dayMatches.forEach(mc => {
-            const tour = getTournament(mc.tournamentId);
-            const pal = getPalette(tour.colorIdx);
-            const isDimmed =
-              state.selectedTournamentId !== 'ALL' &&
-              mc.tournamentId !== state.selectedTournamentId;
-
-            const card = document.createElement('div');
-            card.className =
-              'postit-card' +
-              (mc.isRest ? ' rest-day' : '') +
-              (isDimmed ? ' dimmed' : '');
-            card.style.setProperty('--accent-color', pal.accent);
-
-            if (mc.isRest) {
-              const teamsDiv = document.createElement('div');
-              teamsDiv.className = 'postit-teams';
-              teamsDiv.textContent = mc.teams || '경기 없음';
-              card.appendChild(teamsDiv);
-            } else {
-              const topLine = document.createElement('div');
-              topLine.className = 'postit-top-line';
-
-              const timeSpan = document.createElement('span');
-              timeSpan.className = 'postit-time';
-              timeSpan.textContent = mc.time || '';
-              topLine.appendChild(timeSpan);
-
-              const roundSpan = document.createElement('span');
-              roundSpan.className = 'postit-round';
-              roundSpan.textContent = mc.round || '';
-              topLine.appendChild(roundSpan);
-
-              card.appendChild(topLine);
-
-              const teamsDiv = document.createElement('div');
-              teamsDiv.className = 'postit-teams';
-              teamsDiv.textContent = mc.teams;
-              card.appendChild(teamsDiv);
+            if (variableHolidays[year] && variableHolidays[year].includes(mmdd)) {
+                return true;
             }
 
-            card.addEventListener('click', () => {
-              if (state.isAdmin) {
-                openMatchForm(mc.id);
-              }
+            return false;
+        }
+
+        document.addEventListener('keydown', function(event) {
+            if (event.altKey && (event.key === 'a' || event.key === 'A' || event.key === 'ㅁ')) {
+                event.preventDefault();
+                window.openAdminLogin();
+            }
+        });
+
+        let pressTimer = null;
+        const triggerEl = document.getElementById('admin-long-press-trigger');
+
+        if (triggerEl) {
+            const startPress = () => {
+                pressTimer = setTimeout(() => {
+                    window.openAdminLogin();
+                }, 1200);
+            };
+
+            const cancelPress = () => {
+                if (pressTimer) {
+                    clearTimeout(pressTimer);
+                    pressTimer = null;
+                }
+            };
+
+            triggerEl.addEventListener('touchstart', startPress);
+            triggerEl.addEventListener('touchend', cancelPress);
+            triggerEl.addEventListener('touchmove', cancelPress);
+            
+            triggerEl.addEventListener('mousedown', startPress);
+            triggerEl.addEventListener('mouseup', cancelPress);
+            triggerEl.addEventListener('mouseleave', cancelPress);
+        }
+
+        const TYPE_COLORS = {
+            solo: '#38bdf8',
+            collab: '#34d399',
+            event: '#fbbf24',
+            rest: '#71717a',
+            longrest: '#71717a'
+        };
+
+        const TYPE_NAMES = {
+            solo: '도현방송',
+            collab: '타스방송',
+            event: '이벤트',
+            rest: '휴방',
+            longrest: '장기휴방'
+        };
+
+        const ITEM_COLOR_MAP = {
+            default: "bg-white text-zinc-900 border-zinc-300",
+            yellow: "bg-amber-100 text-amber-950 border-amber-300",
+            orange: "bg-orange-100 text-orange-950 border-orange-300",
+            pink: "bg-pink-100 text-pink-950 border-pink-300",
+            blue: "bg-sky-100 text-sky-950 border-sky-300",
+            green: "bg-emerald-100 text-emerald-950 border-emerald-300",
+            purple: "bg-purple-100 text-purple-950 border-purple-300",
+            teal: "bg-teal-100 text-teal-950 border-teal-300",
+            apricot: "bg-fuchsia-100 text-fuchsia-950 border-fuchsia-300"
+        };
+
+        window.selectItemColor = function(colorKey) {
+            document.getElementById('form-item-color').value = colorKey;
+            const buttons = document.querySelectorAll('.color-btn');
+            buttons.forEach(btn => {
+                if (btn.getAttribute('data-color-key') === colorKey) {
+                    btn.classList.remove('border-zinc-300', 'bg-white');
+                    btn.classList.add('border-2', 'border-red-500', 'bg-zinc-50');
+                } else {
+                    btn.classList.remove('border-2', 'border-red-500', 'bg-zinc-50');
+                    btn.classList.add('border', 'border-zinc-300', 'bg-white');
+                }
+            });
+        };
+
+        function initSelectBoxes() {
+            const yearSelect = document.getElementById('year-select');
+            const monthSelect = document.getElementById('month-select');
+            const adminFilterYear = document.getElementById('admin-filter-year');
+            const adminFilterDay = document.getElementById('admin-filter-day');
+
+            yearSelect.innerHTML = '';
+            adminFilterYear.innerHTML = '<option value="all">전체 연도</option>';
+
+            for (let y = 2024; y <= today.getFullYear() + 2; y++) {
+                const opt = document.createElement('option');
+                opt.value = y;
+                opt.innerText = `${y}년`;
+                yearSelect.appendChild(opt);
+
+                const optFilter = document.createElement('option');
+                optFilter.value = y;
+                optFilter.innerText = `${y}년`;
+                adminFilterYear.appendChild(optFilter);
+            }
+
+            monthSelect.innerHTML = '';
+            for (let m = 1; m <= 12; m++) {
+                const opt = document.createElement('option');
+                opt.value = m - 1;
+                opt.innerText = `${m}월`;
+                monthSelect.appendChild(opt);
+            }
+
+            adminFilterDay.innerHTML = '<option value="all">전체 일</option>';
+            for (let d = 1; d <= 31; d++) {
+                const opt = document.createElement('option');
+                opt.value = d;
+                opt.innerText = `${d}일`;
+                adminFilterDay.appendChild(opt);
+            }
+        }
+
+        function updateSelectBoxesUI() {
+            document.getElementById('year-select').value = currentYear;
+            document.getElementById('month-select').value = currentMonth;
+        }
+
+        window.onSelectYearMonth = function() {
+            currentYear = parseInt(document.getElementById('year-select').value);
+            currentMonth = parseInt(document.getElementById('month-select').value);
+            renderCalendar();
+        };
+
+        function formatDateStr(year, month, day) {
+            const m = String(month + 1).padStart(2, '0');
+            const d = String(day).padStart(2, '0');
+            return `${year}-${m}-${d}`;
+        }
+
+        function renderCalendar() {
+            updateSelectBoxesUI();
+            const grid = document.getElementById('calendar-grid');
+            const title = document.getElementById('calendar-title');
+            grid.innerHTML = '';
+
+            title.innerText = `${currentYear}년 ${currentMonth + 1}월`;
+
+            const firstDayIndex = new Date(currentYear, currentMonth, 1).getDay();
+            const totalDays = new Date(currentYear, currentMonth + 1, 0).getDate();
+
+            for (let i = 0; i < firstDayIndex; i++) {
+                const emptyCell = document.createElement('div');
+                emptyCell.className = "min-h-[225px] rounded-xl border border-transparent";
+                grid.appendChild(emptyCell);
+            }
+
+            for (let day = 1; day <= totalDays; day++) {
+                const dateStr = formatDateStr(currentYear, currentMonth, day);
+                const dayOfWeek = new Date(currentYear, currentMonth, day).getDay();
+
+                let allDaySchedules = [];
+                for (let id in schedules) {
+                    const item = schedules[id];
+                    const start = item.startDate;
+                    const end = item.endDate || item.startDate;
+
+                    if (dateStr >= start && dateStr <= end) {
+                        allDaySchedules.push({ id, ...item });
+                    }
+                }
+                allDaySchedules.sort((a, b) => (a.order !== undefined ? a.order : 0) - (b.order !== undefined ? b.order : 0));
+
+                const matchedSchedules = allDaySchedules.filter(matchesActiveCategory);
+
+                const cell = document.createElement('div');
+                let cellBaseClass = "min-h-[225px] rounded-2xl p-2.5 flex flex-col justify-between transition hover:shadow-md cursor-pointer relative overflow-hidden ";
+                
+                let bgStyle = "bg-white border border-zinc-200";
+                let hasRestOrLongRest = matchedSchedules.some(s => s.type === 'rest' || s.type === 'longrest');
+                
+                const uniqueTypes = [...new Set(matchedSchedules.map(s => s.type).filter(t => t && t !== 'none'))];
+
+                cell.removeAttribute('style');
+
+                if (hasRestOrLongRest) {
+                    bgStyle = "bg-zinc-100 border border-zinc-300 text-zinc-700 shadow-inner";
+                } else if (uniqueTypes.length === 1) {
+                    const type = uniqueTypes[0];
+                    if (type === 'solo') bgStyle = "bg-white border-[3px] border-[#38bdf8] shadow-xs";
+                    else if (type === 'collab') bgStyle = "bg-white border-[3px] border-[#34d399] shadow-xs";
+                    else if (type === 'event') bgStyle = "bg-white border-[3px] border-[#fbbf24] shadow-xs";
+                } else if (uniqueTypes.length > 1) {
+                    const colors = uniqueTypes.map(t => TYPE_COLORS[t] || '#38bdf8');
+                    bgStyle = "bg-white border-[3px]";
+
+                    if (colors.length === 2) {
+                        cell.style.borderColor = `${colors[0]} ${colors[1]} ${colors[1]} ${colors[0]}`;
+                    } else if (colors.length === 3) {
+                        cell.style.borderColor = `${colors[0]} ${colors[1]} ${colors[2]} ${colors[2]}`;
+                    } else {
+                        cell.style.borderColor = `${colors[0]} ${colors[1]} ${colors[2]} ${colors[3]}`;
+                    }
+                }
+
+                cell.className = cellBaseClass + bgStyle;
+                cell.onclick = () => window.openDetailModal(dateStr, matchedSchedules);
+
+                const isToday = (day === today.getDate() && currentMonth === today.getMonth() && currentYear === today.getFullYear());
+                const isHoliday = isKoreanHoliday(currentYear, currentMonth, day, dayOfWeek);
+
+                const topGroup = document.createElement('div');
+                topGroup.className = "w-full flex flex-col justify-start overflow-hidden z-10";
+
+                const topHeader = document.createElement('div');
+                topHeader.className = "flex items-center gap-1 mb-1.5 flex-wrap";
+
+                const dayNumber = document.createElement('div');
+                
+                if (isToday) {
+                    dayNumber.className = "text-sm font-bold w-6 h-6 flex items-center justify-center rounded-full shrink-0 bg-red-600 text-white shadow-sm";
+                } else if (isHoliday) {
+                    dayNumber.className = "text-sm font-bold w-6 h-6 flex items-center justify-center rounded-full shrink-0 text-red-600";
+                } else {
+                    dayNumber.className = "text-sm font-bold w-6 h-6 flex items-center justify-center rounded-full shrink-0 text-zinc-800";
+                }
+                
+                dayNumber.innerText = day;
+                topHeader.appendChild(dayNumber);
+
+                if (matchedSchedules.length > 0) {
+                    const uniqueGames = [...new Set(matchedSchedules.map(s => s.game).filter(Boolean))];
+                    uniqueGames.forEach(gName => {
+                        const catStyle = CATEGORY_STYLES[gName];
+                        const gameBadge = document.createElement('span');
+                        if (catStyle) {
+                            gameBadge.className = `text-[10.5px] font-extrabold px-1.5 py-0.5 rounded-full border truncate max-w-[90px] ${catStyle.pill}`;
+                        } else {
+                            gameBadge.className = "text-[10.5px] bg-white text-black font-extrabold px-1.5 py-0.5 rounded-full border border-black truncate max-w-[90px]";
+                        }
+                        gameBadge.innerText = gName;
+                        topHeader.appendChild(gameBadge);
+                    });
+                }
+
+                topGroup.appendChild(topHeader);
+
+                const listContainer = document.createElement('div');
+                listContainer.className = "flex flex-col gap-1 overflow-hidden w-full";
+
+                let validItemCount = 0;
+                matchedSchedules.forEach((sch) => {
+                    if (sch.type === 'rest' || sch.type === 'longrest') {
+                        return;
+                    }
+
+                    if (sch.summary && sch.summary.trim() !== '') {
+                        if (validItemCount < 5) {
+                            const badge = document.createElement('div');
+                            const customColorStyle = ITEM_COLOR_MAP[sch.color || 'default'] || ITEM_COLOR_MAP['default'];
+                            badge.className = `text-[13px] px-2 py-0.5 rounded font-bold truncate border shadow-xs ${customColorStyle}`;
+                            
+                            const gamePrefix = sch.game ? `[${sch.game}] ` : '';
+                            const textSpan = document.createElement('span');
+                            textSpan.innerText = `${gamePrefix}${sch.summary}`;
+                            if (sch.game && CATEGORY_STYLES[sch.game]) {
+                                textSpan.style.background = CATEGORY_STYLES[sch.game].marker;
+                                textSpan.style.padding = '0 2px';
+                                textSpan.style.borderRadius = '2px';
+                            }
+                            badge.appendChild(textSpan);
+                            listContainer.appendChild(badge);
+                        }
+                        validItemCount++;
+                    }
+                });
+
+                if (validItemCount > 5) {
+                    const moreBadge = document.createElement('div');
+                    moreBadge.className = "text-[9.5px] text-zinc-600 font-bold text-right mt-0.5";
+                    moreBadge.innerText = `+${validItemCount - 5}개 더보기`;
+                    listContainer.appendChild(moreBadge);
+                }
+
+                topGroup.appendChild(listContainer);
+                cell.appendChild(topGroup);
+
+                if (hasRestOrLongRest) {
+                    const restItem = matchedSchedules.find(s => s.type === 'rest' || s.type === 'longrest');
+                    const restText = restItem.type === 'longrest' ? '장기휴방' : '휴방';
+                    
+                    const centerRestEl = document.createElement('div');
+                    centerRestEl.className = "absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-zinc-700 z-0 pt-3";
+                    centerRestEl.innerHTML = `
+                        <svg class="w-8 h-8 mb-1 text-zinc-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                            <path d="M19 3v4"></path>
+                            <path d="M21 5h-4"></path>
+                        </svg>
+                        <span class="text-xs font-extrabold tracking-tight text-zinc-700 hl-text">${restText}</span>
+                    `;
+                    cell.appendChild(centerRestEl);
+                }
+
+                const allAnniversaries = [];
+                matchedSchedules.forEach(s => {
+                    if (s.anniversary && s.anniversary.trim() !== '') {
+                        allAnniversaries.push(s.anniversary);
+                    }
+                });
+
+                if (allAnniversaries.length > 0) {
+                    const anniFooterContainer = document.createElement('div');
+                    anniFooterContainer.className = "w-full pt-1.5 mt-auto border-t border-red-200 truncate text-center flex flex-col items-center gap-0.5 z-20";
+                    allAnniversaries.forEach(anni => {
+                        const anniBadge = document.createElement('div');
+                        anniBadge.className = "text-[12.5px] font-extrabold text-red-600 truncate w-full text-center";
+                        anniBadge.innerText = anni;
+                        anniFooterContainer.appendChild(anniBadge);
+                    });
+                    cell.appendChild(anniFooterContainer);
+                }
+
+                grid.appendChild(cell);
+            }
+        }
+
+        window.changeMonth = function(direction) {
+            currentMonth += direction;
+            if (currentMonth > 11) {
+                currentMonth = 0;
+                currentYear++;
+            } else if (currentMonth < 0) {
+                currentMonth = 11;
+                currentYear--;
+            }
+            renderCalendar();
+        };
+
+        window.goToday = function() {
+            currentYear = today.getFullYear();
+            currentMonth = today.getMonth();
+            renderCalendar();
+        };
+
+        window.openDetailModal = function(dateStr, matchedSchedules) {
+            document.getElementById('modal-date-title').innerText = `${dateStr} 방송 일정`;
+            const body = document.getElementById('modal-content-body');
+            body.innerHTML = '';
+
+            if (matchedSchedules.length === 0) {
+                body.innerHTML = '<p class="text-zinc-500 text-center py-4 font-medium">등록된 일정이 없습니다.</p>';
+            } else {
+                const allAnniversaries = [];
+                matchedSchedules.forEach(s => {
+                    if (s.anniversary && s.anniversary.trim() !== '') {
+                        allAnniversaries.push(s.anniversary);
+                    }
+                });
+
+                if (allAnniversaries.length > 0) {
+                    allAnniversaries.forEach(anni => {
+                        const anniBox = document.createElement('div');
+                        anniBox.className = "w-full bg-red-50 border border-red-200 rounded-xl p-3 text-center text-red-600 font-black text-sm shadow-sm";
+                        anniBox.innerText = anni;
+                        body.appendChild(anniBox);
+                    });
+                }
+
+                matchedSchedules.forEach(s => {
+                    if (s.summary || s.desc || s.members || s.type === 'rest' || s.type === 'longrest') {
+                        const div = document.createElement('div');
+                        div.className = "bg-zinc-50 text-zinc-900 p-4 rounded-xl border border-zinc-200 shadow-sm space-y-2.5 relative";
+                        
+                        const hasValidType = s.type && s.type !== 'none' && TYPE_NAMES[s.type];
+                        const typeColor = TYPE_COLORS[s.type] || '#38bdf8';
+                        const typeName = TYPE_NAMES[s.type] || '';
+                        const catStyle = s.game && CATEGORY_STYLES[s.game];
+
+                        let linksHtml = '';
+                        if (s.customLinks && Array.isArray(s.customLinks) && s.customLinks.length > 0) {
+                            const linkItems = s.customLinks
+                                .filter(l => l.url && l.url.trim() !== '')
+                                .map(l => `<a href="${l.url}" target="_blank" class="text-[11px] font-bold text-sky-600 hover:text-sky-800 hover:underline flex items-center justify-end gap-0.5">↗ ${l.name || '풀영상 보러가기'}</a>`)
+                                .join('');
+                            
+                            if (linkItems) {
+                                linksHtml = `<div class="mt-1 sm:mt-0 sm:absolute sm:top-3.5 sm:right-4 flex flex-col items-start sm:items-end gap-1 z-10">${linkItems}</div>`;
+                            }
+                        }
+
+                        let displaySummary = s.summary;
+                        if (s.type === 'longrest') displaySummary = '장기휴방';
+                        else if (s.type === 'rest') displaySummary = '휴방';
+
+                        div.innerHTML = `
+                            ${(hasValidType || s.game) ? `
+                            <div class="flex items-center gap-2 font-bold text-xs flex-wrap sm:pr-28">
+                                ${hasValidType ? `
+                                    <span class="px-2 py-0.5 rounded text-white font-bold" style="background-color: ${typeColor};">
+                                        ${typeName}
+                                    </span>
+                                ` : ''}
+                                ${s.game ? `
+                                    <span class="px-2 py-0.5 rounded font-extrabold border shadow-2xs ${catStyle ? catStyle.pill : 'bg-white text-zinc-900 border-zinc-300'}">
+                                        ${s.game}
+                                    </span>
+                                ` : ''}
+                            </div>
+                            ` : ''}
+
+                            ${displaySummary ? `<h4 class="font-extrabold text-base text-zinc-900 sm:pr-28"><span class="hl-text">${displaySummary}</span></h4>` : ''}
+                            ${s.desc ? `<p class="text-sm text-zinc-700 font-medium leading-relaxed whitespace-pre-line">${s.desc}</p>` : ''}
+                            ${s.members ? `<div class="text-sm text-zinc-900 whitespace-pre-line bg-white p-3 rounded-lg border border-zinc-200 leading-relaxed font-semibold">${s.members}</div>` : ''}
+                            ${linksHtml}
+                        `;
+                        body.appendChild(div);
+                    }
+                });
+            }
+            document.getElementById('detail-modal').classList.remove('hidden');
+            document.getElementById('detail-modal').classList.add('flex');
+        };
+
+        window.closeDetailModal = function() {
+            document.getElementById('detail-modal').classList.remove('flex');
+            document.getElementById('detail-modal').classList.add('hidden');
+        };
+
+        window.openAdminLogin = function() {
+            document.getElementById('admin-pw-input').value = '';
+            document.getElementById('admin-login-modal').classList.remove('hidden');
+            document.getElementById('admin-login-modal').classList.add('flex');
+        };
+
+        window.closeAdminLogin = function() {
+            document.getElementById('admin-login-modal').classList.remove('flex');
+            document.getElementById('admin-login-modal').classList.add('hidden');
+        };
+
+        window.verifyAdmin = function() {
+            const pwInput = document.getElementById('admin-pw-input').value.trim();
+            if (!pwInput) {
+                alert('비밀번호를 입력해주세요.');
+                return;
+            }
+
+            if (pwInput === checkPass) {
+                closeAdminLogin();
+                openAdminPanel();
+            } else {
+                alert('비밀번호가 틀렸습니다.');
+            }
+        };
+
+        window.openAdminPanel = function() {
+            resetForm();
+            document.getElementById('admin-filter-year').value = currentYear;
+            document.getElementById('admin-filter-month').value = currentMonth;
+            document.getElementById('admin-filter-day').value = 'all';
+            renderAdminList();
+            const panel = document.getElementById('admin-panel-modal');
+            panel.classList.remove('hidden');
+            panel.classList.add('flex');
+            panel.scrollTop = 0;
+        };
+
+        window.closeAdminPanel = function() {
+            document.getElementById('admin-panel-modal').classList.remove('flex');
+            document.getElementById('admin-panel-modal').classList.add('hidden');
+        };
+
+        window.exportDataToJson = function() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(schedules, null, 2));
+            const downloadAnchor = document.createElement('a');
+            downloadAnchor.setAttribute("href", dataStr);
+            const dateStr = new Date().toISOString().slice(0, 10);
+            downloadAnchor.setAttribute("download", `dohyeon_calendar_backup_${dateStr}.json`);
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
+        };
+
+        window.importDataFromJson = function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const importedData = JSON.parse(e.target.result);
+                    if (confirm("정말 이 백업 파일의 내용으로 일정을 덮어씌워 복구하시겠습니까?")) {
+                        set(ref(db, 'schedules'), importedData).then(() => {
+                            alert('백업 데이터가 성공적으로 복구되었습니다!');
+                            renderAdminList();
+                            renderCalendar();
+                        }).catch(err => {
+                            alert('복구 실패: ' + err.message);
+                        });
+                    }
+                } catch (err) {
+                    alert('올바른 JSON 백업 파일이 아닙니다.');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        };
+
+        window.addLinkForm = function(name = '', url = '') {
+            const container = document.getElementById('form-links-container');
+            const row = document.createElement('div');
+            row.className = "flex items-center gap-2 link-row";
+            row.innerHTML = `
+                <input type="text" placeholder="링크 이름 (예: 풀영상 보러가기)" value="${name}" class="link-name-input w-1/3 bg-white border border-zinc-300 rounded-lg p-2 text-xs focus:outline-none focus:border-red-500 text-zinc-900 shadow-2xs">
+                <input type="text" placeholder="웹사이트 주소 (URL)" value="${url}" class="link-url-input w-2/3 bg-white border border-zinc-300 rounded-lg p-2 text-xs focus:outline-none focus:border-red-500 text-zinc-900 shadow-2xs">
+                <button type="button" onclick="this.parentElement.remove()" class="px-2 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg text-xs font-bold shrink-0 cursor-pointer">삭제</button>
+            `;
+            container.appendChild(row);
+        };
+
+        window.resetForm = function() {
+            document.getElementById('edit-target-id').value = '';
+            document.getElementById('form-start-date').value = formatDateStr(currentYear, currentMonth, 1);
+            document.getElementById('form-end-date').value = '';
+            document.getElementById('form-type').value = 'solo';
+            document.getElementById('form-game').value = '';
+            document.getElementById('form-summary').value = '';
+            document.getElementById('form-anniversary').value = '';
+            document.getElementById('form-members').value = '';
+            document.getElementById('form-desc').value = '';
+            document.getElementById('form-links-container').innerHTML = '';
+            selectItemColor('default');
+            document.getElementById('form-mode-title').innerText = '일정 추가';
+            document.getElementById('save-btn').innerText = '저장하기';
+        };
+
+        window.saveSchedule = function() {
+            const id = document.getElementById('edit-target-id').value || 'sch_' + Date.now();
+            const startDate = document.getElementById('form-start-date').value;
+            const endDate = document.getElementById('form-end-date').value;
+            const type = document.getElementById('form-type').value;
+            const game = document.getElementById('form-game').value;
+            const color = document.getElementById('form-item-color').value;
+            const summary = document.getElementById('form-summary').value;
+            const anniversary = document.getElementById('form-anniversary').value;
+            const members = document.getElementById('form-members').value;
+            const desc = document.getElementById('form-desc').value;
+
+            const customLinks = [];
+            document.querySelectorAll('.link-row').forEach(row => {
+                const name = row.querySelector('.link-name-input').value.trim();
+                const url = row.querySelector('.link-url-input').value.trim();
+                if (url) {
+                    customLinks.push({ name, url });
+                }
             });
 
-            matchesStack.appendChild(card);
-          });
+            if (!startDate) {
+                alert('시작일을 입력해주세요.');
+                return;
+            }
 
-          cell.appendChild(matchesStack);
-          weekRowEl.appendChild(cell);
+            let order = 0;
+            const existingItem = schedules[id];
+            if (existingItem && existingItem.startDate === startDate && existingItem.order !== undefined) {
+                order = existingItem.order;
+            } else {
+                let maxOrder = -1;
+                for (let key in schedules) {
+                    if (schedules[key].startDate === startDate) {
+                        if (schedules[key].order !== undefined && schedules[key].order > maxOrder) {
+                            maxOrder = schedules[key].order;
+                        }
+                    }
+                }
+                order = maxOrder + 1;
+            }
+
+            const scheduleData = { startDate, endDate, type, game, color, summary, anniversary, members, desc, customLinks, order };
+
+            set(ref(db, 'schedules/' + id), scheduleData).then(() => {
+                alert('저장되었습니다.');
+                resetForm();
+                renderAdminList();
+                renderCalendar();
+            }).catch((error) => {
+                alert('저장 실패: ' + error.message);
+            });
+        };
+
+        window.moveSchedule = function(id, offset) {
+            const targetItem = schedules[id];
+            if (!targetItem) return;
+
+            let sameDateItems = [];
+            for (let key in schedules) {
+                if (schedules[key].startDate === targetItem.startDate) {
+                    sameDateItems.push({ id: key, ...schedules[key] });
+                }
+            }
+
+            sameDateItems.sort((a, b) => (a.order !== undefined ? a.order : 0) - (b.order !== undefined ? b.order : 0));
+
+            const currentIndex = sameDateItems.findIndex(item => item.id === id);
+            if (currentIndex === -1) return;
+
+            let newIndex = currentIndex + offset;
+            if (newIndex < 0) newIndex = 0;
+            if (newIndex >= sameDateItems.length) newIndex = sameDateItems.length - 1;
+
+            if (newIndex === currentIndex) return;
+
+            const [movedItem] = sameDateItems.splice(currentIndex, 1);
+            sameDateItems.splice(newIndex, 0, movedItem);
+
+            let updates = {};
+            sameDateItems.forEach((item, idx) => {
+                updates['schedules/' + item.id + '/order'] = idx;
+                schedules[item.id].order = idx;
+            });
+
+            update(ref(db), updates).then(() => {
+                renderAdminList();
+                renderCalendar();
+            }).catch((error) => {
+                alert('순서 변경 실패: ' + error.message);
+            });
+        };
+
+        window.renderAdminList = function() {
+            const listEl = document.getElementById('admin-schedule-list');
+            listEl.innerHTML = '';
+
+            const filterYear = document.getElementById('admin-filter-year').value;
+            const filterMonth = document.getElementById('admin-filter-month').value;
+            const filterDay = document.getElementById('admin-filter-day').value;
+            const sortOrder = document.getElementById('admin-filter-sort').value;
+            const keyword = document.getElementById('admin-search-input').value.toLowerCase();
+
+            let items = [];
+            for (let id in schedules) {
+                items.push({ id, ...schedules[id] });
+            }
+
+            items = items.filter(item => {
+                const sDate = item.startDate;
+                const [y, m, d] = sDate.split('-');
+
+                if (filterYear !== 'all' && y !== filterYear) return false;
+                if (filterMonth !== 'all' && parseInt(m) - 1 !== parseInt(filterMonth)) return false;
+                if (filterDay !== 'all' && parseInt(d) !== parseInt(filterDay)) return false;
+
+                if (keyword) {
+                    const matchText = `${item.summary} ${item.game} ${item.members} ${item.anniversary} ${item.desc}`.toLowerCase();
+                    if (!matchText.includes(keyword)) return false;
+                }
+                return true;
+            });
+
+            items.sort((a, b) => {
+                if (sortOrder === 'desc') {
+                    return b.startDate.localeCompare(a.startDate);
+                } else {
+                    return a.startDate.localeCompare(b.startDate);
+                }
+            });
+
+            if (items.length === 0) {
+                listEl.innerHTML = '<p class="text-zinc-500 text-center py-4">등록된 일정이 없습니다.</p>';
+                return;
+            }
+
+            items.forEach(item => {
+                const row = document.createElement('div');
+                row.className = "flex items-center justify-between bg-zinc-50 p-2.5 rounded-lg border border-zinc-200 shadow-2xs";
+                
+                let displayTitle = item.type === 'longrest' ? '장기휴방' : (item.type === 'rest' ? '휴방' : (item.summary && item.summary.trim() !== '' ? item.summary : (item.anniversary && item.anniversary.trim() !== '' ? item.anniversary : (item.desc || '(내용 없음)'))));
+                
+                if (item.game && item.game.trim() !== '') {
+                    displayTitle = `[${item.game}] ${displayTitle}`;
+                }
+
+                row.innerHTML = `
+                    <div class="space-y-0.5 truncate pr-2">
+                        <div class="text-[11px] text-zinc-500 font-bold">${item.startDate} ${item.endDate ? '~ ' + item.endDate : ''}</div>
+                        <div class="font-bold text-zinc-900 truncate">${displayTitle}</div>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button onclick="moveSchedule('${item.id}', -2)" title="위로 2칸" class="px-1.5 py-1 bg-zinc-200 hover:bg-zinc-300 text-zinc-700 rounded text-[10px] font-bold cursor-pointer">▲2</button>
+                        <button onclick="moveSchedule('${item.id}', -1)" title="위로 1칸" class="px-1.5 py-1 bg-zinc-200 hover:bg-zinc-300 text-zinc-700 rounded text-[10px] font-bold cursor-pointer">▲</button>
+                        <button onclick="moveSchedule('${item.id}', 1)" title="아래로 1칸" class="px-1.5 py-1 bg-zinc-200 hover:bg-zinc-300 text-zinc-700 rounded text-[10px] font-bold cursor-pointer">▼</button>
+                        <button onclick="moveSchedule('${item.id}', 2)" title="아래로 2칸" class="px-1.5 py-1 bg-zinc-200 hover:bg-zinc-300 text-zinc-700 rounded text-[10px] font-bold cursor-pointer">▼2</button>
+                        <button onclick="editSchedule('${item.id}')" class="px-2.5 py-1 bg-zinc-200 hover:bg-zinc-300 text-zinc-700 rounded text-[11px] font-bold cursor-pointer ml-1">수정</button>
+                        <button onclick="deleteSchedule('${item.id}')" class="px-2.5 py-1 bg-red-600 hover:bg-red-700 text-white rounded text-[11px] font-bold cursor-pointer shadow-2xs">삭제</button>
+                    </div>
+                `;
+                listEl.appendChild(row);
+            });
+        };
+
+        window.editSchedule = function(id) {
+            const item = schedules[id];
+            if (!item) return;
+
+            document.getElementById('edit-target-id').value = id;
+            document.getElementById('form-start-date').value = item.startDate || '';
+            document.getElementById('form-end-date').value = item.endDate || '';
+            document.getElementById('form-type').value = item.type || 'solo';
+            document.getElementById('form-game').value = item.game || '';
+            selectItemColor(item.color || 'default');
+            document.getElementById('form-summary').value = item.summary || '';
+            document.getElementById('form-anniversary').value = item.anniversary || '';
+            document.getElementById('form-members').value = item.members || '';
+            document.getElementById('form-desc').value = item.desc || '';
+
+            const linksContainer = document.getElementById('form-links-container');
+            linksContainer.innerHTML = '';
+            if (item.customLinks && Array.isArray(item.customLinks)) {
+                item.customLinks.forEach(l => {
+                    addLinkForm(l.name || '', l.url || '');
+                });
+            }
+
+            document.getElementById('form-mode-title').innerText = '일정 수정';
+            document.getElementById('save-btn').innerText = '수정하기';
+        };
+
+        window.deleteSchedule = function(id) {
+            if (confirm('정말 이 일정을 삭제하시겠습니까?')) {
+                remove(ref(db, 'schedules/' + id)).then(() => {
+                    alert('삭제되었습니다.');
+                    renderAdminList();
+                    renderCalendar();
+                }).catch((error) => {
+                    alert('삭제 실패: ' + error.message);
+                });
+            }
+        };
+
+        onValue(ref(db, 'schedules'), (snapshot) => {
+            const data = snapshot.val();
+            schedules = data ? data : {};
+            renderCalendar();
+            if (!document.getElementById('admin-panel-modal').classList.contains('hidden')) {
+                renderAdminList();
+            }
         });
 
-        weeksWrap.appendChild(weekRowEl);
-      }
-    }
-
-    function render() {
-      applyAdminUI();
-      renderCalendar();
-    }
-
-    // 관리자 경기 추가/수정 모달 제어
-    const matchModal = document.getElementById('matchModal');
-    const editModeBox = document.getElementById('editModeBox');
-    const isRestDayCheck = document.getElementById('isRestDayCheck');
-
-    function syncRestDayInputs() {
-      const checked = isRestDayCheck.checked;
-      document.getElementById('timeGroup').style.display = checked ? 'none' : 'block';
-      document.getElementById('roundGroup').style.display = checked ? 'none' : 'block';
-      const teamsInput = document.getElementById('matchTeams');
-      if (checked) {
-        if (!teamsInput.value.trim()) teamsInput.value = '경기 없음';
-      } else if (teamsInput.value.trim() === '경기 없음') {
-        teamsInput.value = '';
-      }
-    }
-
-    isRestDayCheck.addEventListener('change', syncRestDayInputs);
-
-    function populateTournamentSelect(selectedId) {
-      const sel = document.getElementById('matchTournament');
-      sel.innerHTML = '';
-      state.data.tournaments.forEach(t => {
-        const opt = document.createElement('option');
-        opt.value = t.id;
-        opt.textContent = t.name;
-        if (t.id === selectedId) opt.selected = true;
-        sel.appendChild(opt);
-      });
-    }
-
-    function openMatchForm(matchId, presetDate) {
-      if (!state.isAdmin) return;
-      const existing = matchId ? state.data.matches.find(item => item.id === matchId) : null;
-      const defaultTourId =
-        state.selectedTournamentId !== 'ALL'
-          ? state.selectedTournamentId
-          : (state.data.tournaments[0]?.id || 'vct27-kickoff');
-
-      populateTournamentSelect(existing ? existing.tournamentId : defaultTourId);
-
-      document.getElementById('matchModalTitle').textContent = existing ? '세부 경기 수정' : '새 세부 경기 등록';
-      document.getElementById('editMatchId').value = existing ? existing.id : '';
-      isRestDayCheck.checked = existing ? Boolean(existing.isRest) : false;
-      document.getElementById('matchDate').value = existing
-        ? existing.date
-        : (presetDate || formatDateKey(state.year, state.month, 1));
-      document.getElementById('matchTime').value = existing ? (existing.time || '') : '17:00';
-      document.getElementById('matchRound').value = existing ? (existing.round || '') : '';
-      document.getElementById('matchTeams').value = existing ? existing.teams : '';
-      document.getElementById('deleteMatchBtn').style.display = existing ? 'inline-block' : 'none';
-
-      syncRestDayInputs();
-      matchModal.classList.add('open');
-    }
-
-    function closeMatchModal() {
-      matchModal.classList.remove('open');
-    }
-
-    document.getElementById('cancelEditBtn').addEventListener('click', closeMatchModal);
-    matchModal.addEventListener('click', (e) => {
-      if (e.target === matchModal) closeMatchModal();
-    });
-
-    editModeBox.addEventListener('submit', (e) => {
-      e.preventDefault();
-      if (!state.isAdmin) return;
-
-      const idVal = document.getElementById('editMatchId').value;
-      const isRest = isRestDayCheck.checked;
-      const teamsVal = document.getElementById('matchTeams').value.trim() || (isRest ? '경기 없음' : '');
-
-      const payload = {
-        id: idVal || ('mc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
-        tournamentId: document.getElementById('matchTournament').value,
-        date: document.getElementById('matchDate').value,
-        time: isRest ? '' : document.getElementById('matchTime').value.trim(),
-        round: isRest ? '' : document.getElementById('matchRound').value.trim(),
-        teams: teamsVal,
-        isRest
-      };
-
-      if (!payload.teams || !payload.date) return;
-
-      if (idVal) {
-        const idx = state.data.matches.findIndex(item => item.id === idVal);
-        if (idx !== -1) state.data.matches[idx] = payload;
-      } else {
-        state.data.matches.push(payload);
-      }
-
-      saveData();
-      closeMatchModal();
-      render();
-    });
-
-    document.getElementById('deleteMatchBtn').addEventListener('click', () => {
-      if (!state.isAdmin) return;
-      const idVal = document.getElementById('editMatchId').value;
-      if (!idVal) return;
-      state.data.matches = state.data.matches.filter(item => item.id !== idVal);
-      saveData();
-      closeMatchModal();
-      render();
-    });
-
-    // 대회 추가/수정 모달
-    const tourModal = document.getElementById('tourModal');
-    const tourForm = document.getElementById('tourForm');
-    const tourManageModal = document.getElementById('tourManageModal');
-
-    function openTourForm(tourId) {
-      if (!state.isAdmin) return;
-      // 대회 수정 목록 창이 열려 있다면 먼저 닫아서 겹치지 않게 처리
-      tourManageModal.classList.remove('open');
-
-      const existing = tourId ? state.data.tournaments.find(t => t.id === tourId) : null;
-      const baseKey = formatDateKey(state.year, state.month, 1);
-
-      document.getElementById('tourModalTitle').textContent = existing ? '대회 기간 수정' : '새 대회 기간 추가';
-      document.getElementById('editTourId').value = existing ? existing.id : '';
-      document.getElementById('tourNameInput').value = existing ? existing.name : '';
-      document.getElementById('tourStartInput').value = existing ? existing.startDate : baseKey;
-      document.getElementById('tourEndInput').value = existing ? existing.endDate : baseKey;
-      document.getElementById('tourColorSelect').value = String(
-        existing ? (existing.colorIdx ?? 0) : (state.data.tournaments.length % PASTEL_PALETTE.length)
-      );
-
-      tourModal.classList.add('open');
-    }
-
-    document.getElementById('addTournamentBtn').addEventListener('click', () => openTourForm(null));
-    document.getElementById('cancelTourBtn').addEventListener('click', () => tourModal.classList.remove('open'));
-    tourModal.addEventListener('click', (e) => {
-      if (e.target === tourModal) tourModal.classList.remove('open');
-    });
-
-    tourForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      if (!state.isAdmin) return;
-
-      const editId = document.getElementById('editTourId').value;
-      const name = document.getElementById('tourNameInput').value.trim();
-      const startDate = document.getElementById('tourStartInput').value;
-      const endDate = document.getElementById('tourEndInput').value;
-      const colorIdx = Number(document.getElementById('tourColorSelect').value) || 0;
-      if (!name || !startDate || !endDate) return;
-
-      const finalStart = startDate <= endDate ? startDate : endDate;
-      const finalEnd = startDate <= endDate ? endDate : startDate;
-
-      if (editId) {
-        const idx = state.data.tournaments.findIndex(t => t.id === editId);
-        if (idx !== -1) {
-          state.data.tournaments[idx] = {
-            ...state.data.tournaments[idx],
-            name,
-            startDate: finalStart,
-            endDate: finalEnd,
-            colorIdx
-          };
-        }
-      } else {
-        state.data.tournaments.push({
-          id: 'tour_' + Date.now(),
-          name,
-          startDate: finalStart,
-          endDate: finalEnd,
-          colorIdx
-        });
-      }
-
-      saveData();
-      tourModal.classList.remove('open');
-      render();
-    });
-
-    // 대회 기간 수정/삭제 관리 모달
-    function renderTourManageList() {
-      const listEl = document.getElementById('tourManageList');
-      listEl.innerHTML = '';
-
-      if (state.data.tournaments.length === 0) {
-        listEl.innerHTML = '<div style="font-size:12.5px; color:#777; padding:8px;">등록된 대회가 없습니다.</div>';
-        return;
-      }
-
-      state.data.tournaments.forEach(t => {
-        const item = document.createElement('div');
-        item.className = 'tour-manage-item';
-
-        const info = document.createElement('div');
-        info.className = 'tour-manage-info';
-        info.innerHTML = `
-          <span class="tour-manage-name">${t.name}</span>
-          <span class="tour-manage-period">${t.startDate} ~ ${t.endDate}</span>
-        `;
-
-        const btns = document.createElement('div');
-        btns.className = 'tour-manage-btns';
-
-        const editBtn = document.createElement('button');
-        editBtn.type = 'button';
-        editBtn.className = 'btn-sm';
-        editBtn.textContent = '수정';
-        editBtn.addEventListener('click', () => openTourForm(t.id));
-
-        const delBtn = document.createElement('button');
-        delBtn.type = 'button';
-        delBtn.className = 'btn-sm danger';
-        delBtn.textContent = '삭제';
-        delBtn.addEventListener('click', () => {
-          if (!confirm(`"${t.name}" 대회를 삭제할까요? 연결된 세부 경기도 함께 삭제됩니다.`)) return;
-          state.data.tournaments = state.data.tournaments.filter(itemTour => itemTour.id !== t.id);
-          state.data.matches = state.data.matches.filter(mc => mc.tournamentId !== t.id);
-          if (state.selectedTournamentId === t.id) {
-            state.selectedTournamentId = 'ALL';
-          }
-          saveData();
-          render();
-          renderTourManageList();
-        });
-
-        btns.appendChild(editBtn);
-        btns.appendChild(delBtn);
-
-        item.appendChild(info);
-        item.appendChild(btns);
-        listEl.appendChild(item);
-      });
-    }
-
-    document.getElementById('manageTournamentBtn').addEventListener('click', () => {
-      if (!state.isAdmin) return;
-      renderTourManageList();
-      tourManageModal.classList.add('open');
-    });
-
-    document.getElementById('closeTourManageBtn').addEventListener('click', () => {
-      tourManageModal.classList.remove('open');
-    });
-
-    tourManageModal.addEventListener('click', (e) => {
-      if (e.target === tourManageModal) tourManageModal.classList.remove('open');
-    });
-
-    // 관리자 인증 모달
-    const authModal = document.getElementById('authModal');
-    const authForm = document.getElementById('authForm');
-    const adminPwInput = document.getElementById('adminPwInput');
-
-    function openAuthModal() {
-      if (state.isAdmin) return;
-      adminPwInput.value = '';
-      authModal.classList.add('open');
-      setTimeout(() => adminPwInput.focus(), 40);
-    }
-
-    function closeAuthModal() {
-      authModal.classList.remove('open');
-    }
-
-    document.getElementById('cancelAuthBtn').addEventListener('click', closeAuthModal);
-    authModal.addEventListener('click', (e) => {
-      if (e.target === authModal) closeAuthModal();
-    });
-
-    authForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      if (verifyPasscode(adminPwInput.value)) {
-        state.isAdmin = true;
-        closeAuthModal();
-        render();
-      } else {
-        alert('비밀번호가 일치하지 않습니다.');
-        adminPwInput.select();
-      }
-    });
-
-    // PC: Alt + A / 모바일: made by 윤슬ツ 1.2초 길게 누르기
-    document.addEventListener('keydown', (e) => {
-      if (e.altKey && e.key.toLowerCase() === 'a') {
-        e.preventDefault();
-        openAuthModal();
-      }
-    });
-
-    let longPressTimer = null;
-    const creatorSig = document.getElementById('creatorSig');
-    creatorSig.addEventListener('touchstart', () => {
-      longPressTimer = setTimeout(() => {
-        openAuthModal();
-      }, 1200);
-    }, { passive: true });
-    creatorSig.addEventListener('touchend', () => clearTimeout(longPressTimer));
-    creatorSig.addEventListener('touchmove', () => clearTimeout(longPressTimer));
-
-    // 관리자 툴바 액션
-    document.getElementById('openNewMatchBtn').addEventListener('click', () => {
-      openMatchForm(null, formatDateKey(state.year, state.month, 1));
-    });
-
-    document.getElementById('exportJsonBtn').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify(state.data, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `valorant-calendar-${state.year}-${String(state.month + 1).padStart(2, '0')}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-    });
-
-    const jsonFileInput = document.getElementById('jsonFileInput');
-    document.getElementById('importJsonBtn').addEventListener('click', () => {
-      jsonFileInput.click();
-    });
-    jsonFileInput.addEventListener('change', (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(String(reader.result));
-          if (Array.isArray(parsed.tournaments) && Array.isArray(parsed.matches)) {
-            state.data = parsed;
-            state.selectedTournamentId = 'ALL';
-            saveData();
-            render();
-            alert('JSON 데이터를 불러왔습니다.');
-          } else {
-            alert('올바른 달력 JSON 형식이 아닙니다.');
-          }
-        } catch {
-          alert('JSON 파일을 읽는 중 오류가 발생했습니다.');
-        }
-      };
-      reader.readAsText(file);
-      jsonFileInput.value = '';
-    });
-
-    document.getElementById('exitAdminBtn').addEventListener('click', () => {
-      state.isAdmin = false;
-      render();
-    });
-
-    // 오늘 버튼 & 월 이동
-    document.getElementById('todayJumpBtn').addEventListener('click', () => {
-      const now = new Date();
-      state.year = now.getFullYear();
-      state.month = now.getMonth();
-      renderCalendar();
-    });
-
-    document.getElementById('prevMonthBtn').addEventListener('click', () => {
-      state.month--;
-      if (state.month < 0) {
-        state.month = 11;
-        state.year--;
-      }
-      renderCalendar();
-    });
-
-    document.getElementById('nextMonthBtn').addEventListener('click', () => {
-      state.month++;
-      if (state.month > 11) {
-        state.month = 0;
-        state.year++;
-      }
-      renderCalendar();
-    });
-
-    render();
-  </script>
+        renderCategoryFilterBar();
+        initSelectBoxes();
+        resetForm();
+    </script>
 </body>
 </html>
