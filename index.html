@@ -20,12 +20,12 @@
 
         /* 형광펜 하이라이트 스타일 */
         .hl-title {
-            background: linear-gradient(180deg, transparent 52%, #fef08a 52%);
+            background: linear-gradient(180deg, transparent 54%, #fef08a 54%);
             padding: 0 6px;
             border-radius: 3px;
         }
         .hl-text {
-            background: linear-gradient(180deg, transparent 58%, rgba(254, 240, 138, 0.75) 58%);
+            background: linear-gradient(180deg, transparent 60%, rgba(254, 240, 138, 0.85) 60%);
             padding: 0 3px;
             border-radius: 2px;
         }
@@ -155,9 +155,9 @@
     <!-- 메인 콘텐츠 -->
     <main class="max-w-[1550px] mx-auto px-4 pt-5 pb-0">
         
-        <!-- 고정 고유색 카테고리 필터 바 & 연도/월 선택 바 -->
+        <!-- 해당 달 카테고리 모음 & 연도/월 선택 바 -->
         <div class="flex flex-row items-center justify-between gap-4 mb-4 bg-[#EAECEF] p-3 rounded-xl border border-zinc-300/80 shadow-sm">
-            <!-- 전체 + 고정 고유색 카테고리 모음 -->
+            <!-- 현재 달에 작성된 카테고리만 동적 표시 -->
             <div id="category-filter-bar" class="flex flex-wrap items-center justify-start gap-2 text-xs font-extrabold text-zinc-800"></div>
 
             <!-- 연도/월 선택 박스 -->
@@ -429,71 +429,105 @@
         let currentYear = today.getFullYear();
         let currentMonth = today.getMonth();
 
-        // 개별 카테고리 고정 형광펜 컬러 정의
+        // 개별 카테고리 고정 형광펜 컬러 정의 (2번째 캡처 톤 참고)
         const CATEGORY_STYLES = {
             '소통': {
                 pill: 'bg-[#dcfce7] text-[#166534] border-[#86efac]',
-                marker: 'linear-gradient(180deg, transparent 52%, #bbf7d0 52%)',
+                marker: 'linear-gradient(180deg, transparent 56%, #bbf7d0 56%)',
                 dot: '#4ade80'
             },
             '발로': {
-                pill: 'bg-[#ffe4e6] text-[#9f1239] border-[#fda4af]',
-                marker: 'linear-gradient(180deg, transparent 52%, #fecdd3 52%)',
-                dot: '#fb7185'
+                pill: 'bg-[#fef08a] text-[#713f12] border-[#fde047]',
+                marker: 'linear-gradient(180deg, transparent 56%, #fef08a 56%)',
+                dot: '#eab308'
             },
             '마크': {
                 pill: 'bg-[#e0f2fe] text-[#075985] border-[#7dd3fc]',
-                marker: 'linear-gradient(180deg, transparent 52%, #bae6fd 52%)',
+                marker: 'linear-gradient(180deg, transparent 56%, #bae6fd 56%)',
                 dot: '#38bdf8'
             },
             '롤': {
                 pill: 'bg-[#dbeafe] text-[#1e40af] border-[#93c5fd]',
-                marker: 'linear-gradient(180deg, transparent 52%, #bfdbfe 52%)',
+                marker: 'linear-gradient(180deg, transparent 56%, #bfdbfe 56%)',
                 dot: '#60a5fa'
             },
             '종겜': {
                 pill: 'bg-[#f3e8ff] text-[#6b21a8] border-[#d8b4fe]',
-                marker: 'linear-gradient(180deg, transparent 52%, #e9d5ff 52%)',
+                marker: 'linear-gradient(180deg, transparent 56%, #e9d5ff 56%)',
                 dot: '#c084fc'
             },
             '옵치': {
                 pill: 'bg-[#ffedd5] text-[#9a3412] border-[#fdba74]',
-                marker: 'linear-gradient(180deg, transparent 52%, #fed7aa 52%)',
+                marker: 'linear-gradient(180deg, transparent 56%, #fed7aa 56%)',
                 dot: '#fb923c'
             },
             '배그': {
                 pill: 'bg-[#fef9c3] text-[#854d0e] border-[#fde047]',
-                marker: 'linear-gradient(180deg, transparent 52%, #fef08a 52%)',
+                marker: 'linear-gradient(180deg, transparent 56%, #fef08a 56%)',
                 dot: '#facc15'
             },
             '포나': {
                 pill: 'bg-[#ccfbf1] text-[#115e59] border-[#5eead4]',
-                marker: 'linear-gradient(180deg, transparent 52%, #99f6e4 52%)',
+                marker: 'linear-gradient(180deg, transparent 56%, #99f6e4 56%)',
                 dot: '#2dd4bf'
             },
             '서든': {
                 pill: 'bg-[#fce7f3] text-[#9d174d] border-[#f9a8d4]',
-                marker: 'linear-gradient(180deg, transparent 52%, #fbcfe8 52%)',
+                marker: 'linear-gradient(180deg, transparent 56%, #fbcfe8 56%)',
                 dot: '#f472b6'
-            },
-            '휴방': {
-                pill: 'bg-[#e4e4e7] text-[#3f3f46] border-[#a1a1aa]',
-                marker: 'linear-gradient(180deg, transparent 52%, #e4e4e7 52%)',
-                dot: '#a1a1aa'
             }
         };
 
-        const FILTER_CATEGORIES = ['소통', '발로', '마크', '롤', '종겜', '옵치', '배그', '포나', '서든', '휴방'];
+        const DEFAULT_CAT_STYLE = {
+            pill: 'bg-[#f4f4f5] text-[#27272a] border-[#d4d4d8]',
+            marker: 'linear-gradient(180deg, transparent 56%, #fef08a 56%)',
+            dot: '#a1a1aa'
+        };
+
+        function getMonthCategories(year, month) {
+            const prefix = `${year}-${String(month + 1).padStart(2, '0')}`;
+            const monthEnd = `${year}-${String(month + 1).padStart(2, '0')}-${String(new Date(year, month + 1, 0).getDate()).padStart(2, '0')}`;
+            const monthStart = `${prefix}-01`;
+
+            const found = new Set();
+            for (let id in schedules) {
+                const item = schedules[id];
+                if (!item || !item.game) continue;
+                if (item.game === '휴방') continue;
+                if (item.type === 'rest' || item.type === 'longrest') continue;
+
+                const start = item.startDate;
+                const end = item.endDate || item.startDate;
+                if (start <= monthEnd && end >= monthStart) {
+                    found.add(item.game.trim());
+                }
+            }
+
+            const preferredOrder = ['소통', '발로', '마크', '롤', '종겜', '옵치', '배그', '포나', '서든'];
+            return Array.from(found).sort((a, b) => {
+                const ia = preferredOrder.indexOf(a);
+                const ib = preferredOrder.indexOf(b);
+                if (ia !== -1 && ib !== -1) return ia - ib;
+                if (ia !== -1) return -1;
+                if (ib !== -1) return 1;
+                return a.localeCompare(b, 'ko');
+            });
+        }
 
         function renderCategoryFilterBar() {
             const bar = document.getElementById('category-filter-bar');
             if (!bar) return;
             bar.innerHTML = '';
 
+            const monthCats = getMonthCategories(currentYear, currentMonth);
+            if (activeCategory !== 'ALL' && !monthCats.includes(activeCategory)) {
+                activeCategory = 'ALL';
+            }
+
             const allBtn = document.createElement('button');
             allBtn.type = 'button';
             const isAllActive = activeCategory === 'ALL';
-            allBtn.className = `px-3 py-1 rounded-lg border transition cursor-pointer ${
+            allBtn.className = `px-3.5 py-1 rounded-full border transition cursor-pointer ${
                 isAllActive
                     ? 'bg-zinc-900 text-white border-zinc-900 shadow-xs'
                     : 'bg-white text-zinc-700 border-zinc-300 hover:bg-zinc-100'
@@ -502,15 +536,17 @@
             allBtn.onclick = () => window.selectCategory('ALL');
             bar.appendChild(allBtn);
 
-            FILTER_CATEGORIES.forEach(cat => {
-                const styleObj = CATEGORY_STYLES[cat];
+            monthCats.forEach(cat => {
+                const styleObj = CATEGORY_STYLES[cat] || DEFAULT_CAT_STYLE;
                 const isSelected = activeCategory === cat;
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                btn.className = `px-3 py-1 rounded-lg border flex items-center gap-1.5 transition cursor-pointer ${styleObj.pill} ${
-                    isSelected ? 'ring-2 ring-zinc-900 scale-[1.02] shadow-xs' : 'opacity-90 hover:opacity-100'
+                btn.className = `px-3.5 py-1 rounded-full border flex items-center gap-1.5 transition cursor-pointer ${
+                    isSelected
+                        ? 'bg-zinc-900 text-white border-zinc-900 shadow-xs'
+                        : `${styleObj.pill} opacity-90 hover:opacity-100`
                 }`;
-                btn.innerHTML = `<span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${styleObj.dot}"></span><span>${cat}</span>`;
+                btn.innerHTML = `<span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${isSelected ? '#ffffff' : styleObj.dot}"></span><span>${cat}</span>`;
                 btn.onclick = () => window.selectCategory(cat);
                 bar.appendChild(btn);
             });
@@ -522,11 +558,9 @@
             renderCalendar();
         };
 
-        function matchesActiveCategory(item) {
+        function isScheduleHighlighted(item) {
             if (activeCategory === 'ALL') return true;
-            if (activeCategory === '휴방') {
-                return item.type === 'rest' || item.type === 'longrest' || item.game === '휴방';
-            }
+            if (item.type === 'rest' || item.type === 'longrest') return false;
             return item.game === activeCategory;
         }
 
@@ -677,6 +711,7 @@
         window.onSelectYearMonth = function() {
             currentYear = parseInt(document.getElementById('year-select').value);
             currentMonth = parseInt(document.getElementById('month-select').value);
+            renderCategoryFilterBar();
             renderCalendar();
         };
 
@@ -688,6 +723,7 @@
 
         function renderCalendar() {
             updateSelectBoxesUI();
+            renderCategoryFilterBar();
             const grid = document.getElementById('calendar-grid');
             const title = document.getElementById('calendar-title');
             grid.innerHTML = '';
@@ -707,48 +743,29 @@
                 const dateStr = formatDateStr(currentYear, currentMonth, day);
                 const dayOfWeek = new Date(currentYear, currentMonth, day).getDay();
 
-                let allDaySchedules = [];
+                let matchedSchedules = [];
                 for (let id in schedules) {
                     const item = schedules[id];
                     const start = item.startDate;
                     const end = item.endDate || item.startDate;
 
                     if (dateStr >= start && dateStr <= end) {
-                        allDaySchedules.push({ id, ...item });
+                        matchedSchedules.push({ id, ...item });
                     }
                 }
-                allDaySchedules.sort((a, b) => (a.order !== undefined ? a.order : 0) - (b.order !== undefined ? b.order : 0));
+                matchedSchedules.sort((a, b) => (a.order !== undefined ? a.order : 0) - (b.order !== undefined ? b.order : 0));
 
-                const matchedSchedules = allDaySchedules.filter(matchesActiveCategory);
+                const hasRestOrLongRest = matchedSchedules.some(s => s.type === 'rest' || s.type === 'longrest');
+                const dayHasActiveMatch = activeCategory === 'ALL' || matchedSchedules.some(s => isScheduleHighlighted(s));
 
                 const cell = document.createElement('div');
                 let cellBaseClass = "min-h-[225px] rounded-2xl p-2.5 flex flex-col justify-between transition hover:shadow-md cursor-pointer relative overflow-hidden ";
-                
-                let bgStyle = "bg-white border border-zinc-200";
-                let hasRestOrLongRest = matchedSchedules.some(s => s.type === 'rest' || s.type === 'longrest');
-                
-                const uniqueTypes = [...new Set(matchedSchedules.map(s => s.type).filter(t => t && t !== 'none'))];
+                let bgStyle = hasRestOrLongRest
+                    ? "bg-zinc-100/90 border border-zinc-300 text-zinc-700 shadow-inner"
+                    : "bg-white border border-zinc-200";
 
-                cell.removeAttribute('style');
-
-                if (hasRestOrLongRest) {
-                    bgStyle = "bg-zinc-100 border border-zinc-300 text-zinc-700 shadow-inner";
-                } else if (uniqueTypes.length === 1) {
-                    const type = uniqueTypes[0];
-                    if (type === 'solo') bgStyle = "bg-white border-[3px] border-[#38bdf8] shadow-xs";
-                    else if (type === 'collab') bgStyle = "bg-white border-[3px] border-[#34d399] shadow-xs";
-                    else if (type === 'event') bgStyle = "bg-white border-[3px] border-[#fbbf24] shadow-xs";
-                } else if (uniqueTypes.length > 1) {
-                    const colors = uniqueTypes.map(t => TYPE_COLORS[t] || '#38bdf8');
-                    bgStyle = "bg-white border-[3px]";
-
-                    if (colors.length === 2) {
-                        cell.style.borderColor = `${colors[0]} ${colors[1]} ${colors[1]} ${colors[0]}`;
-                    } else if (colors.length === 3) {
-                        cell.style.borderColor = `${colors[0]} ${colors[1]} ${colors[2]} ${colors[2]}`;
-                    } else {
-                        cell.style.borderColor = `${colors[0]} ${colors[1]} ${colors[2]} ${colors[3]}`;
-                    }
+                if (activeCategory !== 'ALL' && !dayHasActiveMatch) {
+                    bgStyle += " opacity-45";
                 }
 
                 cell.className = cellBaseClass + bgStyle;
@@ -764,7 +781,6 @@
                 topHeader.className = "flex items-center gap-1 mb-1.5 flex-wrap";
 
                 const dayNumber = document.createElement('div');
-                
                 if (isToday) {
                     dayNumber.className = "text-sm font-bold w-6 h-6 flex items-center justify-center rounded-full shrink-0 bg-red-600 text-white shadow-sm";
                 } else if (isHoliday) {
@@ -772,20 +788,18 @@
                 } else {
                     dayNumber.className = "text-sm font-bold w-6 h-6 flex items-center justify-center rounded-full shrink-0 text-zinc-800";
                 }
-                
                 dayNumber.innerText = day;
                 topHeader.appendChild(dayNumber);
 
                 if (matchedSchedules.length > 0) {
                     const uniqueGames = [...new Set(matchedSchedules.map(s => s.game).filter(Boolean))];
                     uniqueGames.forEach(gName => {
-                        const catStyle = CATEGORY_STYLES[gName];
+                        const catStyle = CATEGORY_STYLES[gName] || DEFAULT_CAT_STYLE;
+                        const isCatDimmed = activeCategory !== 'ALL' && gName !== activeCategory;
                         const gameBadge = document.createElement('span');
-                        if (catStyle) {
-                            gameBadge.className = `text-[10.5px] font-extrabold px-1.5 py-0.5 rounded-full border truncate max-w-[90px] ${catStyle.pill}`;
-                        } else {
-                            gameBadge.className = "text-[10.5px] bg-white text-black font-extrabold px-1.5 py-0.5 rounded-full border border-black truncate max-w-[90px]";
-                        }
+                        gameBadge.className = `text-[10.5px] font-extrabold px-1.5 py-0.5 rounded-full border truncate max-w-[90px] transition ${catStyle.pill} ${
+                            isCatDimmed ? 'opacity-30' : 'opacity-100'
+                        }`;
                         gameBadge.innerText = gName;
                         topHeader.appendChild(gameBadge);
                     });
@@ -804,9 +818,12 @@
 
                     if (sch.summary && sch.summary.trim() !== '') {
                         if (validItemCount < 5) {
+                            const isDimmed = activeCategory !== 'ALL' && !isScheduleHighlighted(sch);
                             const badge = document.createElement('div');
                             const customColorStyle = ITEM_COLOR_MAP[sch.color || 'default'] || ITEM_COLOR_MAP['default'];
-                            badge.className = `text-[13px] px-2 py-0.5 rounded font-bold truncate border shadow-xs ${customColorStyle}`;
+                            badge.className = `text-[13px] px-2 py-0.5 rounded font-bold truncate border shadow-2xs transition ${customColorStyle} ${
+                                isDimmed ? 'opacity-30' : 'opacity-100'
+                            }`;
                             
                             const gamePrefix = sch.game ? `[${sch.game}] ` : '';
                             const textSpan = document.createElement('span');
@@ -836,9 +853,12 @@
                 if (hasRestOrLongRest) {
                     const restItem = matchedSchedules.find(s => s.type === 'rest' || s.type === 'longrest');
                     const restText = restItem.type === 'longrest' ? '장기휴방' : '휴방';
+                    const isRestDimmed = activeCategory !== 'ALL';
                     
                     const centerRestEl = document.createElement('div');
-                    centerRestEl.className = "absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-zinc-700 z-0 pt-3";
+                    centerRestEl.className = `absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-zinc-700 z-0 pt-3 transition ${
+                        isRestDimmed ? 'opacity-30' : 'opacity-100'
+                    }`;
                     centerRestEl.innerHTML = `
                         <svg class="w-8 h-8 mb-1 text-zinc-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
@@ -917,13 +937,16 @@
 
                 matchedSchedules.forEach(s => {
                     if (s.summary || s.desc || s.members || s.type === 'rest' || s.type === 'longrest') {
+                        const isDimmed = activeCategory !== 'ALL' && !isScheduleHighlighted(s);
                         const div = document.createElement('div');
-                        div.className = "bg-zinc-50 text-zinc-900 p-4 rounded-xl border border-zinc-200 shadow-sm space-y-2.5 relative";
+                        div.className = `bg-zinc-50 text-zinc-900 p-4 rounded-xl border border-zinc-200 shadow-sm space-y-2.5 relative transition ${
+                            isDimmed ? 'opacity-40' : 'opacity-100'
+                        }`;
                         
                         const hasValidType = s.type && s.type !== 'none' && TYPE_NAMES[s.type];
                         const typeColor = TYPE_COLORS[s.type] || '#38bdf8';
                         const typeName = TYPE_NAMES[s.type] || '';
-                        const catStyle = s.game && CATEGORY_STYLES[s.game];
+                        const catStyle = s.game && (CATEGORY_STYLES[s.game] || DEFAULT_CAT_STYLE);
 
                         let linksHtml = '';
                         if (s.customLinks && Array.isArray(s.customLinks) && s.customLinks.length > 0) {
