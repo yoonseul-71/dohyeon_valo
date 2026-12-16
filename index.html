@@ -36,13 +36,13 @@
       if (data.setsData) setsData = data.setsData;
       if (data.MC_SERVERS) MC_SERVERS = data.MC_SERVERS;
       if (data.CHONG_EPS) CHONG_EPS = data.CHONG_EPS;
-      if (data.pledgeData) pledgeData = data.pledgeData;
-      
+      if (data.pledgeData) pledgeData = normalizePledgeList(data.pledgeData);
+
       localStorage.setItem("local_setsData", JSON.stringify(setsData));
       localStorage.setItem("local_MC_SERVERS", JSON.stringify(MC_SERVERS));
       localStorage.setItem("local_CHONG_EPS", JSON.stringify(CHONG_EPS));
       localStorage.setItem("local_pledgeData", JSON.stringify(pledgeData));
-      
+
       if (typeof render === "function") render();
     }
   });
@@ -78,7 +78,7 @@
   --accent: #3b82f6;
   --accent-ink: #ffffff;
   --neutral-bg: #f1f5f9;
-  
+
   --win: #2563eb;
   --win-bg: #eff6ff;
   --loss: #dc2626;
@@ -100,7 +100,7 @@
   --violet: #7c3aed;
 
   --box-pastel-violet: #f3e8ff;
-  
+
   --font-body: "GmarketSans", "Noto Sans KR", system-ui, sans-serif;
   --font-title: "Pretendard", "Noto Sans KR", sans-serif;
 }
@@ -172,7 +172,6 @@ h2::before { content: ""; width: 10px; height: 10px; border-radius: 50%; backgro
 .month .bar { width: 100px; height: 8px; border-radius: 4px; background: var(--loss-bg); overflow: hidden; }
 .month .bar b { display: block; height: 100%; background: var(--win); }
 
-/* 지표 표 스타일 전적 테이블 */
 .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; padding: 14px; background: #ffffff; }
 table.record-grid-table { border-collapse: collapse; width: 100%; min-width: 700px; border: 1px solid #cbd5e1; background: #ffffff; }
 table.record-grid-table th,
@@ -192,7 +191,6 @@ table.record-grid-table th {
 }
 table.record-grid-table td.mono { font-weight: 400; color: #1e293b; }
 
-/* 승/패 칸만 셀 전체 색칠 */
 td.res-cell { font-weight: 800; }
 td.res-cell.res-w { background-color: #cfe0ff; color: #1e3a8a; }
 td.res-cell.res-l { background-color: #ffd6d6; color: #991b1b; }
@@ -260,14 +258,16 @@ tbody tr:hover:not(.detail-dropdown-row) td:not(.res-cell) { background: #f8fafc
 .pledge-shortcut-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  padding: 8px 15px;
+  padding: 8px 16px;
   border-radius: 999px;
   background: #e0f2fe;
   color: #0369a1;
   border: 1.5px solid #7dd3fc;
   font-weight: 700;
   font-size: 12.5px;
+  line-height: 1;
   cursor: pointer;
   transition: all 0.15s ease;
   white-space: nowrap;
@@ -278,11 +278,45 @@ tbody tr:hover:not(.detail-dropdown-row) td:not(.res-cell) { background: #f8fafc
   transform: translateY(-1px);
 }
 
+.pledge-header-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+
+.pledge-count-circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: #e0f2fe;
+  color: #0369a1;
+  border: 1px solid #bae6fd;
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.pledge-date-plain {
+  display: inline-flex;
+  align-items: center;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #1e293b;
+  line-height: 1.2;
+}
+
 .pledge-card-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 16px;
 }
+
 .pledge-news-card {
   background: #ffffff;
   border: 1.5px solid #bae6fd;
@@ -303,13 +337,16 @@ tbody tr:hover:not(.detail-dropdown-row) td:not(.res-cell) { background: #f8fafc
   border-color: #fbcfe8;
   box-shadow: 0 3px 10px rgba(219, 39, 119, 0.06);
 }
+
 .pledge-goal-badge {
   display: inline-flex;
   align-items: center;
-  padding: 4px 12px;
+  justify-content: center;
+  padding: 5px 12px;
   border-radius: 999px;
   font-weight: 800;
-  font-size: 13px;
+  font-size: 12.5px;
+  line-height: 1;
 }
 .pledge-goal-badge.tone-pink {
   background: #ffe4e6;
@@ -321,10 +358,15 @@ tbody tr:hover:not(.detail-dropdown-row) td:not(.res-cell) { background: #f8fafc
   color: #0369a1;
   border: 1px solid #bae6fd;
 }
+
 .pledge-status-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   font-size: 11px;
   font-weight: 700;
-  padding: 3px 9px;
+  line-height: 1;
+  padding: 5px 10px;
   border-radius: 999px;
 }
 .pledge-status-pill.done {
@@ -335,6 +377,25 @@ tbody tr:hover:not(.detail-dropdown-row) td:not(.res-cell) { background: #f8fafc
   background: #f1f5f9;
   color: #475569;
 }
+
+.pledge-member-box {
+  font-size: 12px;
+  color: #334155;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin-top: 8px;
+  white-space: pre-line;
+  line-height: 1.45;
+}
+
+.pledge-vod-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
 .pledge-vod-btn {
   display: inline-flex;
   align-items: center;
@@ -347,6 +408,7 @@ tbody tr:hover:not(.detail-dropdown-row) td:not(.res-cell) { background: #f8fafc
   border: 1px solid #7dd3fc;
   font-weight: 700;
   font-size: 12.5px;
+  line-height: 1.2;
   text-decoration: none;
   transition: background 0.15s ease;
 }
@@ -364,6 +426,19 @@ tbody tr:hover:not(.detail-dropdown-row) td:not(.res-cell) { background: #f8fafc
   border: 1px dashed #cbd5e1;
   font-size: 12px;
   font-weight: 600;
+  line-height: 1.2;
+}
+
+.vod-edit-row {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr auto;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.vod-edit-row input {
+  margin-top: 0 !important;
+  padding: 7px 9px !important;
 }
 
 .scrim-detail-box { border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; margin-bottom: 24px; overflow-x: auto; -webkit-overflow-scrolling: touch; position: relative; box-shadow: 0 2px 6px rgba(0,0,0,0.02); }
@@ -385,7 +460,6 @@ tbody tr:hover:not(.detail-dropdown-row) td:not(.res-cell) { background: #f8fafc
 .ep-box { border: 2px solid #12161c; border-radius: 12px; padding: 20px; background: var(--surface); position: relative; overflow: hidden; }
 .ep-box-title { font-size: 15px; font-weight: bold; color: var(--page-fg); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
 .ep-box-title-line { margin-bottom: 12px; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
-/* 공지 섹션 상단 제목 영역만 연노랑 파스텔색 채우기 */
 .ep-box-title.notice-header {
   background-color: #fef9c3;
   margin: -20px -20px 14px -20px;
@@ -524,17 +598,43 @@ const DEFAULT_MC = [
 ];
 
 const DEFAULT_NAESU_PLEDGES = [
-  { id: "p-5", goal: "5만개", title: "움직이는 도구티콘", sub: "", tone: "pink", status: "진행예정", dateStr: "", vodTitle: "공약 방송 보기", vodUrl: "", note: "" },
-  { id: "p-10", goal: "10만개", title: "내수서버 기간 노방종", sub: "", tone: "sky", status: "진행예정", dateStr: "", vodTitle: "공약 방송 보기", vodUrl: "", note: "" },
-  { id: "p-20", goal: "20만개", title: "발로 마을 나들이 (국내)", sub: "", tone: "pink", status: "진행예정", dateStr: "", vodTitle: "공약 방송 보기", vodUrl: "", note: "" },
-  { id: "p-30", goal: "30만개", title: "삿포로 도니보틀", sub: "", tone: "sky", status: "진행예정", dateStr: "", vodTitle: "공약 방송 보기", vodUrl: "", note: "" },
-  { id: "p-40", goal: "40만개", title: "출항 멤버랑 진짜 출항하기", sub: "(필참 : 짠숙(빅맘), 도현(도황), 롤선생(상디), 진성준(루피))", tone: "pink", status: "진행예정", dateStr: "", vodTitle: "공약 방송 보기", vodUrl: "", note: "" },
-  { id: "p-50", goal: "50만개", title: "집부터 걸어서 성태형네 가서 한끼줍쇼", sub: "", tone: "sky", status: "진행예정", dateStr: "", vodTitle: "공약 방송 보기", vodUrl: "", note: "" },
-  { id: "p-60", goal: "60만개", title: "발로란트 대회 열기", sub: "", tone: "pink", status: "진행예정", dateStr: "", vodTitle: "공약 방송 보기", vodUrl: "", note: "" },
-  { id: "p-70", goal: "70만개", title: "가루 여장하고 거제도 가서 파라파라 추고오기", sub: "", tone: "sky", status: "진행예정", dateStr: "", vodTitle: "공약 방송 보기", vodUrl: "", note: "" },
-  { id: "p-80", goal: "80만개", title: "일일 카페 빌려서 알바하면서 팬미팅", sub: "", tone: "pink", status: "진행예정", dateStr: "", vodTitle: "공약 방송 보기", vodUrl: "", note: "" },
-  { id: "p-90", goal: "90만개", title: "알바할 때 메이드 분장하기", sub: "", tone: "sky", status: "진행예정", dateStr: "", vodTitle: "공약 방송 보기", vodUrl: "", note: "" }
+  { id: "p-5", goal: "5만개", title: "움직이는 도구티콘", desc: "", members: "", tone: "pink", status: "진행예정", dateStr: "", vods: [] },
+  { id: "p-10", goal: "10만개", title: "내수서버 기간 노방종", desc: "", members: "", tone: "sky", status: "진행예정", dateStr: "", vods: [] },
+  { id: "p-20", goal: "20만개", title: "발로 마을 나들이 (국내)", desc: "", members: "", tone: "pink", status: "진행예정", dateStr: "", vods: [] },
+  { id: "p-30", goal: "30만개", title: "삿포로 도니보틀", desc: "", members: "", tone: "sky", status: "진행예정", dateStr: "", vods: [] },
+  { id: "p-40", goal: "40만개", title: "출항 멤버랑 진짜 출항하기", desc: "", members: "필참 : 짠숙(빅맘), 도현(도황), 롤선생(상디), 진성준(루피)", tone: "pink", status: "진행예정", dateStr: "", vods: [] },
+  { id: "p-50", goal: "50만개", title: "집부터 걸어서 성태형네 가서 한끼줍쇼", desc: "", members: "", tone: "sky", status: "진행예정", dateStr: "", vods: [] },
+  { id: "p-60", goal: "60만개", title: "발로란트 대회 열기", desc: "", members: "", tone: "pink", status: "진행예정", dateStr: "", vods: [] },
+  { id: "p-70", goal: "70만개", title: "가루 여장하고 거제도 가서 파라파라 추고오기", desc: "", members: "", tone: "sky", status: "진행예정", dateStr: "", vods: [] },
+  { id: "p-80", goal: "80만개", title: "일일 카페 빌려서 알바하면서 팬미팅", desc: "", members: "", tone: "pink", status: "진행예정", dateStr: "", vods: [] },
+  { id: "p-90", goal: "90만개", title: "알바할 때 메이드 분장하기", desc: "", members: "", tone: "sky", status: "진행예정", dateStr: "", vods: [] }
 ];
+
+function normalizePledgeList(list) {
+  if (!Array.isArray(list)) return JSON.parse(JSON.stringify(DEFAULT_NAESU_PLEDGES));
+  return list.map(item => {
+    let vods = [];
+    if (Array.isArray(item.vods)) {
+      vods = item.vods.map(v => ({
+        title: (v && v.title) ? v.title : "공약 방송 보기",
+        url: (v && v.url) ? v.url : ""
+      })).filter(v => v.url && v.url.trim() !== "");
+    } else if (item.vodUrl && item.vodUrl.trim() !== "") {
+      vods = [{ title: item.vodTitle || "공약 방송 보기", url: item.vodUrl.trim() }];
+    }
+    return {
+      id: item.id || ("p-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6)),
+      goal: item.goal || "",
+      title: item.title || "",
+      desc: item.desc !== undefined ? item.desc : (item.sub || ""),
+      members: item.members !== undefined ? item.members : (item.note || ""),
+      tone: item.tone === "sky" ? "sky" : "pink",
+      status: item.status === "완료" ? "완료" : "진행예정",
+      dateStr: item.dateStr || "",
+      vods: vods
+    };
+  });
+}
 
 const DEFAULT_CHONG = Array.from({length: 25}, (_, i) => {
   const epNum = i;
@@ -591,7 +691,7 @@ function isNaesuServer(srv) {
 let MC_SERVERS = JSON.parse(localStorage.getItem("local_MC_SERVERS")) || JSON.parse(JSON.stringify(DEFAULT_MC));
 let CHONG_EPS = JSON.parse(localStorage.getItem("local_CHONG_EPS")) || JSON.parse(JSON.stringify(DEFAULT_CHONG));
 let setsData = JSON.parse(localStorage.getItem("local_setsData")) || JSON.parse(JSON.stringify(DEFAULT_SETS));
-let pledgeData = JSON.parse(localStorage.getItem("local_pledgeData")) || JSON.parse(JSON.stringify(DEFAULT_NAESU_PLEDGES));
+let pledgeData = normalizePledgeList(JSON.parse(localStorage.getItem("local_pledgeData")));
 
 MC_SERVERS.forEach(srv => {
   if (srv.days) {
@@ -870,7 +970,7 @@ function handleAdminFormSubmit(e) {
       item.targetKill = document.getElementById("afTargetKill").value;
       item.pureKill = document.getElementById("afPureKill").value;
       item.score = document.getElementById("afScore").value;
-      
+
       let pubgRows = [];
       const rowElements = document.querySelectorAll(".pubg-row-edit");
       rowElements.forEach((_, pIdx) => {
@@ -930,6 +1030,19 @@ function handleAdminFormSubmit(e) {
   render();
 }
 
+function addPledgeVodRow(titleVal = "공약 방송 보기", urlVal = "") {
+  const wrap = document.getElementById("pledgeVodRows");
+  if (!wrap) return;
+  const row = document.createElement("div");
+  row.className = "vod-edit-row";
+  row.innerHTML = `
+    <input type="text" class="pv-title" value="${titleVal.replace(/"/g, '&quot;')}" placeholder="버튼명 (예: 1부)">
+    <input type="text" class="pv-url" value="${urlVal.replace(/"/g, '&quot;')}" placeholder="https://...">
+    <button type="button" class="btn-btn" style="color:red;" onclick="this.parentElement.remove()">✕</button>
+  `;
+  wrap.appendChild(row);
+}
+
 function openSubAdminModal(parentId, type, ex1 = "", ex2 = "", ex3 = "", ex4 = "") {
   document.getElementById("asParentId").value = parentId;
   document.getElementById("asType").value = type;
@@ -943,12 +1056,26 @@ function openSubAdminModal(parentId, type, ex1 = "", ex2 = "", ex3 = "", ex4 = "
   if (type === "mc-pledge-add" || type === "mc-pledge-edit") {
     const isEdit = type === "mc-pledge-edit";
     const pIdx = isEdit ? parseInt(ex1, 10) : -1;
-    const pObj = isEdit && pledgeData[pIdx] ? pledgeData[pIdx] : { goal: "", title: "", sub: "", tone: "pink", status: "진행예정", dateStr: "", vodTitle: "공약 방송 보기", vodUrl: "", note: "" };
+    const pObj = isEdit && pledgeData[pIdx]
+      ? pledgeData[pIdx]
+      : { goal: "", title: "", desc: "", members: "", tone: "pink", status: "진행예정", dateStr: "", vods: [] };
+
+    const vodList = (pObj.vods && pObj.vods.length > 0) ? pObj.vods : [{ title: "공약 방송 보기", url: "" }];
+    const vodRowsHtml = vodList.map(v => `
+      <div class="vod-edit-row">
+        <input type="text" class="pv-title" value="${(v.title || '공약 방송 보기').replace(/"/g, '&quot;')}" placeholder="버튼명">
+        <input type="text" class="pv-url" value="${(v.url || '').replace(/"/g, '&quot;')}" placeholder="https://...">
+        <button type="button" class="btn-btn" style="color:red;" onclick="this.parentElement.remove()">✕</button>
+      </div>
+    `).join("");
+
     document.getElementById("asTitle").textContent = isEdit ? "공약 카드 수정" : "새 공약 카드 추가";
     container.innerHTML = `
       <label>공약 기준 (예: 5만개, 10만개)</label><input type="text" id="asPledgeGoal" value="${pObj.goal||''}" required>
       <label>공약 제목</label><input type="text" id="asPledgeTitle" value="${pObj.title||''}" required>
-      <label>부가 설명 (예: 필참 멤버 등)</label><input type="text" id="asPledgeSub" value="${pObj.sub||''}">
+      <label>공약 설명 (제목 아래 표시)</label><input type="text" id="asPledgeDesc" value="${pObj.desc||''}" placeholder="공약 상세 설명 입력">
+      <label>날짜 (예: 26.07.14-07.21)</label><input type="text" id="asPledgeDate" value="${pObj.dateStr||''}" placeholder="예: 26.07.14-07.21">
+      <label>참여 멤버 (네모칸 표시)</label><textarea id="asPledgeMembers" rows="2" placeholder="참여 멤버 입력">${pObj.members||''}</textarea>
       <label>카드 뱃지 컬러</label>
       <select id="asPledgeTone">
         <option value="pink" ${pObj.tone==='pink'?'selected':''}>연핑크 (홀수 구간 스타일)</option>
@@ -959,10 +1086,11 @@ function openSubAdminModal(parentId, type, ex1 = "", ex2 = "", ex3 = "", ex4 = "
         <option value="진행예정" ${pObj.status==='진행예정'?'selected':''}>진행예정</option>
         <option value="완료" ${pObj.status==='완료'?'selected':''}>완료</option>
       </select>
-      <label>방송 날짜 (선택)</label><input type="text" id="asPledgeDate" value="${pObj.dateStr||''}" placeholder="예: 2026.08.15">
-      <label>방송 링크 버튼명</label><input type="text" id="asPledgeVodTitle" value="${pObj.vodTitle||'공약 방송 보기'}">
-      <label>방송 링크 URL</label><input type="text" id="asPledgeVodUrl" value="${pObj.vodUrl||''}" placeholder="https://...">
-      <label>메모 / 요약</label><textarea id="asPledgeNote" rows="2">${pObj.note||''}</textarea>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px;">
+        <label style="margin:0;">방송 링크 목록 (여러 개 추가 가능)</label>
+        <button type="button" class="btn-btn" onclick="addPledgeVodRow()">+ 링크 추가</button>
+      </div>
+      <div id="pledgeVodRows" style="margin-top:6px;">${vodRowsHtml}</div>
     `;
   } else if (type === "chong-tab-add") {
     document.getElementById("asTitle").textContent = "서브 탭 추가";
@@ -1100,6 +1228,21 @@ function openSubAdminModal(parentId, type, ex1 = "", ex2 = "", ex3 = "", ex4 = "
   document.getElementById("adminSubModal").style.display = "flex";
 }
 
+function collectVodRowsFromModal() {
+  const rows = document.querySelectorAll("#pledgeVodRows .vod-edit-row");
+  const vods = [];
+  rows.forEach(r => {
+    const titleEl = r.querySelector(".pv-title");
+    const urlEl = r.querySelector(".pv-url");
+    const url = urlEl ? urlEl.value.trim() : "";
+    const title = titleEl && titleEl.value.trim() ? titleEl.value.trim() : "공약 방송 보기";
+    if (url !== "") {
+      vods.push({ title, url });
+    }
+  });
+  return vods;
+}
+
 function handleSubFormSubmit(e) {
   e.preventDefault();
   const parentId = document.getElementById("asParentId").value;
@@ -1113,13 +1256,12 @@ function handleSubFormSubmit(e) {
       id: "p-" + Date.now(),
       goal: document.getElementById("asPledgeGoal").value.trim(),
       title: document.getElementById("asPledgeTitle").value.trim(),
-      sub: document.getElementById("asPledgeSub").value.trim(),
+      desc: document.getElementById("asPledgeDesc").value.trim(),
+      members: document.getElementById("asPledgeMembers").value.trim(),
       tone: document.getElementById("asPledgeTone").value,
       status: document.getElementById("asPledgeStatus").value,
       dateStr: document.getElementById("asPledgeDate").value.trim(),
-      vodTitle: document.getElementById("asPledgeVodTitle").value.trim() || "공약 방송 보기",
-      vodUrl: document.getElementById("asPledgeVodUrl").value.trim(),
-      note: document.getElementById("asPledgeNote").value.trim()
+      vods: collectVodRowsFromModal()
     });
     saveData();
   } else if (type === "mc-pledge-edit") {
@@ -1129,13 +1271,12 @@ function handleSubFormSubmit(e) {
         ...pledgeData[pIdx],
         goal: document.getElementById("asPledgeGoal").value.trim(),
         title: document.getElementById("asPledgeTitle").value.trim(),
-        sub: document.getElementById("asPledgeSub").value.trim(),
+        desc: document.getElementById("asPledgeDesc").value.trim(),
+        members: document.getElementById("asPledgeMembers").value.trim(),
         tone: document.getElementById("asPledgeTone").value,
         status: document.getElementById("asPledgeStatus").value,
         dateStr: document.getElementById("asPledgeDate").value.trim(),
-        vodTitle: document.getElementById("asPledgeVodTitle").value.trim() || "공약 방송 보기",
-        vodUrl: document.getElementById("asPledgeVodUrl").value.trim(),
-        note: document.getElementById("asPledgeNote").value.trim()
+        vods: collectVodRowsFromModal()
       };
       saveData();
     }
@@ -1314,7 +1455,7 @@ function moveMcSection(serverId, dayIdx, secIdx, direction) {
   const srv = MC_SERVERS.find(s => s.id === serverId);
   if (!srv || !srv.days[dayIdx] || !srv.days[dayIdx].sections) return;
   const sections = srv.days[dayIdx].sections;
-  
+
   const targetIdx = secIdx + direction;
   if (targetIdx < 0 || targetIdx >= sections.length) return;
 
@@ -1427,11 +1568,7 @@ function deleteItem(target, idx) {
 function renderHome() {
   return `
     <div class="block" style="align-items: center; justify-content: center; padding: 40px 0 50px; min-height: 420px;">
-      
-      <!-- 상단 4개 아이콘 가로 정렬 (숲 방송국, 도튜브, 도밥천국, 일정표) -->
       <div style="display: flex; gap: 32px; justify-content: center; flex-wrap: wrap; max-width: 650px;">
-        
-        <!-- 숲 방송국 -->
         <a href="https://www.sooplive.com/station/dobby1031" target="_blank" style="display: flex; flex-direction: column; align-items: center; gap: 10px; text-decoration: none; transition: transform 0.15s ease;" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform='translateY(0)'">
           <div style="width: 76px; height: 76px; border-radius: 50%; background: #18181b; border: 2px solid var(--line); display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
             <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
@@ -1439,7 +1576,6 @@ function renderHome() {
           <span style="font-weight: 700; font-size: 13.5px; color: var(--page-fg);">숲 방송국</span>
         </a>
 
-        <!-- 도튜브 -->
         <a href="https://www.youtube.com/@d_obby" target="_blank" style="display: flex; flex-direction: column; align-items: center; gap: 10px; text-decoration: none; transition: transform 0.15s ease;" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform='translateY(0)'">
           <div style="width: 76px; height: 76px; border-radius: 50%; background: #18181b; border: 2px solid var(--line); display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
             <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 0 0-1.95 1.96A29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58 2.78 2.78 0 0 0 1.95 1.96C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.96A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z"></path><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02" fill="#ffffff"></polygon></svg>
@@ -1447,7 +1583,6 @@ function renderHome() {
           <span style="font-weight: 700; font-size: 13.5px; color: var(--page-fg);">도튜브</span>
         </a>
 
-        <!-- 도밥천국 -->
         <a href="https://cafe.naver.com/jamdo" target="_blank" style="display: flex; flex-direction: column; align-items: center; gap: 10px; text-decoration: none; transition: transform 0.15s ease;" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform='translateY(0)'">
           <div style="width: 76px; height: 76px; border-radius: 50%; background: #18181b; border: 2px solid var(--line); display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
             <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"></path><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path><line x1="6" y1="1" x2="6" y2="4"></line><line x1="10" y1="1" x2="10" y2="4"></line><line x1="14" y1="1" x2="14" y2="4"></line></svg>
@@ -1455,23 +1590,17 @@ function renderHome() {
           <span style="font-weight: 700; font-size: 13.5px; color: var(--page-fg);">도밥천국</span>
         </a>
 
-        <!-- 일정표 (달력 모양 심볼) -->
         <a href="https://yoonseul-71.github.io/dohyeon_calendar/" target="_blank" style="display: flex; flex-direction: column; align-items: center; gap: 10px; text-decoration: none; transition: transform 0.15s ease;" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform='translateY(0)'">
           <div style="width: 76px; height: 76px; border-radius: 50%; background: #18181b; border: 2px solid var(--line); display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
             <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
           </div>
           <span style="font-weight: 700; font-size: 13.5px; color: var(--page-fg);">일정표</span>
         </a>
-
       </div>
 
-      <!-- 중간 구분선 및 여백 (상하 간격 균일화) -->
       <div style="width: 100%; max-width: 420px; border-top: 1px dashed var(--line); margin: 24px 0;"></div>
 
-      <!-- 하단 이모티콘 2개 완벽한 수평 정렬 컨테이너 -->
       <div style="display: flex; gap: 40px; justify-content: center; align-items: flex-start; width: 100%;">
-        
-        <!-- 도현 이모티콘 -->
         <a href="https://ogqmarket.sooplive.com/emoticon/63fee49b8e6ff" target="_blank" style="display: flex; flex-direction: column; align-items: center; gap: 8px; text-decoration: none; width: 110px; transition: transform 0.15s ease;" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform='translateY(0)'">
           <div style="width: 66px; height: 66px; border-radius: 50%; background: #18181b; border: 2px solid var(--line); display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(0,0,0,0.06);">
             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M8 14s1.5 2 4 2 4-2 4-2"></path><line x1="9" y1="9" x2="9.01" y2="9"></line><line x1="15" y1="9" x2="15.01" y2="9"></line></svg>
@@ -1479,14 +1608,12 @@ function renderHome() {
           <span style="font-weight: 700; font-size: 12.5px; color: var(--page-muted); text-align: center; white-space: nowrap;">도현 이모티콘</span>
         </a>
 
-        <!-- 도현 움직이는 이모티콘 -->
         <a href="https://ogqmarket.sooplive.com/emoticon/65c3ea120a90d" target="_blank" style="display: flex; flex-direction: column; align-items: center; gap: 8px; text-decoration: none; width: 110px; transition: transform 0.15s ease;" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform='translateY(0)'">
           <div style="width: 66px; height: 66px; border-radius: 50%; background: #18181b; border: 2px solid var(--line); display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(0,0,0,0.06);">
             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3" fill="#ffffff"></polygon></svg>
           </div>
           <span style="font-weight: 700; font-size: 12.5px; color: var(--page-muted); text-align: center; white-space: nowrap;">움직이는 이모티콘</span>
         </a>
-
       </div>
     </div>
   `;
@@ -1496,7 +1623,7 @@ function renderRecords() {
   const games = ["발로란트", "롤", "배그"];
   const yearsSet = new Set(["전체", "2024년", "2025년", "2026년"]);
   setsData.forEach(r => { if (r.date && r.date.length >= 4) yearsSet.add(r.date.slice(0, 4) + "년"); });
-  
+
   const years = Array.from(yearsSet).sort((a, b) => {
     if (a === "전체") return -1;
     if (b === "전체") return 1;
@@ -1520,7 +1647,7 @@ function renderRecords() {
   const winCount = rows.filter(r => r.result === "W").length;
   const lossCount = rows.filter(r => r.result === "L").length;
   const winRate = (winCount + lossCount) ? Math.round((winCount / (winCount + lossCount)) * 100) : 0;
-  
+
   const gameFilteredRows = setsData.filter(r => r.game === S.game);
 
   const gameTabsHtml = games.map(g => `<button class="game-tab-btn" onclick="setGame('${g}')" aria-pressed="${S.game === g}">${g}</button>`).join("");
@@ -1776,7 +1903,7 @@ function renderChongList() {
             <div class="card" style="border-top: 4px solid var(--violet);">
               <div class="card-corner-tag" style="--tag-bg: var(--violet-bg); --tag-ink: var(--violet-ink); --tag-border: var(--violet-line);">Ep.${e.ep}</div>
               ${isAdmin ? `<div class="card-admin-btns"><button class="btn-btn" onclick="openAdminModal('chong', ${originalIdx})">수정</button><button class="btn-btn" style="color:red;" onclick="deleteItem('chong', ${originalIdx})">삭제</button></div>` : ''}
-              
+
               <a href="#chong-${e.ep}" style="text-decoration:none; color:inherit; display:flex; flex-direction:column; height:100%;">
                 <div>
                   <div class="card-content-area">
@@ -1809,7 +1936,7 @@ function renderChongList() {
 function renderChongDetail(epNo, tabIdx = 0) {
   const epObj = CHONG_EPS.find(e => String(e.ep) === String(epNo)) || CHONG_EPS[0];
   if (!epObj.tabs) epObj.tabs = [{ tabTitle: "본편", customTitle: "", desc: epObj.desc || "", sections: epObj.sections || [{ title: "", timelines: epObj.timeline || [] }] }];
-  
+
   const curTab = epObj.tabs[tabIdx] || epObj.tabs[0];
   const headerTitle = curTab.customTitle ? curTab.customTitle : epObj.title;
 
@@ -1821,7 +1948,7 @@ function renderChongDetail(epNo, tabIdx = 0) {
   return `
     <div class="block">
       <a class="back-btn" onclick="location.hash='#chong'">← 총겜동 목록으로</a>
-      
+
       <div>
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
           <h2>Ep.${epObj.ep} ${headerTitle}</h2>
@@ -1859,7 +1986,7 @@ function renderChongDetail(epNo, tabIdx = 0) {
               ${(sec.timelines || []).map((item, tIdx) => {
                 const spacingVal = item.spacing || 0;
                 const spacingStyles = Array(spacingVal).fill('<div style="height:12px;"></div>').join('');
-                
+
                 let bgStyle = '';
                 if (item.highlight === 'green') bgStyle = 'background-color: #f0fdf4; border: 1px solid #dcfce7; padding: 2px 6px; border-radius: 4px; color: #000000;';
                 else if (item.highlight === 'yellow') bgStyle = 'background-color: #fef9c3; border: 1px solid #fef08a; padding: 2px 6px; border-radius: 4px; color: #000000;';
@@ -1931,6 +2058,9 @@ function renderChongDetail(epNo, tabIdx = 0) {
 function renderNaesuPledges(srv) {
   const backHash = srv ? `#mc-${srv.id}-d0` : `#mc`;
   const serverLabel = srv ? `${srv.serverName} (${srv.guildName})` : `내수서버`;
+  const totalCount = pledgeData.length;
+  const doneCount = pledgeData.filter(p => p.status === "완료").length;
+  const readyCount = totalCount - doneCount;
 
   return `
     <div class="block">
@@ -1938,8 +2068,11 @@ function renderNaesuPledges(srv) {
 
       <div class="toolbar" style="align-items:center;">
         <div>
-          <h2>내수서버 공약 방송 모음집</h2>
-          <div style="font-size:12.5px; color:var(--page-muted); margin-top:4px;">공약별 방송 링크를 카드뉴스 형태로 모아볼 수 있습니다.</div>
+          <h2>내수서버 공약 방송 모아보기</h2>
+          <div class="pledge-header-meta">
+            <span class="pledge-count-circle">${totalCount}</span>
+            <span style="font-size:12px; color:var(--page-muted); font-weight:700;">완료 ${doneCount} · 예정 ${readyCount}</span>
+          </div>
         </div>
         ${isAdmin ? `<button class="btn-accent" style="background:#0284c7;" onclick="openSubAdminModal('${srv ? srv.id : 'naesu'}', 'mc-pledge-add')">+ 공약 카드 추가</button>` : ''}
       </div>
@@ -1949,24 +2082,28 @@ function renderNaesuPledges(srv) {
           const toneClass = p.tone === "sky" ? "tone-sky" : "tone-pink";
           const isDone = p.status === "완료";
           const statusClass = isDone ? "done" : "ready";
-          const hasLink = !!(p.vodUrl && p.vodUrl.trim() !== "");
+          const vods = (p.vods || []).filter(v => v && v.url && v.url.trim() !== "");
 
           return `
             <div class="pledge-news-card ${toneClass}">
               <div>
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
                   <span class="pledge-goal-badge ${toneClass}">${p.goal || ''}</span>
-                  <span class="pledge-status-pill ${statusClass}">${p.status || '진행예정'}</span>
+                  <div style="display:inline-flex; align-items:center; gap:6px;">
+                    ${p.dateStr ? `<span class="pledge-date-plain">${p.dateStr}</span>` : ''}
+                    <span class="pledge-status-pill ${statusClass}">${p.status || '진행예정'}</span>
+                  </div>
                 </div>
-                <div style="font-size:16px; font-weight:800; color:#12161c; line-height:1.4; margin-bottom:6px;">${p.title || ''}</div>
-                ${p.sub ? `<div style="font-size:12px; color:#475569; line-height:1.45; margin-bottom:8px;">${p.sub}</div>` : ''}
-                ${p.dateStr ? `<div style="font-size:11.5px; color:#0284c7; font-weight:700; margin-bottom:4px;">📅 ${p.dateStr}</div>` : ''}
-                ${p.note ? `<div style="font-size:12px; color:#64748b; background:#f8fafc; border:1px solid var(--line); border-radius:8px; padding:8px 10px; margin-top:8px; white-space:pre-line;">${p.note}</div>` : ''}
+                <div style="font-size:16px; font-weight:800; color:#12161c; line-height:1.4; margin-bottom:4px;">${p.title || ''}</div>
+                ${p.desc ? `<div style="font-size:12.5px; color:#475569; line-height:1.45; margin-bottom:6px; white-space:pre-line;">${p.desc}</div>` : ''}
+                ${p.members ? `<div class="pledge-member-box">${p.members}</div>` : ''}
               </div>
 
               <div style="display:flex; flex-direction:column; gap:8px; padding-top:10px; border-top:1px dashed var(--line);">
-                ${hasLink
-                  ? `<a href="${p.vodUrl}" target="_blank" rel="noopener noreferrer" class="pledge-vod-btn">▶ ${p.vodTitle || '공약 방송 보기'} ↗</a>`
+                ${vods.length > 0
+                  ? `<div class="pledge-vod-list">
+                      ${vods.map(v => `<a href="${v.url}" target="_blank" rel="noopener noreferrer" class="pledge-vod-btn">▶ ${v.title || '공약 방송 보기'}</a>`).join('')}
+                    </div>`
                   : `<span class="pledge-vod-empty">등록된 방송 링크 없음</span>`
                 }
                 ${isAdmin ? `
@@ -1993,7 +2130,7 @@ function renderMinecraft(subId, dayIndex = 0) {
   if (subId) {
     const srv = MC_SERVERS.find(s => s.id === subId) || MC_SERVERS[0];
     const showNaesuShortcut = isNaesuServer(srv);
-    
+
     if (srv.days) {
       srv.days.sort((a, b) => {
         const numA = parseMcDay(a.dayTitle);
@@ -2008,12 +2145,12 @@ function renderMinecraft(subId, dayIndex = 0) {
     return `
       <div class="block">
         <a class="back-btn" onclick="location.hash='#mc'">← 마크서버 목록으로</a>
-        
+
         <div>
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
             <h2>${srv.serverName} (${srv.guildName})</h2>
             <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-              ${showNaesuShortcut ? `<button type="button" class="pledge-shortcut-btn" onclick="location.hash='#mc-naesu-pledges'">내수서버 공약 방송 모아보기 바로가기 →</button>` : ''}
+              ${showNaesuShortcut ? `<button type="button" class="pledge-shortcut-btn" onclick="location.hash='#mc-naesu-pledges'">내수서버 공약 방송 모아보기</button>` : ''}
               ${isAdmin ? `
                 <button class="btn-btn" onclick="openAdminModal('mc', ${MC_SERVERS.indexOf(srv)})">서버 수정</button>
                 <button class="btn-btn" style="background:var(--sky-bg); color:var(--sky-ink); border-color:var(--sky); font-weight:bold;" onclick="openSubAdminModal('${srv.id}', 'mc-section-add', ${dayIndex})">+ 섹션 추가</button>
@@ -2067,7 +2204,7 @@ function renderMinecraft(subId, dayIndex = 0) {
                 ${(sec.timelines || []).map((item, tIdx) => {
                   const spacingVal = item.spacing || 0;
                   const spacingStyles = Array(spacingVal).fill('<div style="height:12px;"></div>').join('');
-                  
+
                   let bgStyle = '';
                   if (item.highlight === 'green') bgStyle = 'background-color: #f0fdf4; border: 1px solid #dcfce7; padding: 2px 6px; border-radius: 4px; color: #000000;';
                   else if (item.highlight === 'yellow') bgStyle = 'background-color: #fef9c3; border: 1px solid #fef08a; padding: 2px 6px; border-radius: 4px; color: #000000;';
@@ -2079,7 +2216,7 @@ function renderMinecraft(subId, dayIndex = 0) {
                     const boxIconSvg = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:middle; margin-left:4px;"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.27 6.96 12.01 6.86"/><path d="M12 22.08V12"/></svg>`;
                     bossBoxesHtml = `<span style="display:inline-flex; gap:2px; margin-left:6px; align-items:center;">` + Array(count).fill(boxIconSvg).join('') + `</span>`;
                   }
-                  
+
                   return `
                   <li style="flex-direction:column; align-items:stretch;">
                     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
@@ -2209,7 +2346,7 @@ function getWd(dateStr) {
 function render() {
   const hash = location.hash || "#home";
   const navLinks = document.querySelectorAll("#mainNav a");
-  
+
   let cat = "home";
   if (hash.startsWith("#record")) cat = "record";
   else if (hash.startsWith("#mc")) cat = "mc";
