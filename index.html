@@ -1538,7 +1538,7 @@ function deleteSubItem(target, id, idx1, idx2, idx3) {
     if (srv && srv.days) srv.days.splice(idx1, 1);
   } else if (target === "mc-video") {
     const srv = MC_SERVERS.find(s => s.id === id);
-    if (srv && srv.days[idx1] && srv.days[idx1].videos) {
+    if (srv && srv.days[idx1] && srv.days[dayIdx].videos) {
       srv.days[idx1].videos.splice(idx2, 1);
     }
   } else if (target === "mc-section") {
@@ -1749,17 +1749,17 @@ function renderRecords() {
         const parts = r.score.split(':').map(p => parseInt(p.trim(), 10));
         if (!isNaN(parts[0]) && !isNaN(parts[1])) {
           if (parts[0] > parts[1]) {
-            formattedScore = `<span style="color:#2563eb; font-weight:700;">${parts[0]}</span>:<span style="color:#dc2626; font-weight:700;">${parts[1]}</span>`;
+            formattedScore = `<span style="color:#2563eb; font-weight:700;">${parts[0]}</span>:<span style="color:#dc2626; font-weight:400;">${parts[1]}</span>`;
           } else if (parts[0] < parts[1]) {
-            formattedScore = `<span style="color:#dc2626; font-weight:700;">${parts[0]}</span>:<span style="color:#2563eb; font-weight:700;">${parts[1]}</span>`;
+            formattedScore = `<span style="color:#dc2626; font-weight:400;">${parts[0]}</span>:<span style="color:#2563eb; font-weight:700;">${parts[1]}</span>`;
           } else {
-            formattedScore = `<span>${r.score}</span>`;
+            formattedScore = `<span style="font-weight:400;">${r.score}</span>`;
           }
         } else {
-          formattedScore = `<span>${r.score}</span>`;
+          formattedScore = `<span style="font-weight:400;">${r.score}</span>`;
         }
       } else if (r.score && r.score.trim() !== '') {
-        formattedScore = `<span>${r.score}</span>`;
+        formattedScore = `<span style="font-weight:400;">${r.score}</span>`;
       }
 
       let resCellClass = "res-cell res-none";
@@ -1772,7 +1772,7 @@ function renderRecords() {
       if (S.game === "발로란트") {
         mainRowContent = `
           <tr class="${rowClass}">
-            <td class="mono" style="cursor:pointer; font-weight:700;" onclick="toggleRowDetail(${realIdx})"><span style="color:var(--accent);">${arrowIcon}</span> ${vDate}</td>
+            <td class="mono" style="cursor:pointer; font-weight:400;" onclick="toggleRowDetail(${realIdx})"><span style="color:var(--accent);">${arrowIcon}</span> ${vDate}</td>
             <td>${vMode}</td><td>${vBal}</td><td>${vMap}</td><td>${vAgent}</td>
             <td>${vAcs}</td><td>${vKda}</td><td>${formattedScore}</td>${resCellHtml}
             ${isAdmin ? `<td><button class="btn-btn" onclick="openAdminModal('record', ${realIdx})">수정</button><button class="btn-btn" onclick="openAdminModal('record', -1, ${realIdx})">복사</button><button class="btn-btn" style="color:red;" onclick="deleteItem('record', ${realIdx})">삭제</button></td>` : ''}
@@ -1780,7 +1780,7 @@ function renderRecords() {
       } else if (S.game === "롤") {
         mainRowContent = `
           <tr class="${rowClass}">
-            <td class="mono" style="cursor:pointer; font-weight:700;" onclick="toggleRowDetail(${realIdx})"><span style="color:var(--accent);">${arrowIcon}</span> ${vDate}</td>
+            <td class="mono" style="cursor:pointer; font-weight:400;" onclick="toggleRowDetail(${realIdx})"><span style="color:var(--accent);">${arrowIcon}</span> ${vDate}</td>
             <td>${vMode}</td><td>${vBal}</td><td>${vPos}</td>
             <td>${vChamp}</td><td>${vKda}</td>${resCellHtml}
             ${isAdmin ? `<td><button class="btn-btn" onclick="openAdminModal('record', ${realIdx})">수정</button><button class="btn-btn" onclick="openAdminModal('record', -1, ${realIdx})">복사</button><button class="btn-btn" style="color:red;" onclick="deleteItem('record', ${realIdx})">삭제</button></td>` : ''}
@@ -1788,7 +1788,7 @@ function renderRecords() {
       } else {
         mainRowContent = `
           <tr class="${rowClass}">
-            <td class="mono" style="cursor:pointer; font-weight:700;" onclick="toggleRowDetail(${realIdx})"><span style="color:var(--accent);">${arrowIcon}</span> ${vDate}</td>
+            <td class="mono" style="cursor:pointer; font-weight:400;" onclick="toggleRowDetail(${realIdx})"><span style="color:var(--accent);">${arrowIcon}</span> ${vDate}</td>
             <td>${vMode}</td><td>${vBal}</td><td>${vTargetKill}</td><td>${vPureKill}</td><td>${formattedScore}</td>${resCellHtml}
             ${isAdmin ? `<td><button class="btn-btn" onclick="openAdminModal('record', ${realIdx})">수정</button><button class="btn-btn" onclick="openAdminModal('record', -1, ${realIdx})">복사</button><button class="btn-btn" style="color:red;" onclick="deleteItem('record', ${realIdx})">삭제</button></td>` : ''}
           </tr>`;
@@ -2059,8 +2059,6 @@ function renderNaesuPledges(srv) {
   const backHash = srv ? `#mc-${srv.id}-d0` : `#mc`;
   const serverLabel = srv ? `${srv.serverName} (${srv.guildName})` : `내수서버`;
   const totalCount = pledgeData.length;
-  const doneCount = pledgeData.filter(p => p.status === "완료").length;
-  const readyCount = totalCount - doneCount;
 
   return `
     <div class="block">
@@ -2071,7 +2069,6 @@ function renderNaesuPledges(srv) {
           <h2>내수서버 공약 방송 모아보기</h2>
           <div class="pledge-header-meta">
             <span class="pledge-count-circle">${totalCount}</span>
-            <span style="font-size:12px; color:var(--page-muted); font-weight:700;">완료 ${doneCount} · 예정 ${readyCount}</span>
           </div>
         </div>
         ${isAdmin ? `<button class="btn-accent" style="background:#0284c7;" onclick="openSubAdminModal('${srv ? srv.id : 'naesu'}', 'mc-pledge-add')">+ 공약 카드 추가</button>` : ''}
