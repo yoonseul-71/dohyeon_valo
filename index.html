@@ -278,30 +278,6 @@ tbody tr:hover:not(.detail-dropdown-row) td:not(.res-cell) { background: #f8fafc
   transform: translateY(-1px);
 }
 
-.pledge-header-meta {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 6px;
-  flex-wrap: wrap;
-}
-
-.pledge-count-circle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 24px;
-  height: 24px;
-  padding: 0 7px;
-  border-radius: 999px;
-  background: #e0f2fe;
-  color: #0369a1;
-  border: 1px solid #bae6fd;
-  font-size: 11.5px;
-  font-weight: 800;
-  line-height: 1;
-}
-
 .pledge-date-plain {
   display: inline-flex;
   align-items: center;
@@ -1538,7 +1514,7 @@ function deleteSubItem(target, id, idx1, idx2, idx3) {
     if (srv && srv.days) srv.days.splice(idx1, 1);
   } else if (target === "mc-video") {
     const srv = MC_SERVERS.find(s => s.id === id);
-    if (srv && srv.days[idx1] && srv.days[dayIdx].videos) {
+    if (srv && srv.days[idx1] && srv.days[idx1].videos) {
       srv.days[idx1].videos.splice(idx2, 1);
     }
   } else if (target === "mc-section") {
@@ -2058,19 +2034,13 @@ function renderChongDetail(epNo, tabIdx = 0) {
 function renderNaesuPledges(srv) {
   const backHash = srv ? `#mc-${srv.id}-d0` : `#mc`;
   const serverLabel = srv ? `${srv.serverName} (${srv.guildName})` : `내수서버`;
-  const totalCount = pledgeData.length;
 
   return `
     <div class="block">
       <a class="back-btn" onclick="location.hash='${backHash}'">← ${serverLabel}로 돌아가기</a>
 
       <div class="toolbar" style="align-items:center;">
-        <div>
-          <h2>내수서버 공약 방송 모아보기</h2>
-          <div class="pledge-header-meta">
-            <span class="pledge-count-circle">${totalCount}</span>
-          </div>
-        </div>
+        <h2>내수서버 공약 방송 모아보기</h2>
         ${isAdmin ? `<button class="btn-accent" style="background:#0284c7;" onclick="openSubAdminModal('${srv ? srv.id : 'naesu'}', 'mc-pledge-add')">+ 공약 카드 추가</button>` : ''}
       </div>
 
