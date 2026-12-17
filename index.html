@@ -101,13 +101,12 @@
   --ivory-accent: #57534e;
   --box-pastel-ivory: #faf8f2;
 
-  /* 총겜동 티켓 컬러 */
+  /* 총겜동 티켓 컬러 (기본값: 벌칙=밝은 주황, 회식=탭과 유사한 민트, 본편=검정) */
   --ticket-black: #18181b;
-  --ticket-orange: #a83c24;
-  --ticket-orange-hover: #8f321e;
-  --ticket-mint: #0f766e;
-  --ticket-mint-bg: #ccfbf1;
-  --ticket-mint-ink: #115e59;
+  --ticket-orange: #f97316;
+  --ticket-orange-badge: #ea580c;
+  --ticket-mint: #14b8a6;
+  --ticket-mint-badge: #0d9488;
 
   --font-body: "GmarketSans", "Noto Sans KR", system-ui, sans-serif;
   --font-title: "Pretendard", "Noto Sans KR", sans-serif;
@@ -163,7 +162,7 @@ nav.bar a[aria-current="page"] {
 
 h2 { margin: 0; font-size: 22px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
 h2::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
-h2.chong-heading::before { background: var(--ticket-orange); }
+h2.chong-heading::before { display: none; content: none; }
 
 .stats { display: flex; gap: 32px; align-items: flex-end; flex-wrap: wrap; }
 .stat .k { font-size: 12px; color: var(--page-muted); display: block; }
@@ -242,7 +241,7 @@ tbody tr:hover:not(.detail-dropdown-row) td:not(.res-cell) { background: #f8fafc
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
-  margin-top: 10px;
+  margin-top: 4px;
 }
 .ticket-card {
   display: flex;
@@ -273,8 +272,9 @@ tbody tr:hover:not(.detail-dropdown-row) td:not(.res-cell) { background: #f8fafc
   padding: 12px 6px;
   user-select: none;
 }
-.ticket-card.is-penalty .ticket-stub { background: var(--ticket-orange); }
-.ticket-card.is-dinner .ticket-stub { background: var(--ticket-mint); }
+.ticket-card.theme-orange .ticket-stub { background: var(--ticket-orange); }
+.ticket-card.theme-mint .ticket-stub { background: var(--ticket-mint); }
+.ticket-card.theme-black .ticket-stub { background: var(--ticket-black); }
 
 .ticket-stub-label {
   font-size: 12px;
@@ -317,8 +317,9 @@ tbody tr:hover:not(.detail-dropdown-row) td:not(.res-cell) { background: #f8fafc
   color: #ffffff;
   line-height: 1.3;
 }
-.ticket-badge.penalty { background: var(--ticket-orange); }
-.ticket-badge.dinner { background: var(--ticket-mint); }
+.ticket-badge.penalty { background: var(--ticket-orange-badge); }
+.ticket-badge.dinner { background: var(--ticket-mint-badge); }
+.ticket-badge.neutral { background: #334155; }
 
 .ticket-title {
   font-size: 17px;
@@ -797,6 +798,7 @@ const DEFAULT_CHONG = Array.from({length: 25}, (_, i) => {
     ep: String(epNum),
     title: epNum === 0 ? "FPS 동아리: 총겜동" : (epNum === 1 ? "배그 서열정리 킬내기" : `총겜동 에피소드 ${epNum}`),
     dateStr: "2025.04.05",
+    ticketTheme: "auto",
     tabs: tabs
   };
 });
@@ -836,6 +838,7 @@ MC_SERVERS.forEach(srv => {
 });
 
 CHONG_EPS.forEach(ep => {
+  if (ep.ticketTheme === undefined) ep.ticketTheme = "auto";
   if (!ep.tabs || ep.tabs.length === 0) {
     ep.tabs = [{
       tabTitle: "본편",
@@ -1065,11 +1068,19 @@ function openAdminModal(target, idx = -1, copyIdx = -1) {
     updateRecordFormFields(currentGame, r);
   } else if (target === "chong") {
     const e = idx >= 0 ? CHONG_EPS[idx] : {};
+    const curTheme = e.ticketTheme || "auto";
     document.getElementById("adminFormTitle").textContent = idx >= 0 ? "총겜동 에피소드 수정" : "새 총겜동 에피소드 추가";
     container.innerHTML = `
       <label>에피소드 번호</label><input type="text" id="afEpNo" value="${e.ep??CHONG_EPS.length}">
       <label>에피소드 기본 제목</label><input type="text" id="afEpTitle" value="${e.title||''}">
-      <label>날짜 (YYYY.MM.DD)</label><input type="text" id="afEpDate" value="${e.dateStr||'2025.04.05'}">
+      <label>본편 날짜 (YYYY.MM.DD)</label><input type="text" id="afEpDate" value="${e.dateStr||'2025.04.05'}">
+      <label>티켓 색상 설정 (기본값: 자동 — 벌칙=주황, 회식=민트, 본편=검정)</label>
+      <select id="afTicketTheme">
+        <option value="auto" ${curTheme==='auto'?'selected':''}>자동 (벌칙=주황 / 회식=민트 / 본편=검정)</option>
+        <option value="orange" ${curTheme==='orange'?'selected':''}>주황색 티켓 (직접 지정)</option>
+        <option value="mint" ${curTheme==='mint'?'selected':''}>민트색 티켓 (직접 지정)</option>
+        <option value="black" ${curTheme==='black'?'selected':''}>검정색 티켓 (직접 지정)</option>
+      </select>
       <label>본편 상세 설명</label><textarea id="afEpDesc" rows="3">${e.tabs && e.tabs[0] ? e.tabs[0].desc : (e.desc||'')}</textarea>
     `;
   } else if (target === "mc") {
@@ -1133,12 +1144,14 @@ function handleAdminFormSubmit(e) {
     const epNo = document.getElementById("afEpNo").value;
     const title = document.getElementById("afEpTitle").value;
     const dateStr = document.getElementById("afEpDate").value;
+    const ticketTheme = document.getElementById("afTicketTheme").value;
     const desc = document.getElementById("afEpDesc").value;
 
     if (idx >= 0) {
       CHONG_EPS[idx].ep = epNo;
       CHONG_EPS[idx].title = title;
       CHONG_EPS[idx].dateStr = dateStr;
+      CHONG_EPS[idx].ticketTheme = ticketTheme;
       if (CHONG_EPS[idx].tabs && CHONG_EPS[idx].tabs[0]) {
         CHONG_EPS[idx].tabs[0].desc = desc;
       }
@@ -1147,6 +1160,7 @@ function handleAdminFormSubmit(e) {
         ep: epNo,
         title: title,
         dateStr: dateStr,
+        ticketTheme: ticketTheme,
         tabs: [
           {
             tabTitle: "본편",
@@ -1242,7 +1256,7 @@ function openSubAdminModal(parentId, type, ex1 = "", ex2 = "", ex3 = "", ex4 = "
     container.innerHTML = `
       <label>탭 이름 (벌칙 / 회식 등)</label><input type="text" id="asTabTitle" value="벌칙">
       <label>탭 별도 제목 (상세 내용)</label><input type="text" id="asTabCustomTitle" placeholder="예: 술먹방">
-      <label>벌칙/회식 날짜 (년.월.일 — 비워두면 미표시)</label><input type="text" id="asTabSubDate" placeholder="예: 2025.06.10">
+      <label>벌칙/회식 날짜 (년.월.일 — 비워두면 미표시, 수정/삭제 가능)</label><input type="text" id="asTabSubDate" placeholder="예: 2025.06.10">
       <label>설명</label><textarea id="asTabDesc" rows="3"></textarea>
     `;
   } else if (type === "chong-tab-edit") {
@@ -1252,7 +1266,7 @@ function openSubAdminModal(parentId, type, ex1 = "", ex2 = "", ex3 = "", ex4 = "
     container.innerHTML = `
       <label>탭 이름 (본편 / 벌칙 / 회식 등)</label><input type="text" id="asTabTitle" value="${tabObj.tabTitle}">
       <label>탭 별도 제목 (상세 내용)</label><input type="text" id="asTabCustomTitle" value="${tabObj.customTitle||''}">
-      <label>벌칙/회식 날짜 (년.월.일 — 비워두면 미표시)</label><input type="text" id="asTabSubDate" value="${tabObj.subDate||''}" placeholder="예: 2025.06.10">
+      <label>벌칙/회식 날짜 (년.월.일 — 비워두면 미표시, 수정/삭제 가능)</label><input type="text" id="asTabSubDate" value="${tabObj.subDate||''}" placeholder="예: 2025.06.10">
       <label>설명</label><textarea id="asTabDesc" rows="3">${tabObj.desc||''}</textarea>
     `;
   } else if (type === "chong-section-add") {
@@ -1687,7 +1701,7 @@ function deleteSubItem(target, id, idx1, idx2, idx3) {
     if (srv && srv.days) srv.days.splice(idx1, 1);
   } else if (target === "mc-video") {
     const srv = MC_SERVERS.find(s => s.id === id);
-    if (srv && srv.days[idx1] && srv.days[idx1].videos) {
+    if (srv && srv.days[idx1] && srv.days[dayIdx].videos) {
       srv.days[idx1].videos.splice(idx2, 1);
     }
   } else if (target === "mc-section") {
@@ -2029,11 +2043,11 @@ function renderChongList() {
   return `
     <div class="block">
       <div>
-        <div class="toolbar" style="align-items:center; border-bottom:2px solid #18181b; padding-bottom:12px;">
+        <div class="toolbar" style="align-items:center; padding-bottom:4px;">
           <h2 class="chong-heading">총겜동</h2>
           <div class="seg" style="display:inline-flex; border:1px solid #d6d3d1; border-radius:999px; overflow:hidden; background:#ffffff;">
-            <button type="button" onclick="setChongSort('old')" style="font:inherit; font-size:12px; padding:5px 14px; border:0; background:${S.chongSort==='old'?'var(--ticket-orange)':'transparent'}; color:${S.chongSort==='old'?'#ffffff':'#44403c'}; font-weight:700; cursor:pointer; border-radius:999px;">오래된순</button>
-            <button type="button" onclick="setChongSort('latest')" style="font:inherit; font-size:12px; padding:5px 14px; border:0; background:${S.chongSort==='latest'?'var(--ticket-orange)':'transparent'}; color:${S.chongSort==='latest'?'#ffffff':'#44403c'}; font-weight:700; cursor:pointer; border-radius:999px;">최신순</button>
+            <button type="button" onclick="setChongSort('old')" style="font:inherit; font-size:12px; padding:5px 14px; border:0; background:${S.chongSort==='old'?'var(--ticket-orange-badge)':'transparent'}; color:${S.chongSort==='old'?'#ffffff':'#44403c'}; font-weight:700; cursor:pointer; border-radius:999px;">오래된순</button>
+            <button type="button" onclick="setChongSort('latest')" style="font:inherit; font-size:12px; padding:5px 14px; border:0; background:${S.chongSort==='latest'?'var(--ticket-orange-badge)':'transparent'}; color:${S.chongSort==='latest'?'#ffffff':'#44403c'}; font-weight:700; cursor:pointer; border-radius:999px;">최신순</button>
           </div>
         </div>
       </div>
@@ -2053,13 +2067,21 @@ function renderChongList() {
           const hasPenalty = subTabs.some(st => (st.tabTitle || "").includes("벌칙"));
           const hasDinner = subTabs.some(st => (st.tabTitle || "").includes("회식"));
 
-          let ticketClass = "ticket-card";
-          if (hasPenalty) ticketClass += " is-penalty";
-          else if (hasDinner) ticketClass += " is-dinner";
+          let resolvedTheme = "black";
+          if (e.ticketTheme && e.ticketTheme !== "auto") {
+            resolvedTheme = e.ticketTheme;
+          } else if (hasPenalty) {
+            resolvedTheme = "orange";
+          } else if (hasDinner) {
+            resolvedTheme = "mint";
+          }
+
+          const ticketClass = `ticket-card theme-${resolvedTheme}`;
 
           const badgesHtml = subTabs.map(st => {
-            const isDinner = (st.tabTitle || "").includes("회식");
-            const badgeClass = isDinner ? "dinner" : "penalty";
+            let badgeClass = "penalty";
+            if ((st.tabTitle || "").includes("회식")) badgeClass = "dinner";
+            else if (!(st.tabTitle || "").includes("벌칙")) badgeClass = "neutral";
             return `<span class="ticket-badge ${badgeClass}">${st.tabTitle}</span>`;
           }).join("");
 
@@ -2121,7 +2143,7 @@ function renderChongDetail(epNo, tabIdx = 0) {
           ${isAdmin ? `
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <button class="btn-btn" onclick="openAdminModal('chong', ${CHONG_EPS.indexOf(epObj)})">에피소드 수정</button>
-              <button class="btn-btn" style="background:var(--ivory-bg); color:var(--ivory-ink); border-color:var(--ivory-line); font-weight:bold;" onclick="openSubAdminModal('${epObj.ep}', 'chong-tab-edit', ${tabIdx})">탭 수정</button>
+              <button class="btn-btn" style="background:var(--ivory-bg); color:var(--ivory-ink); border-color:var(--ivory-line); font-weight:bold;" onclick="openSubAdminModal('${epObj.ep}', 'chong-tab-edit', ${tabIdx})">탭/날짜 수정</button>
               <button class="btn-btn" style="background:var(--ivory-ink); color:#fff; border-color:var(--ivory-ink); font-weight:bold;" onclick="openSubAdminModal('${epObj.ep}', 'chong-section-add', ${tabIdx})">+ 섹션 추가</button>
               <button class="btn-btn" style="color:red;" onclick="deleteSubItem('chong-tab', '${epObj.ep}', ${tabIdx})">탭 삭제</button>
             </div>
