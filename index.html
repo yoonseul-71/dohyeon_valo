@@ -138,18 +138,18 @@ nav.bar a {
 }
 nav.bar a::before {
   content: ""; position: absolute; top: -5px; left: 50%; width: 26px; height: 8px; margin-left: -13px;
-  background: rgba(255, 255, 255, 0.6); border: 1px solid rgba(0,0,0,0.08); border-radius: 2px; transform: rotate(-3deg);
+  background: rgba(255, 255, 255, 0.55); border: 1px solid rgba(0,0,0,0.08); border-radius: 2px; transform: rotate(-3deg);
 }
 
-/* 상단 4개 탭 색상 (홈: 화이트) */
-nav.bar a[data-cat="home"] { --note: #ffffff; --note-ink: #334155; --note-edge: #cbd5e1; --tilt: -1.2deg; }
-nav.bar a[data-cat="record"] { --note: var(--pink-bg); --note-ink: var(--pink-ink); --note-edge: var(--pink); --tilt: -0.4deg; }
-nav.bar a[data-cat="mc"] { --note: var(--sky-bg); --note-ink: var(--sky-ink); --note-edge: var(--sky); --tilt: 0.6deg; }
-nav.bar a[data-cat="chong"] { --note: #ccfbf1; --note-ink: #115e59; --note-edge: #14b8a6; --tilt: 1.2deg; }
+/* 상단 4개 탭 색상 */
+nav.bar a[data-cat="home"] { --note: #2D4039; --note-ink: #ffffff; --note-edge: #23322c; --tilt: -1.2deg; }
+nav.bar a[data-cat="record"] { --note: #3B5BDB; --note-ink: #ffffff; --note-edge: #2e48b0; --tilt: -0.4deg; }
+nav.bar a[data-cat="mc"] { --note: #43507A; --note-ink: #ffffff; --note-edge: #354063; --tilt: 0.6deg; }
+nav.bar a[data-cat="chong"] { --note: #7A3E48; --note-ink: #ffffff; --note-edge: #633139; --tilt: 1.2deg; }
 
 nav.bar a[aria-current="page"] {
   z-index: 1; transform: none; padding-top: 11px; padding-bottom: 9px; margin-bottom: -1px;
-  border-color: var(--line); border-bottom: 1px solid var(--panel); background: var(--panel); color: var(--page-fg);
+  border-color: var(--note-edge); border-bottom: 1px solid var(--note); background: var(--note); color: var(--note-ink);
 }
 
 .panel { background: var(--panel); border-radius: 0 0 12px 12px; padding: 24px; border: 1px solid var(--line); border-top: 0; }
@@ -217,17 +217,12 @@ tbody tr.detail-dropdown-row td { background: #f8fafc; border: 1px solid #cbd5e1
 
 tbody tr:hover:not(.detail-dropdown-row) td:not(.res-cell) { background: #f8fafc; }
 
-/* 총겜동(3열) & 마크서버(2열) 티켓형 카드뉴스 스타일 */
-.ticket-grid {
+/* 총겜동(3열) & 마크서버(3열) 티켓형 카드뉴스 스타일 */
+.ticket-grid,
+.mc-ticket-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
-  margin-top: 4px;
-}
-.mc-ticket-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
   margin-top: 4px;
 }
 
@@ -253,7 +248,7 @@ tbody tr:hover:not(.detail-dropdown-row) td:not(.res-cell) { background: #f8fafc
 .ticket-card::after {
   content: "";
   position: absolute;
-  left: 78px;
+  left: 72px;
   width: 14px;
   height: 14px;
   margin-left: -7px;
@@ -271,7 +266,7 @@ tbody tr:hover:not(.detail-dropdown-row) td:not(.res-cell) { background: #f8fafc
 }
 
 .ticket-stub {
-  width: 78px;
+  width: 72px;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
@@ -280,7 +275,7 @@ tbody tr:hover:not(.detail-dropdown-row) td:not(.res-cell) { background: #f8fafc
   color: #ffffff;
   background: var(--chong-main);
   border-right: 2px dashed rgba(255, 255, 255, 0.55);
-  padding: 14px 8px;
+  padding: 14px 6px;
   user-select: none;
 }
 .ticket-card.theme-main .ticket-stub { background: var(--chong-main); }
@@ -300,7 +295,7 @@ tbody tr:hover:not(.detail-dropdown-row) td:not(.res-cell) { background: #f8fafc
   text-align: center;
 }
 .ticket-stub-num {
-  font-size: 32px;
+  font-size: 30px;
   font-weight: 700;
   line-height: 1.12;
   margin-top: 3px;
@@ -312,7 +307,7 @@ tbody tr:hover:not(.detail-dropdown-row) td:not(.res-cell) { background: #f8fafc
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 15px 18px 13px 20px;
+  padding: 14px 16px 12px 18px;
   text-decoration: none;
   color: inherit;
 }
@@ -340,7 +335,7 @@ tbody tr:hover:not(.detail-dropdown-row) td:not(.res-cell) { background: #f8fafc
 .ticket-badge.mc-muted { background: var(--mc-muted-badge); }
 
 .ticket-title {
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 700;
   color: #18181b;
   line-height: 1.3;
@@ -348,7 +343,7 @@ tbody tr:hover:not(.detail-dropdown-row) td:not(.res-cell) { background: #f8fafc
   word-break: keep-all;
 }
 .ticket-date {
-  font-size: 12.5px;
+  font-size: 12px;
   color: #64748b;
   font-weight: 500;
 }
