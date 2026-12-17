@@ -101,12 +101,19 @@
   --ivory-accent: #57534e;
   --box-pastel-ivory: #faf8f2;
 
-  /* 총겜동 티켓 컬러 (기본값: 벌칙=밝은 주황, 회식=탭과 유사한 민트, 본편=검정) */
+  /* 총겜동 티켓 컬러 (벌칙=갈색, 회식=인디블루, 본편=검정) */
   --ticket-black: #18181b;
-  --ticket-orange: #f97316;
-  --ticket-orange-badge: #ea580c;
-  --ticket-mint: #14b8a6;
-  --ticket-mint-badge: #0d9488;
+  --ticket-brown: #8c3b20;
+  --ticket-brown-badge: #7c2d12;
+  --ticket-indigo: #3b5998;
+  --ticket-indigo-badge: #2f487c;
+
+  /* 마크서버 티켓 컬러 (기본=연하늘색, 선택=진파랑) */
+  --mc-sky-ticket: #7dd3fc;
+  --mc-sky-ticket-ink: #0c4a6e;
+  --mc-sky-badge: #0284c7;
+  --mc-deepblue-ticket: #1d4ed8;
+  --mc-deepblue-badge: #1e40af;
 
   --font-body: "GmarketSans", "Noto Sans KR", system-ui, sans-serif;
   --font-title: "Pretendard", "Noto Sans KR", sans-serif;
@@ -162,7 +169,8 @@ nav.bar a[aria-current="page"] {
 
 h2 { margin: 0; font-size: 22px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
 h2::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
-h2.chong-heading::before { display: none; content: none; }
+h2.chong-heading::before,
+h2.mc-heading::before { display: none; content: none; }
 
 .stats { display: flex; gap: 32px; align-items: flex-end; flex-wrap: wrap; }
 .stat .k { font-size: 12px; color: var(--page-muted); display: block; }
@@ -212,31 +220,7 @@ tbody tr.detail-dropdown-row td { background: #f8fafc; border: 1px solid #cbd5e1
 
 tbody tr:hover:not(.detail-dropdown-row) td:not(.res-cell) { background: #f8fafc; }
 
-/* 기존 마크서버 카드 스타일 유지 */
-.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; margin-top: 15px; }
-.card {
-  background: var(--surface); border: 1.5px solid var(--line); border-radius: 12px;
-  padding: 22px; text-decoration: none; color: var(--page-fg);
-  transition: all 0.15s ease; position: relative; overflow: hidden;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.02);
-  display: flex; flex-direction: column; justify-content: space-between; min-height: 160px;
-}
-.card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
-
-.card-corner-tag {
-  position: absolute; top: 0; right: 0;
-  font-size: 12px; font-weight: bold; padding: 5px 14px;
-  border-bottom-left-radius: 10px; border: 1.5px solid var(--tag-border, var(--line));
-  background: var(--tag-bg, #f5f5f5); color: var(--tag-ink, #333); border-top: 0; border-right: 0;
-}
-
-.card-content-area { margin-top: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
-.card-title { font-size: 20px; font-weight: 800; color: #12161c; margin-bottom: 4px; }
-.card-sub { font-size: 13px; color: var(--page-muted); }
-.card-footer-link { display: flex; justify-content: flex-end; align-items: center; gap: 6px; padding-top: 12px; font-size: 13px; font-weight: bold; }
-.card-admin-btns { position: absolute; bottom: 16px; right: 16px; display: flex; gap: 4px; z-index: 2; }
-
-/* 총겜동 전용 티켓형 카드뉴스 스타일 */
+/* 총겜동 & 마크서버 티켓형 카드뉴스 스타일 */
 .ticket-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -272,16 +256,29 @@ tbody tr:hover:not(.detail-dropdown-row) td:not(.res-cell) { background: #f8fafc
   padding: 12px 6px;
   user-select: none;
 }
-.ticket-card.theme-orange .ticket-stub { background: var(--ticket-orange); }
-.ticket-card.theme-mint .ticket-stub { background: var(--ticket-mint); }
+.ticket-card.theme-brown .ticket-stub { background: var(--ticket-brown); }
+.ticket-card.theme-indigo .ticket-stub { background: var(--ticket-indigo); }
 .ticket-card.theme-black .ticket-stub { background: var(--ticket-black); }
 
+/* 마크서버 티켓 스텁 (기본: 연하늘색, 선택: 진파랑) */
+.ticket-card.mc-theme-sky .ticket-stub {
+  background: var(--mc-sky-ticket);
+  color: var(--mc-sky-ticket-ink);
+  border-right: 2px dashed rgba(12, 74, 110, 0.35);
+}
+.ticket-card.mc-theme-deepblue .ticket-stub {
+  background: var(--mc-deepblue-ticket);
+  color: #ffffff;
+  border-right: 2px dashed rgba(255, 255, 255, 0.55);
+}
+
 .ticket-stub-label {
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 700;
   letter-spacing: 0.04em;
   opacity: 0.92;
   line-height: 1.1;
+  text-align: center;
 }
 .ticket-stub-num {
   font-size: 32px;
@@ -317,9 +314,11 @@ tbody tr:hover:not(.detail-dropdown-row) td:not(.res-cell) { background: #f8fafc
   color: #ffffff;
   line-height: 1.3;
 }
-.ticket-badge.penalty { background: var(--ticket-orange-badge); }
-.ticket-badge.dinner { background: var(--ticket-mint-badge); }
+.ticket-badge.penalty { background: var(--ticket-brown-badge); }
+.ticket-badge.dinner { background: var(--ticket-indigo-badge); }
 .ticket-badge.neutral { background: #334155; }
+.ticket-badge.mc-sky { background: var(--mc-sky-ticket); color: var(--mc-sky-ticket-ink); }
+.ticket-badge.mc-deepblue { background: var(--mc-deepblue-ticket); color: #ffffff; }
 
 .ticket-title {
   font-size: 17px;
@@ -699,6 +698,7 @@ const DEFAULT_MC = [
     serverName: "코창서버",
     guildName: "북해빙궁",
     dateRange: "2024.11.04 ~ 12.10",
+    ticketTheme: "sky",
     days: [
       {
         dayTitle: "1일차",
@@ -819,6 +819,7 @@ let setsData = JSON.parse(localStorage.getItem("local_setsData")) || JSON.parse(
 let pledgeData = normalizePledgeList(JSON.parse(localStorage.getItem("local_pledgeData")));
 
 MC_SERVERS.forEach(srv => {
+  if (srv.ticketTheme === undefined) srv.ticketTheme = "sky";
   if (srv.days) {
     srv.days.forEach(day => {
       if (!day.videos) day.videos = [];
@@ -1074,22 +1075,28 @@ function openAdminModal(target, idx = -1, copyIdx = -1) {
       <label>에피소드 번호</label><input type="text" id="afEpNo" value="${e.ep??CHONG_EPS.length}">
       <label>에피소드 기본 제목</label><input type="text" id="afEpTitle" value="${e.title||''}">
       <label>본편 날짜 (YYYY.MM.DD)</label><input type="text" id="afEpDate" value="${e.dateStr||'2025.04.05'}">
-      <label>티켓 색상 설정 (기본값: 자동 — 벌칙=주황, 회식=민트, 본편=검정)</label>
+      <label>티켓 색상 설정 (기본값: 자동 — 벌칙=갈색, 회식=인디블루, 본편=검정)</label>
       <select id="afTicketTheme">
-        <option value="auto" ${curTheme==='auto'?'selected':''}>자동 (벌칙=주황 / 회식=민트 / 본편=검정)</option>
-        <option value="orange" ${curTheme==='orange'?'selected':''}>주황색 티켓 (직접 지정)</option>
-        <option value="mint" ${curTheme==='mint'?'selected':''}>민트색 티켓 (직접 지정)</option>
-        <option value="black" ${curTheme==='black'?'selected':''}>검정색 티켓 (직접 지정)</option>
+        <option value="auto" ${curTheme==='auto'?'selected':''}>자동 (벌칙=갈색 / 회식=인디블루 / 본편=검정)</option>
+        <option value="brown" ${curTheme==='brown'?'selected':''}>갈색 티켓 (벌칙 컬러)</option>
+        <option value="indigo" ${curTheme==='indigo'?'selected':''}>인디블루 티켓 (회식 컬러)</option>
+        <option value="black" ${curTheme==='black'?'selected':''}>검정색 티켓 (본편 컬러)</option>
       </select>
       <label>본편 상세 설명</label><textarea id="afEpDesc" rows="3">${e.tabs && e.tabs[0] ? e.tabs[0].desc : (e.desc||'')}</textarea>
     `;
   } else if (target === "mc") {
     const m = idx >= 0 ? MC_SERVERS[idx] : {};
+    const curMcTheme = m.ticketTheme || "sky";
     document.getElementById("adminFormTitle").textContent = idx >= 0 ? "마크서버 수정" : "새 마크서버 추가";
     container.innerHTML = `
       <label>서버명</label><input type="text" id="afMcServer" value="${m.serverName||''}">
       <label>길드명</label><input type="text" id="afMcGuild" value="${m.guildName||''}">
       <label>날짜 기간</label><input type="text" id="afMcDateRange" value="${m.dateRange||''}">
+      <label>티켓 색상 설정 (기본값: 연하늘색)</label>
+      <select id="afMcTicketTheme">
+        <option value="sky" ${curMcTheme==='sky'?'selected':''}>연하늘색 티켓 (기본값)</option>
+        <option value="deepblue" ${curMcTheme==='deepblue'?'selected':''}>진파랑 티켓</option>
+      </select>
     `;
   }
   document.getElementById("adminFormModal").style.display = "flex";
@@ -1173,15 +1180,26 @@ function handleAdminFormSubmit(e) {
       });
     }
   } else if (target === "mc") {
+    const mcTheme = document.getElementById("afMcTicketTheme") ? document.getElementById("afMcTicketTheme").value : "sky";
     const item = {
       id: "mc-" + Date.now(),
       serverName: document.getElementById("afMcServer").value,
       guildName: document.getElementById("afMcGuild").value,
       dateRange: document.getElementById("afMcDateRange").value,
+      ticketTheme: mcTheme,
       days: [{ dayTitle: "1일차", dateStr: "2024-11-04 월", videos: [], sections: [{ title: "", timelines: [{text: "서버 접속", url: "", spacing: 0, highlight: "", bossItem: false, bossCount: 0}] }] }]
     };
-    if (idx >= 0) MC_SERVERS[idx] = { ...MC_SERVERS[idx], serverName: item.serverName, guildName: item.guildName, dateRange: item.dateRange };
-    else MC_SERVERS.push(item);
+    if (idx >= 0) {
+      MC_SERVERS[idx] = {
+        ...MC_SERVERS[idx],
+        serverName: item.serverName,
+        guildName: item.guildName,
+        dateRange: item.dateRange,
+        ticketTheme: mcTheme
+      };
+    } else {
+      MC_SERVERS.push(item);
+    }
   }
 
   saveData();
@@ -1701,7 +1719,7 @@ function deleteSubItem(target, id, idx1, idx2, idx3) {
     if (srv && srv.days) srv.days.splice(idx1, 1);
   } else if (target === "mc-video") {
     const srv = MC_SERVERS.find(s => s.id === id);
-    if (srv && srv.days[idx1] && srv.days[dayIdx].videos) {
+    if (srv && srv.days[idx1] && srv.days[idx1].videos) {
       srv.days[idx1].videos.splice(idx2, 1);
     }
   } else if (target === "mc-section") {
@@ -2046,8 +2064,8 @@ function renderChongList() {
         <div class="toolbar" style="align-items:center; padding-bottom:4px;">
           <h2 class="chong-heading">총겜동</h2>
           <div class="seg" style="display:inline-flex; border:1px solid #d6d3d1; border-radius:999px; overflow:hidden; background:#ffffff;">
-            <button type="button" onclick="setChongSort('old')" style="font:inherit; font-size:12px; padding:5px 14px; border:0; background:${S.chongSort==='old'?'var(--ticket-orange-badge)':'transparent'}; color:${S.chongSort==='old'?'#ffffff':'#44403c'}; font-weight:700; cursor:pointer; border-radius:999px;">오래된순</button>
-            <button type="button" onclick="setChongSort('latest')" style="font:inherit; font-size:12px; padding:5px 14px; border:0; background:${S.chongSort==='latest'?'var(--ticket-orange-badge)':'transparent'}; color:${S.chongSort==='latest'?'#ffffff':'#44403c'}; font-weight:700; cursor:pointer; border-radius:999px;">최신순</button>
+            <button type="button" onclick="setChongSort('old')" style="font:inherit; font-size:12px; padding:5px 14px; border:0; background:${S.chongSort==='old'?'var(--ticket-brown-badge)':'transparent'}; color:${S.chongSort==='old'?'#ffffff':'#44403c'}; font-weight:700; cursor:pointer; border-radius:999px;">오래된순</button>
+            <button type="button" onclick="setChongSort('latest')" style="font:inherit; font-size:12px; padding:5px 14px; border:0; background:${S.chongSort==='latest'?'var(--ticket-brown-badge)':'transparent'}; color:${S.chongSort==='latest'?'#ffffff':'#44403c'}; font-weight:700; cursor:pointer; border-radius:999px;">최신순</button>
           </div>
         </div>
       </div>
@@ -2071,9 +2089,9 @@ function renderChongList() {
           if (e.ticketTheme && e.ticketTheme !== "auto") {
             resolvedTheme = e.ticketTheme;
           } else if (hasPenalty) {
-            resolvedTheme = "orange";
+            resolvedTheme = "brown";
           } else if (hasDinner) {
-            resolvedTheme = "mint";
+            resolvedTheme = "indigo";
           }
 
           const ticketClass = `ticket-card theme-${resolvedTheme}`;
@@ -2446,8 +2464,8 @@ function renderMinecraft(subId, dayIndex = 0) {
   return `
     <div class="block">
       <div>
-        <div class="toolbar" style="align-items:center;">
-          <h2>마크서버</h2>
+        <div class="toolbar" style="align-items:center; padding-bottom:4px;">
+          <h2 class="mc-heading">마크서버</h2>
           <div class="seg" style="display:inline-flex; border:1.5px solid var(--sky); border-radius:999px; overflow:hidden; background:var(--surface);">
             <button type="button" onclick="setMcSort('old')" style="font:inherit; font-size:12px; padding:3px 12px; border:0; background:${S.mcSort==='old'?'var(--sky)':'transparent'}; color:${S.mcSort==='old'?'#ffffff':'var(--sky-ink)'}; font-weight:bold; cursor:pointer;">오래된순</button>
             <button type="button" onclick="setMcSort('latest')" style="font:inherit; font-size:12px; padding:3px 12px; border:0; background:${S.mcSort==='latest'?'var(--sky)':'transparent'}; color:${S.mcSort==='latest'?'#ffffff':'var(--sky-ink)'}; font-weight:bold; cursor:pointer;">최신순</button>
@@ -2461,23 +2479,26 @@ function renderMinecraft(subId, dayIndex = 0) {
         <button class="btn-accent" onclick="openAdminModal('mc')">+ 새 마크서버 추가</button>
       </div>` : ''}
 
-      <div class="cards">
+      <div class="ticket-grid">
         ${sortedServers.map(m => {
           const originalIdx = MC_SERVERS.indexOf(m);
+          const mcTheme = m.ticketTheme === "deepblue" ? "deepblue" : "sky";
+          const badgeClass = mcTheme === "deepblue" ? "mc-deepblue" : "mc-sky";
+
           return `
-            <div class="card" style="border-top: 4px solid var(--sky);">
-              <div class="card-corner-tag" style="--tag-bg: var(--sky-bg); --tag-ink: var(--sky-ink); --tag-border: var(--sky);">${m.guildName || '길드'}</div>
-              ${isAdmin ? `<div class="card-admin-btns"><button class="btn-btn" onclick="openAdminModal('mc', ${originalIdx})">수정</button><button class="btn-btn" style="color:red;" onclick="deleteItem('mc', ${originalIdx})">삭제</button></div>` : ''}
-              <a href="#mc-${m.id}-d0" style="text-decoration:none; color:inherit; display:flex; flex-direction:column; height:100%;">
+            <div class="ticket-card mc-theme-${mcTheme}">
+              <div class="ticket-stub">
+                <span class="ticket-stub-label">MC</span>
+              </div>
+              ${isAdmin ? `<div class="ticket-admin-btns"><button class="btn-btn" onclick="openAdminModal('mc', ${originalIdx})">수정</button><button class="btn-btn" style="color:red;" onclick="deleteItem('mc', ${originalIdx})">삭제</button></div>` : ''}
+              <a href="#mc-${m.id}-d0" class="ticket-body">
                 <div>
-                  <div class="card-content-area">
-                    <div class="card-title" style="color: var(--sky-ink);">${m.serverName}</div>
-                    <div class="card-sub">${m.dateRange || ''}</div>
-                  </div>
+                  ${m.guildName ? `<div class="ticket-badges"><span class="ticket-badge ${badgeClass}">${m.guildName}</span></div>` : ''}
+                  <div class="ticket-title">${m.serverName}</div>
+                  <div class="ticket-date">${m.dateRange || ''}</div>
                 </div>
-                <div class="card-footer-link" style="color: var(--sky-ink);">
-                  <span>상세보기</span>
-                  <span>→</span>
+                <div class="ticket-footer">
+                  <span>상세보기 →</span>
                 </div>
               </a>
             </div>
