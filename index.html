@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=0.1, maximum-scale=5.0, user-scalable=yes">
+<meta name="viewport" content="width=1120, minimum-scale=0.1, maximum-scale=5.0, user-scalable=yes">
 <title>도현 아카이브</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -94,12 +94,20 @@
   --sky-ink: #1e3a8a;
   --sky: #2563eb;
 
-  --violet-bg: #e9d5ff;
-  --violet-ink: #4c1d95;
-  --violet-line: #7c3aed;
-  --violet: #7c3aed;
+  /* 총겜동 내부 페이지용 아이보리 톤 */
+  --ivory-bg: #f7f4ec;
+  --ivory-ink: #292524;
+  --ivory-line: #d6cfc2;
+  --ivory-accent: #57534e;
+  --box-pastel-ivory: #faf8f2;
 
-  --box-pastel-violet: #f3e8ff;
+  /* 총겜동 티켓 컬러 */
+  --ticket-black: #18181b;
+  --ticket-orange: #a83c24;
+  --ticket-orange-hover: #8f321e;
+  --ticket-mint: #0f766e;
+  --ticket-mint-bg: #ccfbf1;
+  --ticket-mint-ink: #115e59;
 
   --font-body: "GmarketSans", "Noto Sans KR", system-ui, sans-serif;
   --font-title: "Pretendard", "Noto Sans KR", sans-serif;
@@ -130,10 +138,11 @@ nav.bar a::before {
   background: rgba(255, 255, 255, 0.6); border: 1px solid rgba(0,0,0,0.08); border-radius: 2px; transform: rotate(-3deg);
 }
 
-nav.bar a[data-cat="home"] { --note: #ccfbf1; --note-ink: #115e59; --note-edge: #14b8a6; --tilt: -1.2deg; }
+/* 상단 4개 탭 색상 (홈: 아이보리/화이트, 총겜동: 민트색) */
+nav.bar a[data-cat="home"] { --note: #faf8f2; --note-ink: #334155; --note-edge: #d6cfc2; --tilt: -1.2deg; }
 nav.bar a[data-cat="record"] { --note: var(--pink-bg); --note-ink: var(--pink-ink); --note-edge: var(--pink); --tilt: -0.4deg; }
 nav.bar a[data-cat="mc"] { --note: var(--sky-bg); --note-ink: var(--sky-ink); --note-edge: var(--sky); --tilt: 0.6deg; }
-nav.bar a[data-cat="chong"] { --note: var(--violet-bg); --note-ink: var(--violet-ink); --note-edge: var(--violet-line); --tilt: 1.2deg; }
+nav.bar a[data-cat="chong"] { --note: #ccfbf1; --note-ink: #115e59; --note-edge: #14b8a6; --tilt: 1.2deg; }
 
 nav.bar a[aria-current="page"] {
   z-index: 1; transform: none; padding-top: 11px; padding-bottom: 9px; margin-bottom: -1px;
@@ -154,6 +163,7 @@ nav.bar a[aria-current="page"] {
 
 h2 { margin: 0; font-size: 22px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
 h2::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+h2.chong-heading::before { background: var(--ticket-orange); }
 
 .stats { display: flex; gap: 32px; align-items: flex-end; flex-wrap: wrap; }
 .stat .k { font-size: 12px; color: var(--page-muted); display: block; }
@@ -203,6 +213,7 @@ tbody tr.detail-dropdown-row td { background: #f8fafc; border: 1px solid #cbd5e1
 
 tbody tr:hover:not(.detail-dropdown-row) td:not(.res-cell) { background: #f8fafc; }
 
+/* 기존 마크서버 카드 스타일 유지 */
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; margin-top: 15px; }
 .card {
   background: var(--surface); border: 1.5px solid var(--line); border-radius: 12px;
@@ -225,6 +236,140 @@ tbody tr:hover:not(.detail-dropdown-row) td:not(.res-cell) { background: #f8fafc
 .card-sub { font-size: 13px; color: var(--page-muted); }
 .card-footer-link { display: flex; justify-content: flex-end; align-items: center; gap: 6px; padding-top: 12px; font-size: 13px; font-weight: bold; }
 .card-admin-btns { position: absolute; bottom: 16px; right: 16px; display: flex; gap: 4px; z-index: 2; }
+
+/* 총겜동 전용 티켓형 카드뉴스 스타일 */
+.ticket-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 10px;
+}
+.ticket-card {
+  display: flex;
+  align-items: stretch;
+  background: #ffffff;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid #e7e5e4;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  position: relative;
+  min-height: 152px;
+}
+.ticket-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+}
+.ticket-stub {
+  width: 68px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  background: var(--ticket-black);
+  border-right: 2px dashed rgba(255, 255, 255, 0.55);
+  padding: 12px 6px;
+  user-select: none;
+}
+.ticket-card.is-penalty .ticket-stub { background: var(--ticket-orange); }
+.ticket-card.is-dinner .ticket-stub { background: var(--ticket-mint); }
+
+.ticket-stub-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  opacity: 0.92;
+  line-height: 1.1;
+}
+.ticket-stub-num {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.1;
+  margin-top: 2px;
+}
+
+.ticket-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 14px 16px 12px 16px;
+  text-decoration: none;
+  color: inherit;
+}
+.ticket-badges {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.ticket-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 4px;
+  color: #ffffff;
+  line-height: 1.3;
+}
+.ticket-badge.penalty { background: var(--ticket-orange); }
+.ticket-badge.dinner { background: var(--ticket-mint); }
+
+.ticket-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: #18181b;
+  line-height: 1.3;
+  margin-bottom: 4px;
+  word-break: keep-all;
+}
+.ticket-date {
+  font-size: 12.5px;
+  color: #64748b;
+  font-weight: 500;
+}
+.ticket-sub-area {
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.ticket-sub-item {
+  font-size: 11.5px;
+  color: #334155;
+  font-weight: 500;
+  line-height: 1.35;
+  word-break: keep-all;
+}
+.ticket-sub-date {
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 500;
+}
+.ticket-footer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  margin-top: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #18181b;
+}
+.ticket-admin-btns {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  gap: 4px;
+  z-index: 3;
+}
 
 .day-tabs-grid {
   display: grid;
@@ -446,7 +591,7 @@ tbody tr:hover:not(.detail-dropdown-row) td:not(.res-cell) { background: #f8fafc
 .timeline-clean li { font-size: 14px; display: flex; align-items: center; justify-content: space-between; color: #000; flex-wrap: wrap; gap: 6px; }
 .timeline-clean a { color: #000; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
 .timeline-clean a:hover { text-decoration: underline; }
-.timeline-clean .arrow { color: var(--violet-ink); font-weight: bold; }
+.timeline-clean .arrow { color: var(--ivory-accent); font-weight: bold; }
 
 footer.bottom-footer {
   margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--line);
@@ -618,6 +763,7 @@ const DEFAULT_CHONG = Array.from({length: 25}, (_, i) => {
     {
       tabTitle: "본편",
       customTitle: "",
+      subDate: "",
       desc: i === 0 ? "FPS 동아리 총겜동 멤버공개 합방 (도현, 성태, 오아, 사장, 만식, 수피)" : `총겜동 에피소드 ${epNum} 본편 방송 기록`,
       sections: [
         {
@@ -634,6 +780,7 @@ const DEFAULT_CHONG = Array.from({length: 25}, (_, i) => {
     tabs.push({
       tabTitle: "벌칙",
       customTitle: "술먹방",
+      subDate: "",
       desc: `Ep.${epNum} 진행 후 진행된 서브 콘텐츠 (회식/벌칙)`,
       sections: [
         {
@@ -693,11 +840,13 @@ CHONG_EPS.forEach(ep => {
     ep.tabs = [{
       tabTitle: "본편",
       customTitle: "",
+      subDate: "",
       desc: ep.desc || "",
       sections: ep.sections || [{ title: "", timelines: [{ text: "방송 시작", url: "", spacing: 0, highlight: "" }] }]
     }];
   } else {
     ep.tabs.forEach(t => {
+      if (t.subDate === undefined) t.subDate = "";
       if (t.sections) {
         t.sections.forEach(sec => {
           if (sec.timelines) {
@@ -790,6 +939,25 @@ function logoutAdmin() {
 function closeModal(id) { document.getElementById(id).style.display = "none"; }
 function toggleRowDetail(idx) {
   S.openRows[idx] = !S.openRows[idx];
+  render();
+}
+
+function getWd(dateStr) {
+  if (!dateStr) return "";
+  const d = new Date(dateStr);
+  if (isNaN(d.getTime())) return "";
+  return ["일", "월", "화", "수", "목", "금", "토"][d.getDay()];
+}
+
+function setGame(g) { S.game = g; S.mode = "전체"; render(); }
+function setYear(y) { S.year = y; render(); }
+function setMode(m) { S.mode = m; render(); }
+function setChongSort(s) { S.chongSort = s; render(); }
+function setMcSort(s) { S.mcSort = s; render(); }
+function setGlobalMonthSort(s) { S.globalMonthSort = s; render(); }
+function setMonthOrd(k, ord) {
+  if (!S.monthOrder[k]) S.monthOrder[k] = { open: true, sort: ord };
+  else S.monthOrder[k].sort = ord;
   render();
 }
 
@@ -983,6 +1151,7 @@ function handleAdminFormSubmit(e) {
           {
             tabTitle: "본편",
             customTitle: "",
+            subDate: "",
             desc: desc,
             sections: [{ title: "", timelines: [{ text: "방송 시작", url: "", spacing: 0, highlight: "" }] }]
           }
@@ -1069,10 +1238,11 @@ function openSubAdminModal(parentId, type, ex1 = "", ex2 = "", ex3 = "", ex4 = "
       <div id="pledgeVodRows" style="margin-top:6px;">${vodRowsHtml}</div>
     `;
   } else if (type === "chong-tab-add") {
-    document.getElementById("asTitle").textContent = "서브 탭 추가";
+    document.getElementById("asTitle").textContent = "서브 탭 추가 (벌칙 / 회식)";
     container.innerHTML = `
-      <label>탭 이름</label><input type="text" id="asTabTitle" value="벌칙">
-      <label>탭 별도 제목</label><input type="text" id="asTabCustomTitle" placeholder="예: 술먹방">
+      <label>탭 이름 (벌칙 / 회식 등)</label><input type="text" id="asTabTitle" value="벌칙">
+      <label>탭 별도 제목 (상세 내용)</label><input type="text" id="asTabCustomTitle" placeholder="예: 술먹방">
+      <label>벌칙/회식 날짜 (년.월.일 — 비워두면 미표시)</label><input type="text" id="asTabSubDate" placeholder="예: 2025.06.10">
       <label>설명</label><textarea id="asTabDesc" rows="3"></textarea>
     `;
   } else if (type === "chong-tab-edit") {
@@ -1080,8 +1250,9 @@ function openSubAdminModal(parentId, type, ex1 = "", ex2 = "", ex3 = "", ex4 = "
     const tabObj = epObj.tabs[ex1];
     document.getElementById("asTitle").textContent = "탭 정보 수정";
     container.innerHTML = `
-      <label>탭 이름</label><input type="text" id="asTabTitle" value="${tabObj.tabTitle}">
-      <label>탭 별도 제목</label><input type="text" id="asTabCustomTitle" value="${tabObj.customTitle||''}">
+      <label>탭 이름 (본편 / 벌칙 / 회식 등)</label><input type="text" id="asTabTitle" value="${tabObj.tabTitle}">
+      <label>탭 별도 제목 (상세 내용)</label><input type="text" id="asTabCustomTitle" value="${tabObj.customTitle||''}">
+      <label>벌칙/회식 날짜 (년.월.일 — 비워두면 미표시)</label><input type="text" id="asTabSubDate" value="${tabObj.subDate||''}" placeholder="예: 2025.06.10">
       <label>설명</label><textarea id="asTabDesc" rows="3">${tabObj.desc||''}</textarea>
     `;
   } else if (type === "chong-section-add") {
@@ -1259,10 +1430,11 @@ function handleSubFormSubmit(e) {
   } else if (type === "chong-tab-add") {
     const epObj = CHONG_EPS.find(e => String(e.ep) === String(parentId));
     if (epObj) {
-      if (!epObj.tabs) epObj.tabs = [{ tabTitle: "본편", customTitle: "", desc: epObj.desc||"", sections: epObj.sections||[{ title: "", timelines: epObj.timeline||[] }] }];
+      if (!epObj.tabs) epObj.tabs = [{ tabTitle: "본편", customTitle: "", subDate: "", desc: epObj.desc||"", sections: epObj.sections||[{ title: "", timelines: epObj.timeline||[] }] }];
       epObj.tabs.push({
-        tabTitle: document.getElementById("asTabTitle").value,
-        customTitle: document.getElementById("asTabCustomTitle").value,
+        tabTitle: document.getElementById("asTabTitle").value.trim(),
+        customTitle: document.getElementById("asTabCustomTitle").value.trim(),
+        subDate: document.getElementById("asTabSubDate").value.trim(),
         desc: document.getElementById("asTabDesc").value,
         sections: [{ title: "", timelines: [{ text: "시작", url: "", spacing: 0, highlight: "" }] }]
       });
@@ -1271,8 +1443,9 @@ function handleSubFormSubmit(e) {
   } else if (type === "chong-tab-edit") {
     const epObj = CHONG_EPS.find(e => String(e.ep) === String(parentId));
     if (epObj && epObj.tabs[ex1]) {
-      epObj.tabs[ex1].tabTitle = document.getElementById("asTabTitle").value;
-      epObj.tabs[ex1].customTitle = document.getElementById("asTabCustomTitle").value;
+      epObj.tabs[ex1].tabTitle = document.getElementById("asTabTitle").value.trim();
+      epObj.tabs[ex1].customTitle = document.getElementById("asTabCustomTitle").value.trim();
+      epObj.tabs[ex1].subDate = document.getElementById("asTabSubDate").value.trim();
       epObj.tabs[ex1].desc = document.getElementById("asTabDesc").value;
       saveData();
     }
@@ -1847,6 +2020,7 @@ function handleMonthToggle(k, isOpen) {
   if (S.monthOrder[k]) S.monthOrder[k].open = isOpen;
 }
 
+/* 총겜동 티켓형 카드뉴스 목록 */
 function renderChongList() {
   const sorted = [...CHONG_EPS].sort((a, b) => {
     return S.chongSort === "latest" ? (parseInt(b.ep) - parseInt(a.ep)) : (parseInt(a.ep) - parseInt(b.ep));
@@ -1855,51 +2029,66 @@ function renderChongList() {
   return `
     <div class="block">
       <div>
-        <div class="toolbar" style="align-items:center;">
-          <h2>총겜동</h2>
-          <div class="seg" style="display:inline-flex; border:1.5px solid var(--violet-line); border-radius:999px; overflow:hidden; background:var(--surface);">
-            <button type="button" onclick="setChongSort('old')" style="font:inherit; font-size:12px; padding:3px 12px; border:0; background:${S.chongSort==='old'?'var(--violet)':'transparent'}; color:${S.chongSort==='old'?'#ffffff':'var(--violet-ink)'}; font-weight:bold; cursor:pointer;">오래된순</button>
-            <button type="button" onclick="setChongSort('latest')" style="font:inherit; font-size:12px; padding:3px 12px; border:0; background:${S.chongSort==='latest'?'var(--violet)':'transparent'}; color:${S.chongSort==='latest'?'#ffffff':'var(--violet-ink)'}; font-weight:bold; cursor:pointer;">최신순</button>
+        <div class="toolbar" style="align-items:center; border-bottom:2px solid #18181b; padding-bottom:12px;">
+          <h2 class="chong-heading">총겜동</h2>
+          <div class="seg" style="display:inline-flex; border:1px solid #d6d3d1; border-radius:999px; overflow:hidden; background:#ffffff;">
+            <button type="button" onclick="setChongSort('old')" style="font:inherit; font-size:12px; padding:5px 14px; border:0; background:${S.chongSort==='old'?'var(--ticket-orange)':'transparent'}; color:${S.chongSort==='old'?'#ffffff':'#44403c'}; font-weight:700; cursor:pointer; border-radius:999px;">오래된순</button>
+            <button type="button" onclick="setChongSort('latest')" style="font:inherit; font-size:12px; padding:5px 14px; border:0; background:${S.chongSort==='latest'?'var(--ticket-orange)':'transparent'}; color:${S.chongSort==='latest'?'#ffffff':'#44403c'}; font-weight:700; cursor:pointer; border-radius:999px;">최신순</button>
           </div>
         </div>
       </div>
 
+      ${isAdmin ? `
       <div class="toolbar">
         <div></div>
-        ${isAdmin ? `<button class="btn-accent" onclick="openAdminModal('chong')">+ 새 총겜동 에피소드 추가</button>` : ''}
-      </div>
+        <button class="btn-accent" style="background:var(--ticket-black);" onclick="openAdminModal('chong')">+ 새 총겜동 에피소드 추가</button>
+      </div>` : ''}
 
-      <div class="cards">
+      <div class="ticket-grid">
         ${sorted.map(e => {
           const originalIdx = CHONG_EPS.indexOf(e);
           const tabs = e.tabs || [{ tabTitle: "본편" }];
           const subTabs = tabs.filter(t => t.tabTitle !== "본편");
 
-          return `
-            <div class="card" style="border-top: 4px solid var(--violet);">
-              <div class="card-corner-tag" style="--tag-bg: var(--violet-bg); --tag-ink: var(--violet-ink); --tag-border: var(--violet-line);">Ep.${e.ep}</div>
-              ${isAdmin ? `<div class="card-admin-btns"><button class="btn-btn" onclick="openAdminModal('chong', ${originalIdx})">수정</button><button class="btn-btn" style="color:red;" onclick="deleteItem('chong', ${originalIdx})">삭제</button></div>` : ''}
+          const hasPenalty = subTabs.some(st => (st.tabTitle || "").includes("벌칙"));
+          const hasDinner = subTabs.some(st => (st.tabTitle || "").includes("회식"));
 
-              <a href="#chong-${e.ep}" style="text-decoration:none; color:inherit; display:flex; flex-direction:column; height:100%;">
+          let ticketClass = "ticket-card";
+          if (hasPenalty) ticketClass += " is-penalty";
+          else if (hasDinner) ticketClass += " is-dinner";
+
+          const badgesHtml = subTabs.map(st => {
+            const isDinner = (st.tabTitle || "").includes("회식");
+            const badgeClass = isDinner ? "dinner" : "penalty";
+            return `<span class="ticket-badge ${badgeClass}">${st.tabTitle}</span>`;
+          }).join("");
+
+          const subDetailsHtml = subTabs.length > 0 ? `
+            <div class="ticket-sub-area">
+              ${subTabs.map(st => {
+                const label = st.customTitle || st.tabTitle;
+                const datePart = st.subDate && st.subDate.trim() !== "" ? ` <span class="ticket-sub-date">(${st.subDate.trim()})</span>` : "";
+                return `<div class="ticket-sub-item">${label}${datePart}</div>`;
+              }).join("")}
+            </div>
+          ` : "";
+
+          return `
+            <div class="${ticketClass}">
+              <div class="ticket-stub">
+                <span class="ticket-stub-label">EP</span>
+                <span class="ticket-stub-num">${e.ep}</span>
+              </div>
+              ${isAdmin ? `<div class="ticket-admin-btns"><button class="btn-btn" onclick="openAdminModal('chong', ${originalIdx})">수정</button><button class="btn-btn" style="color:red;" onclick="deleteItem('chong', ${originalIdx})">삭제</button></div>` : ''}
+              <a href="#chong-${e.ep}" class="ticket-body">
                 <div>
-                  <div class="card-content-area">
-                    <div class="card-title" style="color: var(--violet-ink);">${e.title}</div>
-                    <div class="card-sub">${e.dateStr || ''}</div>
-                  </div>
+                  ${badgesHtml ? `<div class="ticket-badges">${badgesHtml}</div>` : ''}
+                  <div class="ticket-title">${e.title}</div>
+                  <div class="ticket-date">${e.dateStr || ''}</div>
+                  ${subDetailsHtml}
                 </div>
-                <div class="card-footer-link" style="color: var(--violet-ink); justify-content: space-between;">
-                  <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-                    ${subTabs.map(st => `
-                      <span style="font-size:11.5px; font-weight:bold; background:var(--violet-bg); color:var(--violet-ink); border:1px solid var(--violet-line); padding:3px 10px; border-radius:999px; display:inline-flex; align-items:center; gap:4px;">
-                        <span>${st.tabTitle}</span>
-                        ${st.customTitle ? `<span style="color:var(--violet-line); font-weight:900;">${st.customTitle}</span>` : ''}
-                      </span>
-                    `).join('')}
-                  </div>
-                  <div style="display:flex; align-items:center; gap:4px; margin-left:auto; white-space:nowrap;">
-                    <span>상세보기</span>
-                    <span>→</span>
-                  </div>
+                <div class="ticket-footer">
+                  <span>상세보기 →</span>
                 </div>
               </a>
             </div>
@@ -1909,9 +2098,10 @@ function renderChongList() {
     </div>`;
 }
 
+/* 총겜동 내부 페이지 (아이보리색 톤) */
 function renderChongDetail(epNo, tabIdx = 0) {
   const epObj = CHONG_EPS.find(e => String(e.ep) === String(epNo)) || CHONG_EPS[0];
-  if (!epObj.tabs) epObj.tabs = [{ tabTitle: "본편", customTitle: "", desc: epObj.desc || "", sections: epObj.sections || [{ title: "", timelines: epObj.timeline || [] }] }];
+  if (!epObj.tabs) epObj.tabs = [{ tabTitle: "본편", customTitle: "", subDate: "", desc: epObj.desc || "", sections: epObj.sections || [{ title: "", timelines: epObj.timeline || [] }] }];
 
   const curTab = epObj.tabs[tabIdx] || epObj.tabs[0];
   const headerTitle = curTab.customTitle ? curTab.customTitle : epObj.title;
@@ -1923,16 +2113,16 @@ function renderChongDetail(epNo, tabIdx = 0) {
 
   return `
     <div class="block">
-      <a class="back-btn" onclick="location.hash='#chong'">← 총겜동 목록으로</a>
+      <a class="back-btn" style="cursor:pointer; font-weight:700; color:var(--ivory-accent);" onclick="location.hash='#chong'">← 총겜동 목록으로</a>
 
       <div>
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-          <h2>Ep.${epObj.ep} ${headerTitle}</h2>
+          <h2 class="chong-heading">Ep.${epObj.ep} ${headerTitle}</h2>
           ${isAdmin ? `
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <button class="btn-btn" onclick="openAdminModal('chong', ${CHONG_EPS.indexOf(epObj)})">에피소드 수정</button>
-              <button class="btn-btn" style="background:var(--violet-bg); color:var(--violet-ink); border-color:var(--violet-line); font-weight:bold;" onclick="openSubAdminModal('${epObj.ep}', 'chong-tab-edit', ${tabIdx})">탭 수정</button>
-              <button class="btn-btn" style="background:var(--violet); color:#fff; border-color:var(--violet-line); font-weight:bold;" onclick="openSubAdminModal('${epObj.ep}', 'chong-section-add', ${tabIdx})">+ 섹션 추가</button>
+              <button class="btn-btn" style="background:var(--ivory-bg); color:var(--ivory-ink); border-color:var(--ivory-line); font-weight:bold;" onclick="openSubAdminModal('${epObj.ep}', 'chong-tab-edit', ${tabIdx})">탭 수정</button>
+              <button class="btn-btn" style="background:var(--ivory-ink); color:#fff; border-color:var(--ivory-ink); font-weight:bold;" onclick="openSubAdminModal('${epObj.ep}', 'chong-section-add', ${tabIdx})">+ 섹션 추가</button>
               <button class="btn-btn" style="color:red;" onclick="deleteSubItem('chong-tab', '${epObj.ep}', ${tabIdx})">탭 삭제</button>
             </div>
           ` : ''}
@@ -1941,15 +2131,17 @@ function renderChongDetail(epNo, tabIdx = 0) {
 
       <div class="day-tabs" style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
         ${epObj.tabs.map((t, idx) => `
-          <button class="day-tab-btn" style="width:auto; border:1.5px solid ${idx===tabIdx?'var(--violet)':'var(--line)'}; background:${idx===tabIdx?'var(--violet-bg)':'transparent'}; color:${idx===tabIdx?'var(--violet-ink)':'inherit'}; display:inline-flex; align-items:center; justify-content:center; padding:8px 18px; border-radius:999px;" onclick="location.hash='#chong-${epObj.ep}-t${idx}'" ${idx === tabIdx ? 'aria-selected="true"' : ''}>
+          <button class="day-tab-btn" style="width:auto; border:1.5px solid ${idx===tabIdx?'var(--ivory-ink)':'var(--ivory-line)'}; background:${idx===tabIdx?'var(--ivory-bg)':'#ffffff'}; color:${idx===tabIdx?'var(--ivory-ink)':'var(--ivory-accent)'}; display:inline-flex; align-items:center; justify-content:center; padding:8px 18px; border-radius:999px;" onclick="location.hash='#chong-${epObj.ep}-t${idx}'" ${idx === tabIdx ? 'aria-selected="true"' : ''}>
             ${t.tabTitle}
           </button>
         `).join('')}
-        ${isAdmin ? `<button class="btn-accent" style="background:var(--violet); color:#fff; border-radius:999px; padding:8px 18px;" onclick="openSubAdminModal('${epObj.ep}', 'chong-tab-add')">+ 서브 탭 추가</button>` : ''}
+        ${isAdmin ? `<button class="btn-accent" style="background:var(--ivory-ink); color:#fff; border-radius:999px; padding:8px 18px;" onclick="openSubAdminModal('${epObj.ep}', 'chong-tab-add')">+ 서브 탭 추가</button>` : ''}
       </div>
 
-      <div style="background:var(--box-pastel-violet); border:1.5px solid var(--violet-line); border-radius:10px; padding:16px 20px; margin-top:2px; color:var(--violet-ink);">
-        <div style="font-size:13px; font-weight:bold; margin-bottom:8px;">[${curTab.tabTitle}]</div>
+      <div style="background:var(--box-pastel-ivory); border:1.5px solid var(--ivory-line); border-radius:10px; padding:16px 20px; margin-top:2px; color:var(--ivory-ink);">
+        <div style="font-size:13px; font-weight:bold; margin-bottom:8px;">
+          [${curTab.tabTitle}]${curTab.subDate && curTab.subDate.trim() !== "" ? ` <span style="font-weight:500; color:var(--page-muted);">(${curTab.subDate.trim()})</span>` : ''}
+        </div>
         <div class="text-pre" style="font-size:14.5px; line-height:1.6; color:var(--page-fg);">${curTab.desc || '등록된 설명이 없습니다.'}</div>
       </div>
 
@@ -1998,7 +2190,7 @@ function renderChongDetail(epNo, tabIdx = 0) {
                 <span>${hasTitle ? sec.title : ''}</span>
                 ${isAdmin ? `
                   <div style="display:flex; gap:6px; align-items:center; margin-left:auto;">
-                    <button class="btn-btn" style="font-size:11px; padding:3px 8px; background:var(--violet-bg); color:var(--violet-ink); border-color:var(--violet-line); font-weight:bold;" onclick="openSubAdminModal('${epObj.ep}', 'chong-timeline-add', ${tabIdx}, ${sIdx})">+ 추가</button>
+                    <button class="btn-btn" style="font-size:11px; padding:3px 8px; background:var(--ivory-bg); color:var(--ivory-ink); border-color:var(--ivory-line); font-weight:bold;" onclick="openSubAdminModal('${epObj.ep}', 'chong-timeline-add', ${tabIdx}, ${sIdx})">+ 추가</button>
                     <button class="btn-btn" style="font-size:11px; padding:2px 6px;" onclick="openSubAdminModal('${epObj.ep}', 'chong-section-edit', ${tabIdx}, ${sIdx})">제목 수정</button>
                     <button class="btn-btn" style="font-size:11px; padding:2px 6px; color:red;" onclick="deleteSubItem('chong-section', '${epObj.ep}', ${tabIdx}, ${sIdx})">삭제</button>
                   </div>
@@ -2013,7 +2205,7 @@ function renderChongDetail(epNo, tabIdx = 0) {
       <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 30px; flex-wrap: wrap;">
         <div>
           ${prevEp ? `
-            <a href="#chong-${prevEp.ep}" style="display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border: 1.5px solid var(--violet-line); background: var(--surface); color: var(--violet-ink); border-radius: 10px; font-weight: bold; text-decoration: none;">
+            <a href="#chong-${prevEp.ep}" style="display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border: 1.5px solid var(--ivory-line); background: var(--ivory-bg); color: var(--ivory-ink); border-radius: 10px; font-weight: bold; text-decoration: none;">
               <span>←</span>
               <span>Ep. ${prevEp.ep} 보기</span>
             </a>
@@ -2021,7 +2213,7 @@ function renderChongDetail(epNo, tabIdx = 0) {
         </div>
         <div>
           ${nextEp ? `
-            <a href="#chong-${nextEp.ep}" style="display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border: 1.5px solid var(--violet-line); background: var(--surface); color: var(--violet-ink); border-radius: 10px; font-weight: bold; text-decoration: none;">
+            <a href="#chong-${nextEp.ep}" style="display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border: 1.5px solid var(--ivory-line); background: var(--ivory-bg); color: var(--ivory-ink); border-radius: 10px; font-weight: bold; text-decoration: none;">
               <span>Ep. ${nextEp.ep} 보기</span>
               <span>→</span>
             </a>
@@ -2037,7 +2229,7 @@ function renderNaesuPledges(srv) {
 
   return `
     <div class="block">
-      <a class="back-btn" onclick="location.hash='${backHash}'">← ${serverLabel}로 돌아가기</a>
+      <a class="back-btn" style="cursor:pointer; font-weight:700; color:var(--page-muted);" onclick="location.hash='${backHash}'">← ${serverLabel}로 돌아가기</a>
 
       <div class="toolbar" style="align-items:center;">
         <h2>내수서버 공약 방송 모아보기</h2>
@@ -2111,7 +2303,7 @@ function renderMinecraft(subId, dayIndex = 0) {
 
     return `
       <div class="block">
-        <a class="back-btn" onclick="location.hash='#mc'">← 마크서버 목록으로</a>
+        <a class="back-btn" style="cursor:pointer; font-weight:700; color:var(--page-muted);" onclick="location.hash='#mc'">← 마크서버 목록으로</a>
 
         <div>
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
@@ -2150,21 +2342,18 @@ function renderMinecraft(subId, dayIndex = 0) {
           <span style="font-size:13px; font-weight:bold; color:var(--page-muted);">풀영상:</span>
           ${videos.map((v, vIdx) => `
             <div style="display:inline-flex; align-items:center; background:var(--surface); border:1px solid var(--line); border-radius:4px; padding:3px 8px; gap:6px; font-size:12.5px; font-weight:bold;">
-              <a href="${v.url || '#'}" target="_blank" style="color:var(--accent); text-decoration:none;">${v.name}</a>
-              ${isAdmin ? `
-                <button class="btn-btn" style="padding:1px 3px; font-size:10px;" onclick="openSubAdminModal('${srv.id}', 'mc-video-edit', ${dayIndex}, ${vIdx})">수정</button>
-                <button class="btn-btn" style="padding:1px 3px; font-size:10px; color:red;" onclick="deleteSubItem('mc-video', '${srv.id}', ${dayIndex}, ${vIdx})">✕</button>
-              ` : ''}
+              ${v.url ? `<a href="${v.url}" target="_blank" style="color:var(--sky-ink);">▶ ${v.name}</a>` : `<span>${v.name}</span>`}
+              ${isAdmin ? `<button class="btn-btn" style="padding:0 4px; font-size:10px;" onclick="openSubAdminModal('${srv.id}', 'mc-video-edit', ${dayIndex}, ${vIdx})">수정</button><button class="btn-btn" style="padding:0 4px; font-size:10px; color:red;" onclick="deleteSubItem('mc-video', '${srv.id}', ${dayIndex}, ${vIdx})">✕</button>` : ''}
             </div>
           `).join('')}
-          ${isAdmin ? `<button class="btn-btn" style="font-weight:bold; background:var(--sky-bg); color:var(--sky-ink); border-color:var(--sky);" onclick="openSubAdminModal('${srv.id}', 'mc-video-add', ${dayIndex})">+ 영상 추가</button>` : ''}
+          ${isAdmin ? `<button class="btn-btn" style="font-size:11px; padding:3px 8px;" onclick="openSubAdminModal('${srv.id}', 'mc-video-add', ${dayIndex})">+ 영상 추가</button>` : ''}
         </div>
 
         <div class="ep-detail-wrap">
           ${(curDay.sections || []).map((sec, sIdx) => {
             const hasTitle = sec.title && sec.title.trim() !== "";
             const isNoticeSection = hasTitle && sec.title.includes("공지");
-            const isBossSection = sec.title && sec.title.trim() === "보스";
+            const isBossSection = hasTitle && sec.title.includes("보스");
 
             const timelinesHtml = `
               <ul class="timeline-clean">
@@ -2177,19 +2366,13 @@ function renderMinecraft(subId, dayIndex = 0) {
                   else if (item.highlight === 'yellow') bgStyle = 'background-color: #fef9c3; border: 1px solid #fef08a; padding: 2px 6px; border-radius: 4px; color: #000000;';
                   else if (item.highlight === 'brown') bgStyle = 'background-color: #ffedd5; border: 1px solid #fed7aa; padding: 2px 6px; border-radius: 4px; color: #000000;';
 
-                  let bossBoxesHtml = '';
-                  if (isBossSection && item.bossItem && item.bossCount > 0) {
-                    const count = item.bossCount;
-                    const boxIconSvg = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:middle; margin-left:4px;"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.27 6.96 12.01 6.86"/><path d="M12 22.08V12"/></svg>`;
-                    bossBoxesHtml = `<span style="display:inline-flex; gap:2px; margin-left:6px; align-items:center;">` + Array(count).fill(boxIconSvg).join('') + `</span>`;
-                  }
+                  const bossBadge = (isBossSection && item.bossItem) ? `<span style="margin-left:6px; font-size:11.5px; font-weight:bold; background:#fef3c7; color:#92400e; border:1px solid #fcd34d; padding:1px 6px; border-radius:4px;">🎁 ×${item.bossCount || 1}</span>` : '';
 
                   return `
                   <li style="flex-direction:column; align-items:stretch;">
                     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
                       <div>
-                        ${item.url ? `<a href="${item.url}" target="_blank"><span class="arrow">↗</span> <span class="text-pre" style="${bgStyle}">${item.text}</span></a>` : `<span class="text-pre" style="${bgStyle}">${item.text}</span>`}
-                        ${bossBoxesHtml}
+                        ${item.url ? `<a href="${item.url}" target="_blank"><span class="arrow">↗</span> <span class="text-pre" style="${bgStyle}">${item.text}</span></a>` : `<span class="text-pre" style="${bgStyle}">${item.text}</span>`}${bossBadge}
                       </div>
                       <div style="display:flex; align-items:center; gap:4px;">
                         ${isAdmin ? `
@@ -2215,8 +2398,8 @@ function renderMinecraft(subId, dayIndex = 0) {
                   <span>${hasTitle ? sec.title : ''}</span>
                   ${isAdmin ? `
                     <div style="display:flex; gap:6px; align-items:center; margin-left:auto;">
-                      <button class="btn-btn" style="font-size:11px; padding:2px 5px;" onclick="moveMcSection('${srv.id}', ${dayIndex}, ${sIdx}, -1)" ${sIdx === 0 ? 'disabled style="opacity:0.4; cursor:default;"' : ''}>▲</button>
-                      <button class="btn-btn" style="font-size:11px; padding:2px 5px;" onclick="moveMcSection('${srv.id}', ${dayIndex}, ${sIdx}, 1)" ${sIdx === curDay.sections.length - 1 ? 'disabled style="opacity:0.4; cursor:default;"' : ''}>▼</button>
+                      <button class="btn-btn" style="font-size:11px; padding:2px 6px;" onclick="moveMcSection('${srv.id}', ${dayIndex}, ${sIdx}, -1)" ${sIdx===0?'disabled style="opacity:0.4;"':''}>▲</button>
+                      <button class="btn-btn" style="font-size:11px; padding:2px 6px;" onclick="moveMcSection('${srv.id}', ${dayIndex}, ${sIdx}, 1)" ${sIdx===curDay.sections.length-1?'disabled style="opacity:0.4;"':''}>▼</button>
                       <button class="btn-btn" style="font-size:11px; padding:3px 8px; background:var(--sky-bg); color:var(--sky-ink); border-color:var(--sky); font-weight:bold;" onclick="openSubAdminModal('${srv.id}', 'mc-timeline-add', ${dayIndex}, ${sIdx})">+ 추가</button>
                       <button class="btn-btn" style="font-size:11px; padding:2px 6px;" onclick="openSubAdminModal('${srv.id}', 'mc-section-edit', ${dayIndex}, ${sIdx})">제목 수정</button>
                       <button class="btn-btn" style="font-size:11px; padding:2px 6px; color:red;" onclick="deleteSubItem('mc-section', '${srv.id}', ${dayIndex}, ${sIdx})">삭제</button>
@@ -2228,41 +2411,49 @@ function renderMinecraft(subId, dayIndex = 0) {
             `;
           }).join('')}
         </div>
-      `;
+      </div>
+    `;
   }
 
-  const sortedMc = MC_SERVERS.sort((a, b) => S.mcSort === "latest" ? (b.dateRange||"").localeCompare(a.dateRange||"") : (a.dateRange||"").localeCompare(b.dateRange||""));
+  const sortedServers = [...MC_SERVERS].sort((a, b) => {
+    const da = a.dateRange || "";
+    const db = b.dateRange || "";
+    return S.mcSort === "latest" ? db.localeCompare(da) : da.localeCompare(db);
+  });
 
   return `
     <div class="block">
       <div>
         <div class="toolbar" style="align-items:center;">
           <h2>마크서버</h2>
-          <div class="seg" style="display:inline-flex; border:1px solid var(--sky); border-radius:999px; overflow:hidden; background:#ffffff;">
+          <div class="seg" style="display:inline-flex; border:1.5px solid var(--sky); border-radius:999px; overflow:hidden; background:var(--surface);">
             <button type="button" onclick="setMcSort('old')" style="font:inherit; font-size:12px; padding:3px 12px; border:0; background:${S.mcSort==='old'?'var(--sky)':'transparent'}; color:${S.mcSort==='old'?'#ffffff':'var(--sky-ink)'}; font-weight:bold; cursor:pointer;">오래된순</button>
             <button type="button" onclick="setMcSort('latest')" style="font:inherit; font-size:12px; padding:3px 12px; border:0; background:${S.mcSort==='latest'?'var(--sky)':'transparent'}; color:${S.mcSort==='latest'?'#ffffff':'var(--sky-ink)'}; font-weight:bold; cursor:pointer;">최신순</button>
           </div>
         </div>
       </div>
+
+      ${isAdmin ? `
       <div class="toolbar">
         <div></div>
-        ${isAdmin ? `<button class="btn-accent" onclick="openAdminModal('mc')">+ 새 마크서버 추가</button>` : ''}
-      </div>
+        <button class="btn-accent" onclick="openAdminModal('mc')">+ 새 마크서버 추가</button>
+      </div>` : ''}
+
       <div class="cards">
-        ${sortedMc.map(s => {
-          const originalIdx = MC_SERVERS.indexOf(s);
+        ${sortedServers.map(m => {
+          const originalIdx = MC_SERVERS.indexOf(m);
           return `
             <div class="card" style="border-top: 4px solid var(--sky);">
-              <div class="card-corner-tag" style="--tag-bg: var(--sky-bg); --tag-ink: var(--sky-ink); --tag-border: var(--sky);">${s.serverName}</div>
+              <div class="card-corner-tag" style="--tag-bg: var(--sky-bg); --tag-ink: var(--sky-ink); --tag-border: var(--sky);">${m.guildName || '길드'}</div>
               ${isAdmin ? `<div class="card-admin-btns"><button class="btn-btn" onclick="openAdminModal('mc', ${originalIdx})">수정</button><button class="btn-btn" style="color:red;" onclick="deleteItem('mc', ${originalIdx})">삭제</button></div>` : ''}
-              <a href="#mc-${s.id}-d0" style="text-decoration:none; color:inherit; display:flex; flex-direction:column; height:100%;">
+              <a href="#mc-${m.id}-d0" style="text-decoration:none; color:inherit; display:flex; flex-direction:column; height:100%;">
                 <div>
                   <div class="card-content-area">
-                    <div class="card-title" style="color: var(--sky-ink);">${s.guildName}</div>
-                    <div class="card-sub">${s.dateRange || ''}</div>
+                    <div class="card-title" style="color: var(--sky-ink);">${m.serverName}</div>
+                    <div class="card-sub">${m.dateRange || ''}</div>
                   </div>
                 </div>
-                <div class="card-footer-link" style="color: var(--sky-ink); justify-content: flex-end;">
+                <div class="card-footer-link" style="color: var(--sky-ink);">
                   <span>상세보기</span>
                   <span>→</span>
                 </div>
@@ -2271,109 +2462,50 @@ function renderMinecraft(subId, dayIndex = 0) {
           `;
         }).join('')}
       </div>
-    </div>`;
-}
-
-function setGame(g) {
-  S.game = g;
-  S.mode = "전체";
-  initializedMonths = false;
-  render();
-}
-
-function setYear(yVal) {
-  S.year = yVal;
-  S.mode = "전체";
-  initializedMonths = false;
-  render();
-}
-
-function setMode(m) { S.mode = m; render(); }
-function setChongSort(so) { S.chongSort = so; render(); }
-function setMcSort(so) { S.mcSort = so; render(); }
-
-function setGlobalMonthSort(so) {
-  S.globalMonthSort = so;
-  initializedMonths = false;
-  render();
-}
-
-function setMonthOrd(k, so) { if (S.monthOrder[k]) S.monthOrder[k].sort = so; render(); }
-
-function getWd(dateStr) {
-  try {
-    const d = new Date(dateStr);
-    const days = ['일', '월', '화', '수', '목', '금', '토'];
-    return '(' + days[d.getDay()] + ')';
-  } catch(e) {
-    return '';
-  }
+    </div>
+  `;
 }
 
 function render() {
-  const hash = location.hash || "#home";
+  const hash = (location.hash || "#home").replace(/^#/, "");
   const navLinks = document.querySelectorAll("#mainNav a");
-
-  let cat = "home";
-  if (hash.startsWith("#record")) cat = "record";
-  else if (hash.startsWith("#mc")) cat = "mc";
-  else if (hash.startsWith("#chong")) cat = "chong";
-  else if (hash.startsWith("#home")) cat = "home";
-
-  navLinks.forEach(a => {
-    if (a.getAttribute("data-cat") === cat) a.setAttribute("aria-current", "page");
-    else a.removeAttribute("aria-current");
-  });
+  navLinks.forEach(a => a.removeAttribute("aria-current"));
 
   const view = document.getElementById("view");
   if (!view) return;
 
-  if (hash.startsWith("#home") || hash === "") {
+  if (hash === "home" || hash === "") {
+    document.querySelector('#mainNav a[data-cat="home"]')?.setAttribute("aria-current", "page");
     view.innerHTML = renderHome();
-  } else if (hash.startsWith("#record")) {
+  } else if (hash === "record") {
+    document.querySelector('#mainNav a[data-cat="record"]')?.setAttribute("aria-current", "page");
     view.innerHTML = renderRecords();
-  } else if (hash.startsWith("#mc")) {
-    if (hash === "#mc-naesu-pledges") {
-      view.innerHTML = renderMinecraft("naesu-pledges", 0);
-      return;
-    }
-    const parts = hash.split("-");
-    let subId = null;
-    if (parts.length > 1 && parts[1]) {
-      subId = parts.slice(1).filter(p => !p.startsWith("d")).join("-");
-      if (subId.includes("-d")) {
-        subId = subId.split("-d")[0];
-      }
-    }
-    let dayIdx = 0;
-    parts.forEach(p => {
-      if (p.startsWith("d") && !isNaN(p.slice(1))) dayIdx = parseInt(p.slice(1), 10) || 0;
-    });
-    view.innerHTML = renderMinecraft(subId, dayIdx);
-  } else if (hash.startsWith("#chong")) {
-    const parts = hash.split("-");
-    const epNo = parts[1] && !parts[1].startsWith("t") ? parts[1] : null;
-    let tabIdx = 0;
-    parts.forEach(p => {
-      if (p.startsWith("t")) tabIdx = parseInt(p.slice(1), 10) || 0;
-    });
-    if (epNo) {
-      view.innerHTML = renderChongDetail(epNo, tabIdx);
-    } else {
-      view.innerHTML = renderChongList();
-    }
+  } else if (hash === "mc") {
+    document.querySelector('#mainNav a[data-cat="mc"]')?.setAttribute("aria-current", "page");
+    view.innerHTML = renderMinecraft();
+  } else if (hash === "mc-naesu-pledges") {
+    document.querySelector('#mainNav a[data-cat="mc"]')?.setAttribute("aria-current", "page");
+    view.innerHTML = renderMinecraft("naesu-pledges");
+  } else if (hash.startsWith("mc-")) {
+    document.querySelector('#mainNav a[data-cat="mc"]')?.setAttribute("aria-current", "page");
+    const m = hash.match(/^mc-(.+)-d(\d+)$/);
+    if (m) view.innerHTML = renderMinecraft(m[1], parseInt(m[2], 10));
+    else view.innerHTML = renderMinecraft(hash.slice(3), 0);
+  } else if (hash === "chong") {
+    document.querySelector('#mainNav a[data-cat="chong"]')?.setAttribute("aria-current", "page");
+    view.innerHTML = renderChongList();
+  } else if (hash.startsWith("chong-")) {
+    document.querySelector('#mainNav a[data-cat="chong"]')?.setAttribute("aria-current", "page");
+    const m = hash.match(/^chong-(\d+)(?:-t(\d+))?$/);
+    if (m) view.innerHTML = renderChongDetail(m[1], m[2] ? parseInt(m[2], 10) : 0);
+    else view.innerHTML = renderChongList();
   } else {
+    document.querySelector('#mainNav a[data-cat="home"]')?.setAttribute("aria-current", "page");
     view.innerHTML = renderHome();
   }
 }
 
 window.addEventListener("hashchange", render);
-window.addEventListener("DOMContentLoaded", () => {
-  if (!window.dbRef) {
-    render();
-  }
-});
 </script>
-
 </body>
 </html>
