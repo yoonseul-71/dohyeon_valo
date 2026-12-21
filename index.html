@@ -70,15 +70,14 @@
             padding-right: 2px;
         }
 
-        /* 왼쪽 12도 기울기 + 글씨와 밀착 + 멀리서도 읽히는 꽉 찬 크기 */
+        /* 기울기 없는 금메달 아이콘 */
         .trophy-icon {
             width: 14px;
             height: 14px;
             flex-shrink: 0;
             display: inline-block;
-            vertical-align: -2px;
-            margin-right: 3px;
-            transform: rotate(-12deg);
+            vertical-align: -2.5px;
+            margin-right: 2px;
         }
     </style>
 </head>
@@ -356,11 +355,13 @@
                         </button>
                         <button type="button" onclick="selectItemColor('yellow')" data-color-key="yellow" class="color-btn border border-zinc-300 bg-white text-[#a16207] px-2.5 py-1 rounded-lg text-xs flex items-center gap-1.5 transition shadow-2xs">
                             <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="none">
-                                <path d="M5 4h14v4.5a6.5 6.5 0 0 1-5 6.32V18h3.5v2.5h-11V18H10v-3.18A6.5 6.5 0 0 1 5 8.5V4Z" fill="#facc15" stroke="#a16207" stroke-width="1.3" stroke-linejoin="round"/>
-                                <path d="M5 5.5H2.5a1.5 1.5 0 0 0-1.5 1.5v1a3.5 3.5 0 0 0 3.5 3.5H5M19 5.5h2.5A1.5 1.5 0 0 1 23 7v1a3.5 3.5 0 0 1-3.5 3.5H19" fill="#eab308" stroke="#a16207" stroke-width="1.3" stroke-linejoin="round"/>
-                                <path d="M7.5 20.5h9V22h-9v-1.5Z" fill="#a16207"/>
+                                <path d="M7 2h4l2 7h-2.5L7 2Z" fill="#ef4444"/>
+                                <path d="M17 2h-4l-2 7h2.5L17 2Z" fill="#dc2626"/>
+                                <circle cx="12" cy="14.5" r="7" fill="#facc15" stroke="#a16207" stroke-width="1.5"/>
+                                <circle cx="12" cy="14.5" r="4.6" fill="#eab308"/>
+                                <path d="M12 11.4l.95 1.92 2.12.31-1.54 1.5.36 2.12L12 16.25l-1.89 1 .36-2.12-1.54-1.5 2.12-.31L12 11.4Z" fill="#fef08a"/>
                             </svg>
-                            노랑(트로피)
+                            노랑(금메달)
                         </button>
                         <button type="button" onclick="selectItemColor('pink')" data-color-key="pink" class="color-btn border border-zinc-300 bg-white text-[#be185d] px-2.5 py-1 rounded-lg text-xs flex items-center gap-1.5 transition shadow-2xs">
                             로즈
@@ -368,7 +369,7 @@
                         <button type="button" onclick="selectItemColor('blue')" data-color-key="blue" class="color-btn border border-zinc-300 bg-white text-[#0369a1] px-2.5 py-1 rounded-lg text-xs flex items-center gap-1.5 transition shadow-2xs">
                             블루
                         </button>
-                        <button type="button" onclick="selectItemColor('green')" data-color-key="green" class="color-btn border border-zinc-300 bg-white text-[#0f766e] px-2.5 py-1 rounded-lg text-xs flex items-center gap-1.5 transition shadow-2xs">
+                        <button type="button" onclick="selectItemColor('green')" data-color-key="green" class="color-btn border border-zinc-300 bg-white text-[#065f46] px-2.5 py-1 rounded-lg text-xs flex items-center gap-1.5 transition shadow-2xs">
                             초록색
                         </button>
                         <button type="button" onclick="selectItemColor('purple')" data-color-key="purple" class="color-btn border border-zinc-300 bg-white text-[#6d28d9] px-2.5 py-1 rounded-lg text-xs flex items-center gap-1.5 transition shadow-2xs">
@@ -505,10 +506,10 @@
         // 허용된 글씨색 7종 (이외 값은 기본 검정색으로 정규화)
         const ALLOWED_TEXT_COLORS = {
             default: '#18181b', // 기본(검정색)
-            yellow:  '#a16207', // 채도 낮은 노랑/머스타드 + 트로피 아이콘
+            yellow:  '#a16207', // 채도 낮은 노랑/머스타드 + 금메달 아이콘
             pink:    '#be185d', // 로즈
             blue:    '#0369a1', // 블루
-            green:   '#0f766e', // 진한 딥민트/틸 (보라와 톤 맞춤)
+            green:   '#065f46', // 더 진한 딥에메랄드/포레스트 그린
             purple:  '#6d28d9', // 보라색
             brown:   '#5C4033'  // 초코브라운
         };
@@ -526,9 +527,11 @@
         function getTrophySvgHtml() {
             return `
                 <svg viewBox="0 0 24 24" class="trophy-icon" fill="none" aria-hidden="true">
-                    <path d="M5 4h14v4.5a6.5 6.5 0 0 1-5 6.32V18h3.5v2.5h-11V18H10v-3.18A6.5 6.5 0 0 1 5 8.5V4Z" fill="#facc15" stroke="#a16207" stroke-width="1.3" stroke-linejoin="round"/>
-                    <path d="M5 5.5H2.5a1.5 1.5 0 0 0-1.5 1.5v1a3.5 3.5 0 0 0 3.5 3.5H5M19 5.5h2.5A1.5 1.5 0 0 1 23 7v1a3.5 3.5 0 0 1-3.5 3.5H19" fill="#eab308" stroke="#a16207" stroke-width="1.3" stroke-linejoin="round"/>
-                    <path d="M7.5 20.5h9V22h-9v-1.5Z" fill="#a16207"/>
+                    <path d="M7 2h4l2 7h-2.5L7 2Z" fill="#ef4444"/>
+                    <path d="M17 2h-4l-2 7h2.5L17 2Z" fill="#dc2626"/>
+                    <circle cx="12" cy="14.5" r="7" fill="#facc15" stroke="#a16207" stroke-width="1.5"/>
+                    <circle cx="12" cy="14.5" r="4.6" fill="#eab308"/>
+                    <path d="M12 11.4l.95 1.92 2.12.31-1.54 1.5.36 2.12L12 16.25l-1.89 1 .36-2.12-1.54-1.5 2.12-.31L12 11.4Z" fill="#fef08a"/>
                 </svg>
             `;
         }
