@@ -70,14 +70,15 @@
             padding-right: 2px;
         }
 
-        /* 기울기 없음 + 글씨와 밀착 + 멀리서도 읽히는 꽉 찬 크기 */
+        /* 왼쪽 12도 기울기 + 글씨와 밀착 + 멀리서도 읽히는 꽉 찬 크기 */
         .trophy-icon {
             width: 14px;
             height: 14px;
             flex-shrink: 0;
             display: inline-block;
             vertical-align: -2px;
-            margin-right: 2px;
+            margin-right: 3px;
+            transform: rotate(-12deg);
         }
     </style>
 </head>
@@ -367,7 +368,7 @@
                         <button type="button" onclick="selectItemColor('blue')" data-color-key="blue" class="color-btn border border-zinc-300 bg-white text-[#0369a1] px-2.5 py-1 rounded-lg text-xs flex items-center gap-1.5 transition shadow-2xs">
                             블루
                         </button>
-                        <button type="button" onclick="selectItemColor('green')" data-color-key="green" class="color-btn border border-zinc-300 bg-white text-[#0D9488] px-2.5 py-1 rounded-lg text-xs flex items-center gap-1.5 transition shadow-2xs">
+                        <button type="button" onclick="selectItemColor('green')" data-color-key="green" class="color-btn border border-zinc-300 bg-white text-[#0f766e] px-2.5 py-1 rounded-lg text-xs flex items-center gap-1.5 transition shadow-2xs">
                             초록색
                         </button>
                         <button type="button" onclick="selectItemColor('purple')" data-color-key="purple" class="color-btn border border-zinc-300 bg-white text-[#6d28d9] px-2.5 py-1 rounded-lg text-xs flex items-center gap-1.5 transition shadow-2xs">
@@ -486,7 +487,7 @@
 
         const PRESET_CATEGORIES = ['소통', '발로', '옵치', '롤', '마크', '종겜', '배그', '총겜동'];
 
-        // 카테고리 상단 형광펜 색상 맵
+        // 카테고리 상단 형광펜 색상 맵 (총겜동 밑줄은 기존 #2dd4bf 유지)
         const CATEGORY_HEX = {
             '소통': '#e4e4e7', // 연회색
             '발로': '#fbcfe8', // 분홍
@@ -495,7 +496,7 @@
             '마크': '#bae6fd', // 하늘
             '종겜': '#e9d5ff', // 보라
             '배그': '#fed7aa', // 주황
-            '총겜동': '#2dd4bf' // 선명한 민트
+            '총겜동': '#2dd4bf' // 민트
         };
 
         const CUSTOM_CATEGORY_HEX = '#ffedd5';
@@ -507,7 +508,7 @@
             yellow:  '#a16207', // 채도 낮은 노랑/머스타드 + 트로피 아이콘
             pink:    '#be185d', // 로즈
             blue:    '#0369a1', // 블루
-            green:   '#0D9488', // 민트 초록
+            green:   '#0f766e', // 진한 딥민트/틸 (보라와 톤 맞춤)
             purple:  '#6d28d9', // 보라색
             brown:   '#5C4033'  // 초코브라운
         };
