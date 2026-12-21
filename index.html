@@ -69,6 +69,16 @@
             padding-left: 2px;
             padding-right: 2px;
         }
+
+        .trophy-icon {
+            width: 12px;
+            height: 12px;
+            flex-shrink: 0;
+            display: inline-block;
+            vertical-align: -1.5px;
+            margin-right: 3px;
+            transform: rotate(-10deg);
+        }
     </style>
 </head>
 <body class="bg-[#F4F6F9] text-zinc-900 min-w-[1200px] overflow-x-clip">
@@ -343,8 +353,13 @@
                         <button type="button" onclick="selectItemColor('default')" data-color-key="default" class="color-btn border-2 border-red-500 bg-white text-[#18181b] px-2.5 py-1 rounded-lg text-xs flex items-center gap-1.5 transition shadow-2xs">
                             기본(검정색)
                         </button>
-                        <button type="button" onclick="selectItemColor('yellow')" data-color-key="yellow" class="color-btn border border-zinc-300 bg-white text-[#ea580c] px-2.5 py-1 rounded-lg text-xs flex items-center gap-1.5 transition shadow-2xs">
-                            쨍한 주황색
+                        <button type="button" onclick="selectItemColor('yellow')" data-color-key="yellow" class="color-btn border border-zinc-300 bg-white text-[#a16207] px-2.5 py-1 rounded-lg text-xs flex items-center gap-1.5 transition shadow-2xs">
+                            <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 shrink-0" fill="none">
+                                <path d="M6 4h12v5a6 6 0 0 1-12 0V4Z" fill="#eab308" stroke="#a16207" stroke-width="1.5"/>
+                                <path d="M6 6H4a2 2 0 0 0 0 4h2M18 6h2a2 2 0 0 1 0 4h-2" stroke="#a16207" stroke-width="1.5"/>
+                                <path d="M12 15v4M8.5 21h7" stroke="#a16207" stroke-width="1.8" stroke-linecap="round"/>
+                            </svg>
+                            노랑(트로피)
                         </button>
                         <button type="button" onclick="selectItemColor('pink')" data-color-key="pink" class="color-btn border border-zinc-300 bg-white text-[#be185d] px-2.5 py-1 rounded-lg text-xs flex items-center gap-1.5 transition shadow-2xs">
                             로즈
@@ -352,7 +367,7 @@
                         <button type="button" onclick="selectItemColor('blue')" data-color-key="blue" class="color-btn border border-zinc-300 bg-white text-[#0369a1] px-2.5 py-1 rounded-lg text-xs flex items-center gap-1.5 transition shadow-2xs">
                             블루
                         </button>
-                        <button type="button" onclick="selectItemColor('green')" data-color-key="green" class="color-btn border border-zinc-300 bg-white text-[#15803d] px-2.5 py-1 rounded-lg text-xs flex items-center gap-1.5 transition shadow-2xs">
+                        <button type="button" onclick="selectItemColor('green')" data-color-key="green" class="color-btn border border-zinc-300 bg-white text-[#35544E] px-2.5 py-1 rounded-lg text-xs flex items-center gap-1.5 transition shadow-2xs">
                             초록색
                         </button>
                         <button type="button" onclick="selectItemColor('purple')" data-color-key="purple" class="color-btn border border-zinc-300 bg-white text-[#6d28d9] px-2.5 py-1 rounded-lg text-xs flex items-center gap-1.5 transition shadow-2xs">
@@ -486,10 +501,10 @@
         // 허용된 글씨색 6종 (이외 값은 기본 검정색으로 정규화)
         const ALLOWED_TEXT_COLORS = {
             default: '#18181b', // 기본(검정색)
-            yellow:  '#ea580c', // 쨍한 주황색
+            yellow:  '#a16207', // 채도 낮은 노랑/머스타드 + 트로피 아이콘
             pink:    '#be185d', // 로즈
             blue:    '#0369a1', // 블루
-            green:   '#15803d', // 초록색
+            green:   '#35544E', // 초록색
             purple:  '#6d28d9'  // 보라색
         };
 
@@ -497,6 +512,20 @@
             return Object.prototype.hasOwnProperty.call(ALLOWED_TEXT_COLORS, colorKey)
                 ? colorKey
                 : 'default';
+        }
+
+        function hasTrophyIcon(item) {
+            return !item?.tentative && normalizeColorKey(item?.color) === 'yellow';
+        }
+
+        function getTrophySvgHtml() {
+            return `
+                <svg viewBox="0 0 24 24" class="trophy-icon" fill="none" aria-hidden="true">
+                    <path d="M6 4h12v5a6 6 0 0 1-12 0V4Z" fill="#eab308" stroke="#a16207" stroke-width="1.6"/>
+                    <path d="M6 6H4a2 2 0 0 0 0 4h2M18 6h2a2 2 0 0 1 0 4h-2" stroke="#a16207" stroke-width="1.6"/>
+                    <path d="M12 15v4M8.5 21h7" stroke="#a16207" stroke-width="1.9" stroke-linecap="round"/>
+                </svg>
+            `;
         }
 
         function getItemTextColor(item) {
@@ -926,7 +955,7 @@
                             itemDimmed ? 'opacity-30' : 'opacity-100'
                         }`;
                         detailLine.setAttribute('style', `--item-color:${textColor};`);
-                        detailLine.innerText = sch.summary;
+                        detailLine.innerHTML = `${hasTrophyIcon(sch) ? getTrophySvgHtml() : ''}${sch.summary}`;
                         groupBlock.appendChild(detailLine);
                         renderedLines++;
                     }
@@ -1066,7 +1095,7 @@
                             </div>
                             ` : ''}
 
-                            ${displaySummary ? `<h4 class="schedule-text-item text-base sm:pr-28 gm-500" style="--item-color:${textColor};">${displaySummary}</h4>` : ''}
+                            ${displaySummary ? `<h4 class="schedule-text-item text-base sm:pr-28 gm-500" style="--item-color:${textColor};">${hasTrophyIcon(s) ? getTrophySvgHtml() : ''}${displaySummary}</h4>` : ''}
                             ${s.desc ? `<p class="text-sm text-zinc-800 leading-relaxed whitespace-pre-line gm-500">${s.desc}</p>` : ''}
                             ${s.members ? `<div class="text-sm text-black whitespace-pre-line bg-zinc-50 p-2.5 rounded-lg border border-zinc-200 leading-relaxed gm-500">${s.members}</div>` : ''}
                             ${linksHtml}
