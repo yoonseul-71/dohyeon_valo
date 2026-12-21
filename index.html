@@ -70,14 +70,14 @@
             padding-right: 2px;
         }
 
-        /* 기울기 없는 금메달 아이콘 */
+        /* 깔끔하고 직관적인 노랑 왕관 아이콘 */
         .trophy-icon {
             width: 14px;
             height: 14px;
             flex-shrink: 0;
             display: inline-block;
-            vertical-align: -2.5px;
-            margin-right: 2px;
+            vertical-align: -2px;
+            margin-right: 3px;
         }
     </style>
 </head>
@@ -355,13 +355,10 @@
                         </button>
                         <button type="button" onclick="selectItemColor('yellow')" data-color-key="yellow" class="color-btn border border-zinc-300 bg-white text-[#a16207] px-2.5 py-1 rounded-lg text-xs flex items-center gap-1.5 transition shadow-2xs">
                             <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="none">
-                                <path d="M7 2h4l2 7h-2.5L7 2Z" fill="#ef4444"/>
-                                <path d="M17 2h-4l-2 7h2.5L17 2Z" fill="#dc2626"/>
-                                <circle cx="12" cy="14.5" r="7" fill="#facc15" stroke="#a16207" stroke-width="1.5"/>
-                                <circle cx="12" cy="14.5" r="4.6" fill="#eab308"/>
-                                <path d="M12 11.4l.95 1.92 2.12.31-1.54 1.5.36 2.12L12 16.25l-1.89 1 .36-2.12-1.54-1.5 2.12-.31L12 11.4Z" fill="#fef08a"/>
+                                <path d="M3 18L2 7l5.5 4.5L12 4l4.5 7.5L22 7l-1 11H3Z" fill="#facc15" stroke="#a16207" stroke-width="1.5" stroke-linejoin="round"/>
+                                <rect x="3" y="19.5" width="18" height="2" rx="1" fill="#a16207"/>
                             </svg>
-                            노랑(금메달)
+                            노랑(왕관)
                         </button>
                         <button type="button" onclick="selectItemColor('pink')" data-color-key="pink" class="color-btn border border-zinc-300 bg-white text-[#be185d] px-2.5 py-1 rounded-lg text-xs flex items-center gap-1.5 transition shadow-2xs">
                             로즈
@@ -506,10 +503,10 @@
         // 허용된 글씨색 7종 (이외 값은 기본 검정색으로 정규화)
         const ALLOWED_TEXT_COLORS = {
             default: '#18181b', // 기본(검정색)
-            yellow:  '#a16207', // 채도 낮은 노랑/머스타드 + 금메달 아이콘
+            yellow:  '#a16207', // 채도 낮은 노랑/머스타드 + 왕관 아이콘
             pink:    '#be185d', // 로즈
             blue:    '#0369a1', // 블루
-            green:   '#065f46', // 더 진한 딥에메랄드/포레스트 그린
+            green:   '#065f46', // 진한 딥에메랄드/포레스트 그린
             purple:  '#6d28d9', // 보라색
             brown:   '#5C4033'  // 초코브라운
         };
@@ -527,11 +524,8 @@
         function getTrophySvgHtml() {
             return `
                 <svg viewBox="0 0 24 24" class="trophy-icon" fill="none" aria-hidden="true">
-                    <path d="M7 2h4l2 7h-2.5L7 2Z" fill="#ef4444"/>
-                    <path d="M17 2h-4l-2 7h2.5L17 2Z" fill="#dc2626"/>
-                    <circle cx="12" cy="14.5" r="7" fill="#facc15" stroke="#a16207" stroke-width="1.5"/>
-                    <circle cx="12" cy="14.5" r="4.6" fill="#eab308"/>
-                    <path d="M12 11.4l.95 1.92 2.12.31-1.54 1.5.36 2.12L12 16.25l-1.89 1 .36-2.12-1.54-1.5 2.12-.31L12 11.4Z" fill="#fef08a"/>
+                    <path d="M3 18L2 7l5.5 4.5L12 4l4.5 7.5L22 7l-1 11H3Z" fill="#facc15" stroke="#a16207" stroke-width="1.5" stroke-linejoin="round"/>
+                    <rect x="3" y="19.5" width="18" height="2" rx="1" fill="#a16207"/>
                 </svg>
             `;
         }
