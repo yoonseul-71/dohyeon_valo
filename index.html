@@ -70,14 +70,14 @@
             padding-right: 2px;
         }
 
-        /* 기울기 없음 + 글씨와 밀착 */
+        /* 기울기 없음 + 글씨와 밀착 + 멀리서도 읽히는 꽉 찬 크기 */
         .trophy-icon {
-            width: 12px;
-            height: 12px;
+            width: 14px;
+            height: 14px;
             flex-shrink: 0;
             display: inline-block;
-            vertical-align: -1.5px;
-            margin-right: 1px;
+            vertical-align: -2px;
+            margin-right: 2px;
         }
     </style>
 </head>
@@ -354,10 +354,10 @@
                             기본(검정색)
                         </button>
                         <button type="button" onclick="selectItemColor('yellow')" data-color-key="yellow" class="color-btn border border-zinc-300 bg-white text-[#a16207] px-2.5 py-1 rounded-lg text-xs flex items-center gap-1.5 transition shadow-2xs">
-                            <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 shrink-0" fill="none">
-                                <path d="M6 4h12v5a6 6 0 0 1-12 0V4Z" fill="#eab308" stroke="#a16207" stroke-width="1.5"/>
-                                <path d="M6 6H4a2 2 0 0 0 0 4h2M18 6h2a2 2 0 0 1 0 4h-2" stroke="#a16207" stroke-width="1.5"/>
-                                <path d="M12 15v4M8.5 21h7" stroke="#a16207" stroke-width="1.8" stroke-linecap="round"/>
+                            <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="none">
+                                <path d="M5 4h14v4.5a6.5 6.5 0 0 1-5 6.32V18h3.5v2.5h-11V18H10v-3.18A6.5 6.5 0 0 1 5 8.5V4Z" fill="#facc15" stroke="#a16207" stroke-width="1.3" stroke-linejoin="round"/>
+                                <path d="M5 5.5H2.5a1.5 1.5 0 0 0-1.5 1.5v1a3.5 3.5 0 0 0 3.5 3.5H5M19 5.5h2.5A1.5 1.5 0 0 1 23 7v1a3.5 3.5 0 0 1-3.5 3.5H19" fill="#eab308" stroke="#a16207" stroke-width="1.3" stroke-linejoin="round"/>
+                                <path d="M7.5 20.5h9V22h-9v-1.5Z" fill="#a16207"/>
                             </svg>
                             노랑(트로피)
                         </button>
@@ -495,7 +495,7 @@
             '마크': '#bae6fd', // 하늘
             '종겜': '#e9d5ff', // 보라
             '배그': '#fed7aa', // 주황
-            '총겜동': '#99f6e4' // 민트
+            '총겜동': '#2dd4bf' // 선명한 민트
         };
 
         const CUSTOM_CATEGORY_HEX = '#ffedd5';
@@ -525,9 +525,9 @@
         function getTrophySvgHtml() {
             return `
                 <svg viewBox="0 0 24 24" class="trophy-icon" fill="none" aria-hidden="true">
-                    <path d="M6 4h12v5a6 6 0 0 1-12 0V4Z" fill="#eab308" stroke="#a16207" stroke-width="1.6"/>
-                    <path d="M6 6H4a2 2 0 0 0 0 4h2M18 6h2a2 2 0 0 1 0 4h-2" stroke="#a16207" stroke-width="1.6"/>
-                    <path d="M12 15v4M8.5 21h7" stroke="#a16207" stroke-width="1.9" stroke-linecap="round"/>
+                    <path d="M5 4h14v4.5a6.5 6.5 0 0 1-5 6.32V18h3.5v2.5h-11V18H10v-3.18A6.5 6.5 0 0 1 5 8.5V4Z" fill="#facc15" stroke="#a16207" stroke-width="1.3" stroke-linejoin="round"/>
+                    <path d="M5 5.5H2.5a1.5 1.5 0 0 0-1.5 1.5v1a3.5 3.5 0 0 0 3.5 3.5H5M19 5.5h2.5A1.5 1.5 0 0 1 23 7v1a3.5 3.5 0 0 1-3.5 3.5H19" fill="#eab308" stroke="#a16207" stroke-width="1.3" stroke-linejoin="round"/>
+                    <path d="M7.5 20.5h9V22h-9v-1.5Z" fill="#a16207"/>
                 </svg>
             `;
         }
