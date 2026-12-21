@@ -70,14 +70,14 @@
             padding-right: 2px;
         }
 
+        /* 기울기 없음 + 글씨와 밀착 */
         .trophy-icon {
             width: 12px;
             height: 12px;
             flex-shrink: 0;
             display: inline-block;
             vertical-align: -1.5px;
-            margin-right: 3px;
-            transform: rotate(-10deg);
+            margin-right: 1px;
         }
     </style>
 </head>
@@ -367,11 +367,14 @@
                         <button type="button" onclick="selectItemColor('blue')" data-color-key="blue" class="color-btn border border-zinc-300 bg-white text-[#0369a1] px-2.5 py-1 rounded-lg text-xs flex items-center gap-1.5 transition shadow-2xs">
                             블루
                         </button>
-                        <button type="button" onclick="selectItemColor('green')" data-color-key="green" class="color-btn border border-zinc-300 bg-white text-[#35544E] px-2.5 py-1 rounded-lg text-xs flex items-center gap-1.5 transition shadow-2xs">
+                        <button type="button" onclick="selectItemColor('green')" data-color-key="green" class="color-btn border border-zinc-300 bg-white text-[#0D9488] px-2.5 py-1 rounded-lg text-xs flex items-center gap-1.5 transition shadow-2xs">
                             초록색
                         </button>
                         <button type="button" onclick="selectItemColor('purple')" data-color-key="purple" class="color-btn border border-zinc-300 bg-white text-[#6d28d9] px-2.5 py-1 rounded-lg text-xs flex items-center gap-1.5 transition shadow-2xs">
                             보라색
+                        </button>
+                        <button type="button" onclick="selectItemColor('brown')" data-color-key="brown" class="color-btn border border-zinc-300 bg-white text-[#5C4033] px-2.5 py-1 rounded-lg text-xs flex items-center gap-1.5 transition shadow-2xs">
+                            초코브라운
                         </button>
                     </div>
                 </div>
@@ -498,14 +501,15 @@
         const CUSTOM_CATEGORY_HEX = '#ffedd5';
         const ALL_FILTER_HEX = '#fecdd3';
 
-        // 허용된 글씨색 6종 (이외 값은 기본 검정색으로 정규화)
+        // 허용된 글씨색 7종 (이외 값은 기본 검정색으로 정규화)
         const ALLOWED_TEXT_COLORS = {
             default: '#18181b', // 기본(검정색)
             yellow:  '#a16207', // 채도 낮은 노랑/머스타드 + 트로피 아이콘
             pink:    '#be185d', // 로즈
             blue:    '#0369a1', // 블루
-            green:   '#35544E', // 초록색
-            purple:  '#6d28d9'  // 보라색
+            green:   '#0D9488', // 민트 초록
+            purple:  '#6d28d9', // 보라색
+            brown:   '#5C4033'  // 초코브라운
         };
 
         function normalizeColorKey(colorKey) {
