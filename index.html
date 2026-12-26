@@ -798,6 +798,7 @@
     let chartMode = 'year';
     let editingDate = null;
     let isInitialRender = true;
+    let userScrolledRoadmap = false;
     const firebaseEnabled = Boolean(FIREBASE_DB_URL.trim());
 
     function sortRecords(list) {
@@ -834,7 +835,7 @@
         if (Array.isArray(data) && data.length) {
           records = sortRecords(data);
           localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
-          render();
+          render(false);
         }
         badge.textContent = 'Firebase 동기화됨';
       } catch {
@@ -882,7 +883,7 @@
       return { curIdx, cur: TIERS[curIdx], next: TIERS[curIdx + 1] || null };
     }
 
-    function render() {
+    function render(resetRoadmapPos = true) {
       const list = sortRecords(records);
       if (!list.length) {
         document.getElementById('asOfDate').textContent = '기록 없음';
@@ -937,7 +938,11 @@
       }
 
       renderChart(list);
-      renderRoadmap(curIdx, !isInitialRender);
+      if (resetRoadmapPos || !userScrolledRoadmap) {
+        renderRoadmap(curIdx);
+      } else {
+        renderRoadmap(curIdx, true);
+      }
       renderAdminTable();
       updateDiffPreview();
 
@@ -1051,8 +1056,10 @@
       scrollEl.scrollLeft = scrollEl.scrollWidth;
     }
 
-    function renderRoadmap(curIdx, smooth = false) {
+    function renderRoadmap(curIdx, preserveScroll = false) {
       const el = document.getElementById('roadmapList');
+      const prevScroll = el.scrollLeft;
+
       el.innerHTML = TIERS.map((t, idx) => {
         const cls = idx === curIdx ? 'current' : (idx > curIdx ? 'locked' : '');
         return `
@@ -1063,18 +1070,30 @@
           </div>`;
       }).join('');
 
-      const active = el.querySelector('.current');
-      if (active) {
-        const targetLeft = Math.max(
-          0,
-          active.offsetLeft - (el.clientWidth - active.clientWidth) / 2
-        );
-        el.scrollTo({
-          left: targetLeft,
-          behavior: smooth ? 'smooth' : 'auto'
-        });
+      if (preserveScroll) {
+        el.scrollLeft = prevScroll;
+        return;
       }
+
+      const applyInitialPosition = () => {
+        const active = el.querySelector('.current');
+        if (!active) return;
+        const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
+        // 1번 사진처럼 앞쪽 등급들도 보이면서 현재 등급이 뷰포트 안에 들어오도록 위치 고정
+        const desired = active.offsetLeft - el.clientWidth * 0.48;
+        el.scrollLeft = Math.max(0, Math.min(maxScroll, desired));
+      };
+
+      applyInitialPosition();
+      requestAnimationFrame(() => {
+        applyInitialPosition();
+        requestAnimationFrame(applyInitialPosition);
+      });
     }
+
+    const roadmapEl = document.getElementById('roadmapList');
+    roadmapEl.addEventListener('pointerdown', () => { userScrolledRoadmap = true; });
+    roadmapEl.addEventListener('wheel', () => { userScrolledRoadmap = true; }, { passive: true });
 
     function renderAdminTable() {
       const tbody = document.getElementById('recordTableBody');
@@ -1142,7 +1161,8 @@
       records = records.filter(r => r.date !== date);
       if (editingDate === date) resetEditState();
       await pushToFirebase();
-      render();
+      userScrolledRoadmap = false;
+      render(true);
       showStatus(`${date} 삭제됨`);
     };
 
@@ -1210,7 +1230,8 @@
       }
 
       await pushToFirebase();
-      render();
+      userScrolledRoadmap = false;
+      render(true);
     });
 
     document.getElementById('inputDate').addEventListener('change', updateDiffPreview);
@@ -1241,7 +1262,8 @@
       if (count > 0) {
         resetEditState();
         await pushToFirebase();
-        render();
+        userScrolledRoadmap = false;
+        render(true);
         document.getElementById('bulkTextarea').value = '';
         showStatus(`${count}건 일괄 반영됨`);
       } else {
@@ -1266,7 +1288,7 @@
     if (records.length) {
       document.getElementById('inputTotal').value = records[records.length - 1].total;
     }
-    render();
+    render(true);
     syncFromFirebase();
   </script>
 </body>
