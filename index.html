@@ -241,23 +241,38 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      width: 86px;
+      width: 92px;
       flex-shrink: 0;
     }
-    .bar-col.year-col {
-      width: 96px;
+    .bar-col.year-col,
+    .bar-col.month-col {
+      width: 118px;
+    }
+    .bar-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      margin-bottom: 6px;
+      line-height: 1.25;
     }
     .bar-val {
       font-size: 11px;
       color: var(--text);
-      margin-bottom: 6px;
+      font-weight: 700;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .bar-total {
+      font-size: 10px;
+      color: var(--accent-dark);
       font-weight: 500;
       white-space: nowrap;
       font-variant-numeric: tabular-nums;
     }
     .bar-stage {
       width: 100%;
-      height: 150px;
+      height: 145px;
       display: flex;
       align-items: flex-end;
       justify-content: center;
@@ -935,6 +950,7 @@
       for (let i = 1; i < list.length; i++) {
         diffs.push({
           date: list[i].date,
+          total: list[i].total,
           delta: list[i].total - list[i - 1].total,
           days: Math.max(1, daysBetween(list[i - 1].date, list[i].date))
         });
@@ -957,25 +973,29 @@
           return {
             label: k,
             val: Math.max(0, v),
-            caption: `${k}년 합계 : +${formatNum(v)}명${endRec ? ` (${endRec.date} 기준 ${badgeInfo.name})` : ''}`,
+            totalVal: endRec ? endRec.total : null,
+            caption: `${k}년 합계 : +${formatNum(v)}명${endRec ? ` (누적 ${formatNum(endRec.total)}명, ${endRec.date} 기준 ${badgeInfo.name})` : ''}`,
             badgeHtml: badgeInfo
               ? `<span class="year-badge-wrap" title="${badgeTitle}">${getEmblemSVG(badgeInfo, true)}</span>`
               : '',
-            isYear: true
+            colClass: 'year-col'
           };
         });
       } else if (chartMode === 'month') {
         const map = {};
+        const endTotalMap = {};
         diffs.filter(d => d.date >= MONTHLY_DAILY_START_DATE).forEach(d => {
           const k = d.date.slice(0, 7);
           map[k] = (map[k] || 0) + d.delta;
+          endTotalMap[k] = d.total;
         });
         groups = Object.entries(map).map(([k, v]) => ({
           label: k.slice(2).replace('-', '.'),
           val: Math.max(0, v),
-          caption: `${k} 합계 : +${formatNum(v)}명`,
+          totalVal: endTotalMap[k] ?? null,
+          caption: `${k} 합계 : +${formatNum(v)}명${endTotalMap[k] != null ? ` (누적 ${formatNum(endTotalMap[k])}명)` : ''}`,
           badgeHtml: '',
-          isYear: false
+          colClass: 'month-col'
         }));
       } else {
         groups = diffs
@@ -983,9 +1003,10 @@
           .map(d => ({
             label: d.date.slice(5).replace('-', '/'),
             val: Math.max(0, d.delta),
+            totalVal: null,
             caption: `${d.date} (${d.days}일간 합계) : +${formatNum(d.delta)}명`,
             badgeHtml: '',
-            isYear: false
+            colClass: ''
           }));
       }
 
@@ -1000,10 +1021,16 @@
 
       const maxVal = Math.max(1, ...groups.map(g => g.val));
       trackEl.innerHTML = groups.map(g => {
-        const h = Math.max(6, Math.round((g.val / maxVal) * 135));
+        const h = Math.max(6, Math.round((g.val / maxVal) * 130));
+        const totalHtml = g.totalVal != null
+          ? `<div class="bar-total">${formatNum(g.totalVal)}명</div>`
+          : '';
         return `
-          <div class="bar-col ${g.isYear ? 'year-col' : ''}" title="${g.caption}">
-            <div class="bar-val">+${formatNum(g.val)}</div>
+          <div class="bar-col ${g.colClass}" title="${g.caption}">
+            <div class="bar-meta">
+              <div class="bar-val">+${formatNum(g.val)}</div>
+              ${totalHtml}
+            </div>
             <div class="bar-stage">
               <div class="bar-rect" style="height:${h}px"></div>
             </div>
