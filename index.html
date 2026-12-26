@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>도현 누적 시청자</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/webfontworld/gmarket/GmarketSans.css" />
   <style>
     :root {
       --bg: #f4f8fb;
@@ -18,11 +19,14 @@
       --danger: #dc2626;
       --shadow: 0 2px 10px rgba(17, 24, 39, 0.04);
       --radius: 16px;
+      --font-gm: 'GmarketSans', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    body, input, textarea, button, select {
+      font-family: var(--font-gm);
+    }
     body {
-      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans KR', sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
@@ -47,14 +51,14 @@
       padding: 4px 4px 8px;
     }
     .header-title h1 {
-      font-size: 20px;
-      font-weight: 800;
+      font-size: 22px;
+      font-weight: 700;
       letter-spacing: -0.02em;
     }
     .header-title p {
       font-size: 13px;
       color: var(--sub);
-      margin-top: 2px;
+      margin-top: 4px;
     }
 
     .btn-outline {
@@ -64,7 +68,7 @@
       padding: 7px 14px;
       border-radius: 10px;
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 500;
       cursor: pointer;
       transition: all 0.15s;
     }
@@ -86,14 +90,14 @@
     }
     .hero-label {
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 500;
       color: var(--sub);
     }
     .hero-total {
       font-size: clamp(32px, 6vw, 48px);
-      font-weight: 900;
+      font-weight: 700;
       letter-spacing: -0.03em;
-      margin: 4px 0 22px;
+      margin: 6px 0 22px;
       color: #111827;
     }
     .emblem-stage {
@@ -126,7 +130,7 @@
     }
     .emblem-name {
       font-size: 15px;
-      font-weight: 800;
+      font-weight: 700;
     }
     .emblem-arrow {
       font-size: 24px;
@@ -158,12 +162,12 @@
       font-size: 12px;
       color: var(--sub);
       margin-top: 6px;
-      font-weight: 600;
+      font-weight: 500;
     }
     .progress-summary {
       margin-top: 14px;
       font-size: 18px;
-      font-weight: 800;
+      font-weight: 700;
     }
     .progress-summary .accent {
       color: var(--accent-dark);
@@ -193,11 +197,11 @@
     .stat-label {
       font-size: 12px;
       color: var(--sub);
-      font-weight: 600;
+      font-weight: 500;
     }
     .stat-val {
-      font-size: 24px;
-      font-weight: 800;
+      font-size: 22px;
+      font-weight: 700;
       margin-top: 6px;
       letter-spacing: -0.02em;
     }
@@ -212,7 +216,7 @@
     }
     .section-head h2 {
       font-size: 16px;
-      font-weight: 800;
+      font-weight: 700;
     }
     .tab-group {
       display: flex;
@@ -222,10 +226,10 @@
       background: #fff;
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 5px 12px;
+      padding: 6px 12px;
       border-radius: 8px;
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 500;
       cursor: pointer;
     }
     .tab-btn.active {
@@ -234,12 +238,12 @@
       color: #fff;
     }
     .chart-area {
-      height: 190px;
+      height: 195px;
       display: flex;
       align-items: flex-end;
       justify-content: center;
       gap: 14px;
-      padding: 24px 12px 0;
+      padding: 28px 12px 0;
       border-bottom: 1px solid var(--border);
       overflow-x: auto;
     }
@@ -247,18 +251,19 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      min-width: 48px;
+      min-width: 78px;
       flex: 1;
-      max-width: 68px;
+      max-width: 112px;
       height: 100%;
       justify-content: flex-end;
     }
     .bar-val {
       font-size: 11px;
-      color: var(--sub);
+      color: var(--text);
       margin-bottom: 6px;
-      font-weight: 600;
+      font-weight: 500;
       white-space: nowrap;
+      font-variant-numeric: tabular-nums;
     }
     .bar-rect {
       width: 100%;
@@ -275,13 +280,13 @@
       overflow-x: auto;
     }
     .chart-label-item {
-      min-width: 48px;
+      min-width: 78px;
       flex: 1;
-      max-width: 68px;
+      max-width: 112px;
       text-align: center;
       font-size: 11px;
       color: var(--sub);
-      font-weight: 600;
+      font-weight: 500;
     }
     .chart-caption {
       font-size: 12px;
@@ -298,7 +303,7 @@
       scrollbar-width: thin;
     }
     .roadmap-item {
-      min-width: 90px;
+      min-width: 92px;
       flex-shrink: 0;
       display: flex;
       flex-direction: column;
@@ -333,10 +338,10 @@
     .rm-req {
       font-size: 11px;
       color: var(--sub);
-      margin-top: 1px;
+      margin-top: 2px;
     }
 
-    /* Admin Section (Hidden until Alt+A or long-press signature) */
+    /* Admin Section */
     .admin-panel {
       display: none;
     }
@@ -351,14 +356,14 @@
     }
     .admin-title {
       font-size: 16px;
-      font-weight: 800;
+      font-weight: 700;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
     }
     .sync-badge {
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 500;
       padding: 3px 8px;
       border-radius: 999px;
       background: var(--accent-soft);
@@ -378,7 +383,7 @@
     .field label {
       font-size: 12px;
       color: var(--sub);
-      font-weight: 600;
+      font-weight: 500;
     }
     .field input {
       height: 40px;
@@ -386,7 +391,6 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       font-size: 14px;
-      font-family: inherit;
       outline: none;
     }
     .field input:focus {
@@ -413,7 +417,7 @@
       margin-top: 10px;
       font-size: 13px;
       color: var(--text);
-      font-weight: 600;
+      font-weight: 500;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -435,7 +439,6 @@
       padding: 10px;
       border: 1px solid var(--border);
       border-radius: 8px;
-      font-family: monospace;
       font-size: 13px;
       resize: vertical;
     }
@@ -448,7 +451,7 @@
     }
     .status-msg {
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 500;
       color: var(--accent-dark);
       margin-top: 12px;
       min-height: 20px;
@@ -470,7 +473,7 @@
     }
     .record-table td.actions {
       text-align: right;
-      width: 130px;
+      width: 140px;
       white-space: nowrap;
     }
     .btn-sm {
@@ -480,7 +483,7 @@
       padding: 4px 10px;
       border-radius: 7px;
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 500;
       cursor: pointer;
       margin-left: 4px;
     }
@@ -512,14 +515,14 @@
     <!-- Header -->
     <header class="header">
       <div class="header-title">
-        <h1>도현 누적 유저 트래커</h1>
+        <h1>도현 누적 시청자</h1>
         <p id="asOfDate">기준일 불러오는 중...</p>
       </div>
     </header>
 
     <!-- Hero -->
     <section class="card hero">
-      <div class="hero-label">누적 유저</div>
+      <div class="hero-label">누적 시청자</div>
       <div class="hero-total" id="heroTotal">0명</div>
 
       <div class="emblem-stage">
@@ -589,7 +592,7 @@
       <div class="roadmap-scroll" id="roadmapList"></div>
     </section>
 
-    <!-- Admin Panel (Hidden until Alt+A or long-press signature) -->
+    <!-- Admin Panel -->
     <section class="card admin-panel" id="adminPanel">
       <div class="admin-head">
         <div class="admin-title">🔧 관리자 <span class="sync-badge" id="syncBadge">로컬 모드</span></div>
@@ -601,10 +604,11 @@
           <input type="date" id="inputDate" />
         </div>
         <div class="field" style="flex:1; min-width:180px;">
-          <label for="inputTotal">그날의 누적 유저 총값</label>
+          <label for="inputTotal">그날의 누적 시청자 총값</label>
           <input type="number" id="inputTotal" placeholder="예: 19889722" min="0" />
         </div>
         <button class="btn-save" id="saveRecordBtn">저장</button>
+        <button class="btn-outline" id="cancelEditBtn" style="display:none; height:40px;">수정 취소</button>
       </div>
       <div class="admin-diff" id="adminDiffPreview">직전 기록 대비 변화가 여기에 표시됩니다.</div>
 
@@ -630,12 +634,8 @@
   </div>
 
   <script>
-    // =========================================================
-    // 설정 영역: Firebase RTDB URL (선택)
-    // =========================================================
-    const FIREBASE_DB_URL = ''; // 예: 'https://your-project-default-rtdb.firebaseio.com'
+    const FIREBASE_DB_URL = '';
     const FIREBASE_PATH = '/dohyeon_emblem_records.json';
-
     const STORAGE_KEY = 'dohyeon_emblem_tracker_v1';
 
     const TIERS = [
@@ -667,14 +667,10 @@
         <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <linearGradient id="${uid}r" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#f8fafc"/>
-              <stop offset="45%" stop-color="#94a3b8"/>
-              <stop offset="100%" stop-color="#475569"/>
+              <stop offset="0%" stop-color="#f8fafc"/><stop offset="45%" stop-color="#94a3b8"/><stop offset="100%" stop-color="#475569"/>
             </linearGradient>
             <radialGradient id="${uid}c" cx="35%" cy="30%" r="70%">
-              <stop offset="0%" stop-color="#64748b"/>
-              <stop offset="65%" stop-color="#334155"/>
-              <stop offset="100%" stop-color="#1e293b"/>
+              <stop offset="0%" stop-color="#64748b"/><stop offset="65%" stop-color="#334155"/><stop offset="100%" stop-color="#1e293b"/>
             </radialGradient>
           </defs>
           <circle cx="50" cy="50" r="44" fill="url(#${uid}r)" stroke="#cbd5e1" stroke-width="2"/>
@@ -682,20 +678,15 @@
           <text x="50" y="64" text-anchor="middle" font-size="40" font-weight="900" fill="#ffffff" font-family="Arial Black, sans-serif">${rank}</text>
         </svg>`;
       }
-
       if (tier === 'gold') {
         return `
         <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <linearGradient id="${uid}r" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#fef08a"/>
-              <stop offset="40%" stop-color="#eab308"/>
-              <stop offset="100%" stop-color="#854d0e"/>
+              <stop offset="0%" stop-color="#fef08a"/><stop offset="40%" stop-color="#eab308"/><stop offset="100%" stop-color="#854d0e"/>
             </linearGradient>
             <radialGradient id="${uid}c" cx="35%" cy="30%" r="70%">
-              <stop offset="0%" stop-color="#d97706"/>
-              <stop offset="65%" stop-color="#b45309"/>
-              <stop offset="100%" stop-color="#78350f"/>
+              <stop offset="0%" stop-color="#d97706"/><stop offset="65%" stop-color="#b45309"/><stop offset="100%" stop-color="#78350f"/>
             </radialGradient>
           </defs>
           <circle cx="50" cy="50" r="44" fill="url(#${uid}r)" stroke="#fef9c3" stroke-width="2"/>
@@ -703,19 +694,15 @@
           <text x="50" y="64" text-anchor="middle" font-size="40" font-weight="900" fill="#fefce8" font-family="Arial Black, sans-serif">${rank}</text>
         </svg>`;
       }
-
       if (tier === 'platinum') {
         return `
         <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <linearGradient id="${uid}r" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#f5f3ff"/>
-              <stop offset="45%" stop-color="#a78bfa"/>
-              <stop offset="100%" stop-color="#4c1d95"/>
+              <stop offset="0%" stop-color="#f5f3ff"/><stop offset="45%" stop-color="#a78bfa"/><stop offset="100%" stop-color="#4c1d95"/>
             </linearGradient>
             <linearGradient id="${uid}c" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#7c3aed"/>
-              <stop offset="100%" stop-color="#3b0764"/>
+              <stop offset="0%" stop-color="#7c3aed"/><stop offset="100%" stop-color="#3b0764"/>
             </linearGradient>
           </defs>
           <path d="M50 8 L87 22 L83 59 C80 76 66 87 50 94 C34 87 20 76 17 59 L13 22 Z" fill="url(#${uid}r)" stroke="#ede9fe" stroke-width="2"/>
@@ -724,19 +711,15 @@
           <text x="50" y="64" text-anchor="middle" font-size="38" font-weight="900" fill="#ffffff" font-family="Arial Black, sans-serif">${rank}</text>
         </svg>`;
       }
-
       if (tier === 'emerald') {
         return `
         <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <linearGradient id="${uid}r" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#d9f99d"/>
-              <stop offset="50%" stop-color="#22c55e"/>
-              <stop offset="100%" stop-color="#14532d"/>
+              <stop offset="0%" stop-color="#d9f99d"/><stop offset="50%" stop-color="#22c55e"/><stop offset="100%" stop-color="#14532d"/>
             </linearGradient>
             <linearGradient id="${uid}c" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#16a34a"/>
-              <stop offset="100%" stop-color="#052e16"/>
+              <stop offset="0%" stop-color="#16a34a"/><stop offset="100%" stop-color="#052e16"/>
             </linearGradient>
           </defs>
           <path d="M12 28 L3 22 L8 42 L18 52 Z" fill="#4ade80" stroke="#14532d" stroke-width="1.2"/>
@@ -747,19 +730,15 @@
           <text x="50" y="64" text-anchor="middle" font-size="38" font-weight="900" fill="#fefce8" font-family="Arial Black, sans-serif">${rank}</text>
         </svg>`;
       }
-
       if (tier === 'diamond') {
         return `
         <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <linearGradient id="${uid}r" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#e0f2fe"/>
-              <stop offset="45%" stop-color="#38bdf8"/>
-              <stop offset="100%" stop-color="#1e3a8a"/>
+              <stop offset="0%" stop-color="#e0f2fe"/><stop offset="45%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#1e3a8a"/>
             </linearGradient>
             <linearGradient id="${uid}c" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#2563eb"/>
-              <stop offset="100%" stop-color="#172554"/>
+              <stop offset="0%" stop-color="#2563eb"/><stop offset="100%" stop-color="#172554"/>
             </linearGradient>
           </defs>
           <path d="M16 20 L4 26 L12 46 L5 58 L20 68 Z" fill="#7dd3fc" stroke="#1e3a8a" stroke-width="1.2"/>
@@ -770,20 +749,14 @@
           <text x="50" y="64" text-anchor="middle" font-size="38" font-weight="900" fill="#ffffff" font-family="Arial Black, sans-serif">${rank}</text>
         </svg>`;
       }
-
       return `
       <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <linearGradient id="${uid}r" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#fde047"/>
-            <stop offset="35%" stop-color="#f472b6"/>
-            <stop offset="70%" stop-color="#a855f7"/>
-            <stop offset="100%" stop-color="#38bdf8"/>
+            <stop offset="0%" stop-color="#fde047"/><stop offset="35%" stop-color="#f472b6"/><stop offset="70%" stop-color="#a855f7"/><stop offset="100%" stop-color="#38bdf8"/>
           </linearGradient>
           <linearGradient id="${uid}c" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#6366f1"/>
-            <stop offset="55%" stop-color="#4f46e5"/>
-            <stop offset="100%" stop-color="#2e1065"/>
+            <stop offset="0%" stop-color="#6366f1"/><stop offset="55%" stop-color="#4f46e5"/><stop offset="100%" stop-color="#2e1065"/>
           </linearGradient>
         </defs>
         <path d="M14 22 L2 32 L12 48 L6 62 L24 72 Z" fill="#f472b6" stroke="#fde047" stroke-width="1.2"/>
@@ -801,6 +774,7 @@
 
     let records = loadLocalRecords();
     let chartMode = 'day';
+    let editingDate = null;
     const firebaseEnabled = Boolean(FIREBASE_DB_URL.trim());
 
     function sortRecords(list) {
@@ -863,12 +837,6 @@
 
     function formatNum(n) {
       return Math.round(n).toLocaleString('ko-KR');
-    }
-
-    function formatShort(n) {
-      if (n >= 100000000) return (n / 100000000).toFixed(1).replace(/\.0$/, '') + '억';
-      if (n >= 10000) return Math.round(n / 10000).toLocaleString('ko-KR') + '만';
-      return formatNum(n);
     }
 
     function daysBetween(d1, d2) {
@@ -1023,7 +991,7 @@
         const h = Math.max(6, Math.round((g.val / maxVal) * 145));
         return `
           <div class="bar-col" title="${g.caption}">
-            <div class="bar-val">${formatShort(g.val)}</div>
+            <div class="bar-val">+${formatNum(g.val)}</div>
             <div class="bar-rect" style="height:${h}px"></div>
           </div>`;
       }).join('');
@@ -1074,7 +1042,9 @@
         preview.textContent = '날짜와 누적 총값을 입력하면 직전 기록 대비 변화가 표시됩니다.';
         return;
       }
-      const prev = [...records].filter(r => r.date < date).sort((a, b) => b.date.localeCompare(a.date))[0];
+      const prev = [...records]
+        .filter(r => r.date < date && r.date !== editingDate)
+        .sort((a, b) => b.date.localeCompare(a.date))[0];
       if (!prev) {
         preview.textContent = '이전 기록이 없습니다. 첫 기준으로 저장됩니다.';
         return;
@@ -1083,11 +1053,21 @@
       preview.textContent = `직전 기록(${prev.date}) 대비 ${diff >= 0 ? '+' : ''}${formatNum(diff)}명`;
     }
 
+    function resetEditState() {
+      editingDate = null;
+      document.getElementById('saveRecordBtn').textContent = '저장';
+      document.getElementById('cancelEditBtn').style.display = 'none';
+      updateDiffPreview();
+    }
+
     window.editRecord = function(date) {
       const found = records.find(r => r.date === date);
       if (!found) return;
+      editingDate = found.date;
       document.getElementById('inputDate').value = found.date;
       document.getElementById('inputTotal').value = found.total;
+      document.getElementById('saveRecordBtn').textContent = '수정 저장';
+      document.getElementById('cancelEditBtn').style.display = '';
       updateDiffPreview();
       document.getElementById('inputTotal').focus();
     };
@@ -1098,6 +1078,7 @@
         return;
       }
       records = records.filter(r => r.date !== date);
+      if (editingDate === date) resetEditState();
       await pushToFirebase();
       render();
       showStatus(`${date} 삭제됨`);
@@ -1106,7 +1087,7 @@
     function toggleAdminPanel(forceOpen) {
       const panel = document.getElementById('adminPanel');
       if (!panel) return;
-      const nextOpen = typeof forceOpen === 'boolean' ? forceOpen : !panel.classList.toggle('open');
+      const nextOpen = typeof forceOpen === 'boolean' ? forceOpen : !panel.classList.contains('open');
       panel.classList.toggle('open', nextOpen);
       if (nextOpen) {
         panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1114,15 +1095,16 @@
       }
     }
 
-    // PC Alt+A 트리거
     window.addEventListener('keydown', (e) => {
-      if (e.altKey && !e.ctrlKey && !e.metaKey && (e.code === 'KeyA' || e.key.toLowerCase() === 'a')) {
+      const isAltA = e.altKey && !e.ctrlKey && !e.metaKey && (
+        e.code === 'KeyA' || (e.key && e.key.toLowerCase() === 'a') || e.key === 'å' || e.key === 'Å'
+      );
+      if (isAltA) {
         e.preventDefault();
         toggleAdminPanel();
       }
     }, true);
 
-    // 모바일 하단 시그니처 길게 누르기 (600ms)
     let pressTimer = null;
     const footerSig = document.getElementById('footerSig');
     footerSig.addEventListener('pointerdown', (e) => {
@@ -1135,10 +1117,12 @@
     });
 
     document.getElementById('lockAdminBtn').addEventListener('click', () => {
+      resetEditState();
       toggleAdminPanel(false);
     });
 
-    // Admin Save / Bulk
+    document.getElementById('cancelEditBtn').addEventListener('click', resetEditState);
+
     document.getElementById('saveRecordBtn').addEventListener('click', async () => {
       const date = document.getElementById('inputDate').value;
       const total = Number(document.getElementById('inputTotal').value);
@@ -1146,14 +1130,24 @@
         showStatus('날짜와 올바른 누적 총값을 입력해 주세요.');
         return;
       }
-      const idx = records.findIndex(r => r.date === date);
-      if (idx >= 0) {
-        records[idx].total = total;
-        showStatus(`${date} 수정됨`);
-      } else {
+
+      if (editingDate) {
+        // 기존 수정 항목을 제거 후 새 날짜/총값으로 대체해 중복 생성 방지
+        records = records.filter(r => r.date !== editingDate && r.date !== date);
         records.push({ date, total });
-        showStatus(`${date} 추가됨`);
+        resetEditState();
+        showStatus(`${date} 수정 저장됨`);
+      } else {
+        const idx = records.findIndex(r => r.date === date);
+        if (idx >= 0) {
+          records[idx].total = total;
+          showStatus(`${date} 수정됨`);
+        } else {
+          records.push({ date, total });
+          showStatus(`${date} 추가됨`);
+        }
       }
+
       await pushToFirebase();
       render();
     });
@@ -1184,6 +1178,7 @@
         count++;
       });
       if (count > 0) {
+        resetEditState();
         await pushToFirebase();
         render();
         document.getElementById('bulkTextarea').value = '';
@@ -1202,7 +1197,6 @@
       });
     });
 
-    // Init
     const today = new Date().toISOString().slice(0, 10);
     document.getElementById('inputDate').value = today;
     if (records.length) {
