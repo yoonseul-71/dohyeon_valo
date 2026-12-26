@@ -178,34 +178,6 @@
       color: var(--sub);
     }
 
-    /* Stats Row */
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 14px;
-    }
-    @media (max-width: 640px) {
-      .stats-grid { grid-template-columns: 1fr; }
-    }
-    .stat-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      box-shadow: var(--shadow);
-      padding: 18px 20px;
-    }
-    .stat-label {
-      font-size: 12px;
-      color: var(--sub);
-      font-weight: 500;
-    }
-    .stat-val {
-      font-size: 22px;
-      font-weight: 700;
-      margin-top: 6px;
-      letter-spacing: -0.02em;
-    }
-
     /* Chart Card */
     .section-head {
       display: flex;
@@ -553,22 +525,6 @@
       </div>
     </section>
 
-    <!-- Stats Row -->
-    <section class="stats-grid">
-      <div class="stat-card">
-        <div class="stat-label" id="statRecentLabel">최근 증가</div>
-        <div class="stat-val" id="statRecentVal">+0</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">이번 달 증가</div>
-        <div class="stat-val" id="statMonthVal">+0</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">올해 증가</div>
-        <div class="stat-val" id="statYearVal">+0</div>
-      </div>
-    </section>
-
     <!-- Chart Card -->
     <section class="card">
       <div class="section-head">
@@ -913,21 +869,6 @@
         document.getElementById('progEta').textContent = '';
       }
 
-      const spanDays = Math.max(1, daysBetween(first.date, latest.date));
-      const totalDiff = latest.total - first.total;
-      document.getElementById('statRecentLabel').textContent = `최근 ${spanDays}일 증가`;
-      document.getElementById('statRecentVal').textContent = `${totalDiff >= 0 ? '+' : ''}${formatNum(totalDiff)}`;
-
-      const curMonth = latest.date.slice(0, 7);
-      const curYear = latest.date.slice(0, 4);
-      const beforeMonth = [...list].reverse().find(r => r.date.slice(0, 7) < curMonth);
-      const monthDiff = latest.total - (beforeMonth ? beforeMonth.total : first.total);
-      document.getElementById('statMonthVal').textContent = `${monthDiff >= 0 ? '+' : ''}${formatNum(monthDiff)}`;
-
-      const beforeYear = [...list].reverse().find(r => r.date.slice(0, 4) < curYear);
-      const yearDiff = latest.total - (beforeYear ? beforeYear.total : first.total);
-      document.getElementById('statYearVal').textContent = `${yearDiff >= 0 ? '+' : ''}${formatNum(yearDiff)}`;
-
       renderChart(list);
       renderRoadmap(curIdx);
       renderAdminTable();
@@ -1132,7 +1073,6 @@
       }
 
       if (editingDate) {
-        // 기존 수정 항목을 제거 후 새 날짜/총값으로 대체해 중복 생성 방지
         records = records.filter(r => r.date !== editingDate && r.date !== date);
         records.push({ date, total });
         resetEditState();
