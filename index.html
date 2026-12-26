@@ -336,7 +336,7 @@
       margin-top: 1px;
     }
 
-    /* Admin Section (Hidden by default) */
+    /* Admin Section (Hidden until Alt+A or long-press signature) */
     .admin-panel {
       display: none;
     }
@@ -503,47 +503,8 @@
     .footer-sig {
       cursor: default;
       padding: 6px 10px;
+      touch-action: manipulation;
     }
-
-    /* Auth Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(17, 24, 39, 0.45);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 999;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal-card {
-      width: 100%;
-      max-width: 340px;
-      background: #fff;
-      border-radius: 16px;
-      padding: 22px;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
-    }
-    .modal-card h3 { font-size: 16px; font-weight: 800; margin-bottom: 6px; }
-    .modal-card p { font-size: 12px; color: var(--sub); margin-bottom: 14px; }
-    .modal-card input {
-      width: 100%;
-      height: 40px;
-      padding: 0 12px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      font-size: 14px;
-      margin-bottom: 6px;
-      outline: none;
-    }
-    .auth-error {
-      font-size: 12px;
-      color: var(--danger);
-      min-height: 18px;
-      margin-bottom: 8px;
-    }
-    .modal-btns { display: flex; justify-content: flex-end; gap: 8px; }
   </style>
 </head>
 <body>
@@ -632,7 +593,7 @@
     <section class="card admin-panel" id="adminPanel">
       <div class="admin-head">
         <div class="admin-title">🔧 관리자 <span class="sync-badge" id="syncBadge">로컬 모드</span></div>
-        <button class="btn-sm" id="lockAdminBtn">잠금</button>
+        <button class="btn-sm" id="lockAdminBtn">닫기</button>
       </div>
       <div class="admin-form">
         <div class="field">
@@ -668,27 +629,12 @@
     </footer>
   </div>
 
-  <!-- Admin Auth Modal -->
-  <div class="modal-backdrop" id="authModal">
-    <div class="modal-card">
-      <h3>관리자 인증</h3>
-      <p>비밀번호를 입력하세요.</p>
-      <input type="password" id="authPassInput" placeholder="비밀번호" autocomplete="off" />
-      <div class="auth-error" id="authError"></div>
-      <div class="modal-btns">
-        <button class="btn-outline" id="authCancelBtn">취소</button>
-        <button class="btn-save" id="authConfirmBtn">확인</button>
-      </div>
-    </div>
-  </div>
-
   <script>
     // =========================================================
-    // 설정 영역: Firebase RTDB URL & 관리자 비밀번호 (1520711)
+    // 설정 영역: Firebase RTDB URL (선택)
     // =========================================================
     const FIREBASE_DB_URL = ''; // 예: 'https://your-project-default-rtdb.firebaseio.com'
     const FIREBASE_PATH = '/dohyeon_emblem_records.json';
-    const ADMIN_PASS_HASH = 'c104c1845617843673873a13b72654b1972b9694f3979a8d69a0b48c60475c62';
 
     const STORAGE_KEY = 'dohyeon_emblem_tracker_v1';
 
@@ -855,8 +801,7 @@
 
     let records = loadLocalRecords();
     let chartMode = 'day';
-    let isAdminUnlocked = false;
-    let firebaseEnabled = Boolean(FIREBASE_DB_URL.trim());
+    const firebaseEnabled = Boolean(FIREBASE_DB_URL.trim());
 
     function sortRecords(list) {
       return [...list].sort((a, b) => a.date.localeCompare(b.date));
@@ -1158,77 +1103,39 @@
       showStatus(`${date} 삭제됨`);
     };
 
-    // SHA-256 검증 (crypto.subtle 불가 환경 폴백 포함)
-    async function verifyPassword(pass) {
-      if (window.crypto && window.crypto.subtle) {
-        try {
-          const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pass));
-          const hash = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-          return hash === ADMIN_PASS_HASH;
-        } catch {}
-      }
-      return pass === '1520711';
-    }
-
-    function openAuthModal() {
-      if (isAdminUnlocked) {
-        document.getElementById('adminPanel').classList.add('open');
-        return;
-      }
-      const modal = document.getElementById('authModal');
-      const input = document.getElementById('authPassInput');
-      const err = document.getElementById('authError');
-      input.value = '';
-      err.textContent = '';
-      modal.classList.add('open');
-      setTimeout(() => input.focus(), 50);
-    }
-
-    function closeAuthModal() {
-      document.getElementById('authModal').classList.remove('open');
-    }
-
-    async function verifyAuth() {
-      const pass = document.getElementById('authPassInput').value.trim();
-      const err = document.getElementById('authError');
-      const ok = await verifyPassword(pass);
-      if (ok) {
-        isAdminUnlocked = true;
-        closeAuthModal();
-        const panel = document.getElementById('adminPanel');
-        panel.classList.add('open');
+    function toggleAdminPanel(forceOpen) {
+      const panel = document.getElementById('adminPanel');
+      if (!panel) return;
+      const nextOpen = typeof forceOpen === 'boolean' ? forceOpen : !panel.classList.toggle('open');
+      panel.classList.toggle('open', nextOpen);
+      if (nextOpen) {
         panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        showStatus('관리자 모드 잠금 해제됨');
-      } else {
-        err.textContent = '비밀번호가 일치하지 않습니다.';
+        showStatus('관리자 모드 열림');
       }
     }
 
     // PC Alt+A 트리거
-    document.addEventListener('keydown', (e) => {
-      if (e.altKey && (e.key === 'a' || e.key === 'A' || e.code === 'KeyA')) {
+    window.addEventListener('keydown', (e) => {
+      if (e.altKey && !e.ctrlKey && !e.metaKey && (e.code === 'KeyA' || e.key.toLowerCase() === 'a')) {
         e.preventDefault();
-        openAuthModal();
+        toggleAdminPanel();
       }
-    });
+    }, true);
 
     // 모바일 하단 시그니처 길게 누르기 (600ms)
     let pressTimer = null;
     const footerSig = document.getElementById('footerSig');
-    footerSig.addEventListener('touchstart', () => {
-      pressTimer = setTimeout(openAuthModal, 600);
-    }, { passive: true });
-    footerSig.addEventListener('touchend', () => clearTimeout(pressTimer));
-    footerSig.addEventListener('touchcancel', () => clearTimeout(pressTimer));
-
-    document.getElementById('authCancelBtn').addEventListener('click', closeAuthModal);
-    document.getElementById('authConfirmBtn').addEventListener('click', verifyAuth);
-    document.getElementById('authPassInput').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') verifyAuth();
+    footerSig.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      clearTimeout(pressTimer);
+      pressTimer = setTimeout(() => toggleAdminPanel(true), 600);
     });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => {
+      footerSig.addEventListener(ev, () => clearTimeout(pressTimer));
+    });
+
     document.getElementById('lockAdminBtn').addEventListener('click', () => {
-      isAdminUnlocked = false;
-      document.getElementById('adminPanel').classList.remove('open');
+      toggleAdminPanel(false);
     });
 
     // Admin Save / Bulk
