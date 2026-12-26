@@ -3,17 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>도현 누적 유저 트래커</title>
+  <title>도현 누적 시청자</title>
   <style>
     :root {
-      --bg: #f5f7fa;
+      --bg: #f4f8fb;
       --card: #ffffff;
       --text: #111827;
       --sub: #6b7280;
-      --border: #e5e7eb;
-      --accent: #4d8b74;
-      --accent-soft: #e6f2ed;
-      --bar-bg: #e5e7eb;
+      --border: #e2ecf3;
+      --accent: #7ec4e8;
+      --accent-dark: #5aaed8;
+      --accent-soft: #eaf6fc;
+      --bar-bg: #e5eff5;
       --danger: #dc2626;
       --shadow: 0 2px 10px rgba(17, 24, 39, 0.04);
       --radius: 16px;
@@ -55,29 +56,7 @@
       color: var(--sub);
       margin-top: 2px;
     }
-    .header-controls {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .theme-dots {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .theme-dot {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      border: 2px solid transparent;
-      cursor: pointer;
-      transition: transform 0.15s;
-    }
-    .theme-dot:hover { transform: scale(1.1); }
-    .theme-dot.active {
-      border-color: #111827;
-      box-shadow: 0 0 0 2px #fff inset;
-    }
+
     .btn-outline {
       background: #fff;
       border: 1px solid var(--border);
@@ -90,11 +69,6 @@
       transition: all 0.15s;
     }
     .btn-outline:hover { background: #f9fafb; }
-    .btn-outline.active {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-      color: var(--accent);
-    }
 
     /* Card */
     .card {
@@ -192,7 +166,7 @@
       font-weight: 800;
     }
     .progress-summary .accent {
-      color: var(--accent);
+      color: var(--accent-dark);
     }
     .progress-eta {
       margin-top: 4px;
@@ -388,7 +362,7 @@
       padding: 3px 8px;
       border-radius: 999px;
       background: var(--accent-soft);
-      color: var(--accent);
+      color: var(--accent-dark);
     }
     .admin-form {
       display: flex;
@@ -416,7 +390,7 @@
       outline: none;
     }
     .field input:focus {
-      border-color: var(--accent);
+      border-color: var(--accent-dark);
     }
     .btn-save {
       height: 40px;
@@ -429,7 +403,7 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .btn-save:hover { filter: brightness(0.95); }
+    .btn-save:hover { background: var(--accent-dark); }
     .admin-diff {
       font-size: 13px;
       color: var(--sub);
@@ -475,7 +449,7 @@
     .status-msg {
       font-size: 13px;
       font-weight: 600;
-      color: var(--accent);
+      color: var(--accent-dark);
       margin-top: 12px;
       min-height: 20px;
     }
@@ -517,7 +491,7 @@
       background: #fef2f2;
     }
 
-    /* Footer signature (long-press trigger on mobile, no pointer hint on desktop) */
+    /* Footer signature */
     .footer {
       text-align: center;
       padding: 12px 0 4px;
@@ -528,7 +502,7 @@
     }
     .footer-sig {
       cursor: default;
-      padding: 4px 8px;
+      padding: 6px 10px;
     }
 
     /* Auth Modal */
@@ -560,8 +534,14 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       font-size: 14px;
-      margin-bottom: 12px;
+      margin-bottom: 6px;
       outline: none;
+    }
+    .auth-error {
+      font-size: 12px;
+      color: var(--danger);
+      min-height: 18px;
+      margin-bottom: 8px;
     }
     .modal-btns { display: flex; justify-content: flex-end; gap: 8px; }
   </style>
@@ -573,15 +553,6 @@
       <div class="header-title">
         <h1>도현 누적 유저 트래커</h1>
         <p id="asOfDate">기준일 불러오는 중...</p>
-      </div>
-      <div class="header-controls">
-        <div class="theme-dots" aria-label="테마 색상 선택">
-          <button class="theme-dot" style="background:#c46a54" data-accent="#c46a54" data-soft="#faeae6" title="코랄"></button>
-          <button class="theme-dot active" style="background:#4d8b74" data-accent="#4d8b74" data-soft="#e6f2ed" title="세이지 그린"></button>
-          <button class="theme-dot" style="background:#7a63b8" data-accent="#7a63b8" data-soft="#efeaf9" title="퍼플"></button>
-          <button class="theme-dot" style="background:#a6821c" data-accent="#a6821c" data-soft="#f7f0db" title="머스타드"></button>
-        </div>
-        <button class="btn-outline" id="demoToggleBtn">예시 데이터로 미리보기</button>
       </div>
     </header>
 
@@ -702,7 +673,8 @@
     <div class="modal-card">
       <h3>관리자 인증</h3>
       <p>비밀번호를 입력하세요.</p>
-      <input type="password" id="authPassInput" placeholder="비밀번호" />
+      <input type="password" id="authPassInput" placeholder="비밀번호" autocomplete="off" />
+      <div class="auth-error" id="authError"></div>
       <div class="modal-btns">
         <button class="btn-outline" id="authCancelBtn">취소</button>
         <button class="btn-save" id="authConfirmBtn">확인</button>
@@ -712,15 +684,13 @@
 
   <script>
     // =========================================================
-    // 설정 영역: Firebase RTDB URL & SHA-256 비밀번호 해시
-    // 비밀번호: 1520711
+    // 설정 영역: Firebase RTDB URL & 관리자 비밀번호 (1520711)
     // =========================================================
     const FIREBASE_DB_URL = ''; // 예: 'https://your-project-default-rtdb.firebaseio.com'
     const FIREBASE_PATH = '/dohyeon_emblem_records.json';
-    const ADMIN_PASS_HASH = 'c81e63b4b9c717a7a69f48e19df55e97566cb13f05c838a948330c2c9d5616d6';
+    const ADMIN_PASS_HASH = 'c104c1845617843673873a13b72654b1972b9694f3979a8d69a0b48c60475c62';
 
     const STORAGE_KEY = 'dohyeon_emblem_tracker_v1';
-    const THEME_KEY = 'dohyeon_emblem_theme_v1';
 
     const TIERS = [
       { id: 's3', tier: 'silver',   rank: '3', name: '실버 3',     short: '500만',   min: 5000000 },
@@ -883,20 +853,7 @@
       { date: '2026-12-26', total: 19889722 }
     ];
 
-    const DEMO_DATA = [
-      { date: '2025-12-31', total: 11200000 },
-      { date: '2026-03-31', total: 13100000 },
-      { date: '2026-06-30', total: 15250000 },
-      { date: '2026-09-30', total: 17400000 },
-      { date: '2026-11-30', total: 18900000 },
-      { date: '2026-12-20', total: 19610000 },
-      { date: '2026-12-22', total: 19695000 },
-      { date: '2026-12-24', total: 19790000 },
-      { date: '2026-12-26', total: 19889722 }
-    ];
-
     let records = loadLocalRecords();
-    let isDemo = false;
     let chartMode = 'day';
     let isAdminUnlocked = false;
     let firebaseEnabled = Boolean(FIREBASE_DB_URL.trim());
@@ -959,10 +916,6 @@
       }
     }
 
-    function getActiveRecords() {
-      return sortRecords(isDemo ? DEMO_DATA : records);
-    }
-
     function formatNum(n) {
       return Math.round(n).toLocaleString('ko-KR');
     }
@@ -994,7 +947,7 @@
     }
 
     function render() {
-      const list = getActiveRecords();
+      const list = sortRecords(records);
       if (!list.length) {
         document.getElementById('asOfDate').textContent = '기록 없음';
         document.getElementById('heroTotal').textContent = '0명';
@@ -1004,7 +957,7 @@
 
       const latest = list[list.length - 1];
       const first = list[0];
-      document.getElementById('asOfDate').textContent = `${latest.date} 기준${isDemo ? ' (예시 데이터)' : ''}`;
+      document.getElementById('asOfDate').textContent = `${latest.date} 기준`;
       document.getElementById('heroTotal').textContent = `${formatNum(latest.total)}명`;
 
       const { curIdx, cur, next } = getTierInfo(latest.total);
@@ -1205,10 +1158,16 @@
       showStatus(`${date} 삭제됨`);
     };
 
-    // SHA-256 Admin Auth
-    async function sha256Hex(text) {
-      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    // SHA-256 검증 (crypto.subtle 불가 환경 폴백 포함)
+    async function verifyPassword(pass) {
+      if (window.crypto && window.crypto.subtle) {
+        try {
+          const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pass));
+          const hash = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+          return hash === ADMIN_PASS_HASH;
+        } catch {}
+      }
+      return pass === '1520711';
     }
 
     function openAuthModal() {
@@ -1218,7 +1177,9 @@
       }
       const modal = document.getElementById('authModal');
       const input = document.getElementById('authPassInput');
+      const err = document.getElementById('authError');
       input.value = '';
+      err.textContent = '';
       modal.classList.add('open');
       setTimeout(() => input.focus(), 50);
     }
@@ -1228,28 +1189,30 @@
     }
 
     async function verifyAuth() {
-      const pass = document.getElementById('authPassInput').value;
-      const hash = await sha256Hex(pass);
-      if (hash === ADMIN_PASS_HASH) {
+      const pass = document.getElementById('authPassInput').value.trim();
+      const err = document.getElementById('authError');
+      const ok = await verifyPassword(pass);
+      if (ok) {
         isAdminUnlocked = true;
         closeAuthModal();
-        document.getElementById('adminPanel').classList.add('open');
+        const panel = document.getElementById('adminPanel');
+        panel.classList.add('open');
+        panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
         showStatus('관리자 모드 잠금 해제됨');
       } else {
-        showStatus('비밀번호가 일치하지 않습니다.');
-        closeAuthModal();
+        err.textContent = '비밀번호가 일치하지 않습니다.';
       }
     }
 
-    // PC Alt+A trigger
+    // PC Alt+A 트리거
     document.addEventListener('keydown', (e) => {
-      if (e.altKey && e.key.toLowerCase() === 'a') {
+      if (e.altKey && (e.key === 'a' || e.key === 'A' || e.code === 'KeyA')) {
         e.preventDefault();
         openAuthModal();
       }
     });
 
-    // Mobile long-press signature trigger
+    // 모바일 하단 시그니처 길게 누르기 (600ms)
     let pressTimer = null;
     const footerSig = document.getElementById('footerSig');
     footerSig.addEventListener('touchstart', () => {
@@ -1268,7 +1231,7 @@
       document.getElementById('adminPanel').classList.remove('open');
     });
 
-    // Admin Save / Bulk / Preview
+    // Admin Save / Bulk
     document.getElementById('saveRecordBtn').addEventListener('click', async () => {
       const date = document.getElementById('inputDate').value;
       const total = Number(document.getElementById('inputTotal').value);
@@ -1284,8 +1247,6 @@
         records.push({ date, total });
         showStatus(`${date} 추가됨`);
       }
-      isDemo = false;
-      document.getElementById('demoToggleBtn').classList.remove('active');
       await pushToFirebase();
       render();
     });
@@ -1325,41 +1286,16 @@
       }
     });
 
-    document.getElementById('demoToggleBtn').addEventListener('click', function() {
-      isDemo = !isDemo;
-      this.classList.toggle('active', isDemo);
-      this.textContent = isDemo ? '내 기록으로 돌아가기' : '예시 데이터로 미리보기';
-      render();
-    });
-
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         chartMode = btn.dataset.mode;
-        renderChart(getActiveRecords());
+        renderChart(sortRecords(records));
       });
-    });
-
-    function applyTheme(accent, soft) {
-      document.documentElement.style.setProperty('--accent', accent);
-      document.documentElement.style.setProperty('--accent-soft', soft);
-      document.querySelectorAll('.theme-dot').forEach(d => {
-        d.classList.toggle('active', d.dataset.accent === accent);
-      });
-      localStorage.setItem(THEME_KEY, JSON.stringify({ accent, soft }));
-    }
-
-    document.querySelectorAll('.theme-dot').forEach(dot => {
-      dot.addEventListener('click', () => applyTheme(dot.dataset.accent, dot.dataset.soft));
     });
 
     // Init
-    try {
-      const savedTheme = JSON.parse(localStorage.getItem(THEME_KEY));
-      if (savedTheme?.accent) applyTheme(savedTheme.accent, savedTheme.soft);
-    } catch {}
-
     const today = new Date().toISOString().slice(0, 10);
     document.getElementById('inputDate').value = today;
     if (records.length) {
