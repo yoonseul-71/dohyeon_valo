@@ -798,7 +798,6 @@
     let chartMode = 'year';
     let editingDate = null;
     let isInitialRender = true;
-    let userScrolledRoadmap = false;
     const firebaseEnabled = Boolean(FIREBASE_DB_URL.trim());
 
     function sortRecords(list) {
@@ -938,11 +937,7 @@
       }
 
       renderChart(list);
-      if (resetRoadmapPos || !userScrolledRoadmap) {
-        renderRoadmap(curIdx);
-      } else {
-        renderRoadmap(curIdx, true);
-      }
+      renderRoadmap(curIdx, !resetRoadmapPos);
       renderAdminTable();
       updateDiffPreview();
 
@@ -1063,7 +1058,7 @@
       el.innerHTML = TIERS.map((t, idx) => {
         const cls = idx === curIdx ? 'current' : (idx > curIdx ? 'locked' : '');
         return `
-          <div class="roadmap-item ${cls}">
+          <div class="roadmap-item ${cls}" data-idx="${idx}">
             ${getEmblemSVG(t)}
             <div class="rm-name">${t.name}</div>
             <div class="rm-req">${t.short}</div>
@@ -1075,25 +1070,11 @@
         return;
       }
 
-      const applyInitialPosition = () => {
-        const active = el.querySelector('.current');
-        if (!active) return;
-        const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
-        // 1번 사진처럼 앞쪽 등급들도 보이면서 현재 등급이 뷰포트 안에 들어오도록 위치 고정
-        const desired = active.offsetLeft - el.clientWidth * 0.48;
-        el.scrollLeft = Math.max(0, Math.min(maxScroll, desired));
-      };
-
-      applyInitialPosition();
+      el.scrollLeft = 0;
       requestAnimationFrame(() => {
-        applyInitialPosition();
-        requestAnimationFrame(applyInitialPosition);
+        el.scrollLeft = 0;
       });
     }
-
-    const roadmapEl = document.getElementById('roadmapList');
-    roadmapEl.addEventListener('pointerdown', () => { userScrolledRoadmap = true; });
-    roadmapEl.addEventListener('wheel', () => { userScrolledRoadmap = true; }, { passive: true });
 
     function renderAdminTable() {
       const tbody = document.getElementById('recordTableBody');
@@ -1161,7 +1142,6 @@
       records = records.filter(r => r.date !== date);
       if (editingDate === date) resetEditState();
       await pushToFirebase();
-      userScrolledRoadmap = false;
       render(true);
       showStatus(`${date} 삭제됨`);
     };
@@ -1230,7 +1210,6 @@
       }
 
       await pushToFirebase();
-      userScrolledRoadmap = false;
       render(true);
     });
 
@@ -1262,7 +1241,6 @@
       if (count > 0) {
         resetEditState();
         await pushToFirebase();
-        userScrolledRoadmap = false;
         render(true);
         document.getElementById('bulkTextarea').value = '';
         showStatus(`${count}건 일괄 반영됨`);
