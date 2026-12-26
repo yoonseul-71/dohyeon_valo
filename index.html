@@ -797,6 +797,7 @@
     let records = loadLocalRecords();
     let chartMode = 'year';
     let editingDate = null;
+    let isInitialRender = true;
     const firebaseEnabled = Boolean(FIREBASE_DB_URL.trim());
 
     function sortRecords(list) {
@@ -936,9 +937,14 @@
       }
 
       renderChart(list);
-      renderRoadmap(curIdx);
+      renderRoadmap(curIdx, !isInitialRender);
       renderAdminTable();
       updateDiffPreview();
+
+      if (isInitialRender) {
+        window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+        isInitialRender = false;
+      }
     }
 
     function renderChart(list) {
@@ -1045,7 +1051,7 @@
       scrollEl.scrollLeft = scrollEl.scrollWidth;
     }
 
-    function renderRoadmap(curIdx) {
+    function renderRoadmap(curIdx, smooth = false) {
       const el = document.getElementById('roadmapList');
       el.innerHTML = TIERS.map((t, idx) => {
         const cls = idx === curIdx ? 'current' : (idx > curIdx ? 'locked' : '');
@@ -1056,8 +1062,18 @@
             <div class="rm-req">${t.short}</div>
           </div>`;
       }).join('');
+
       const active = el.querySelector('.current');
-      if (active) active.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      if (active) {
+        const targetLeft = Math.max(
+          0,
+          active.offsetLeft - (el.clientWidth - active.clientWidth) / 2
+        );
+        el.scrollTo({
+          left: targetLeft,
+          behavior: smooth ? 'smooth' : 'auto'
+        });
+      }
     }
 
     function renderAdminTable() {
@@ -1242,6 +1258,9 @@
       });
     });
 
+    if ('scrollRestoration' in history) {
+      history.scrollRestoration = 'manual';
+    }
     const today = new Date().toISOString().slice(0, 10);
     document.getElementById('inputDate').value = today;
     if (records.length) {
