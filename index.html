@@ -1,1 +1,1372 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>도현 누적 유저 트래커</title>
+  <style>
+    :root {
+      --bg: #f5f7fa;
+      --card: #ffffff;
+      --text: #111827;
+      --sub: #6b7280;
+      --border: #e5e7eb;
+      --accent: #4d8b74;
+      --accent-soft: #e6f2ed;
+      --bar-bg: #e5e7eb;
+      --danger: #dc2626;
+      --shadow: 0 2px 10px rgba(17, 24, 39, 0.04);
+      --radius: 16px;
+    }
 
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans KR', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px 16px 60px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 4px 4px 8px;
+    }
+    .header-title h1 {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .header-title p {
+      font-size: 13px;
+      color: var(--sub);
+      margin-top: 2px;
+    }
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .theme-dots {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .theme-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+    .theme-dot:hover { transform: scale(1.1); }
+    .theme-dot.active {
+      border-color: #111827;
+      box-shadow: 0 0 0 2px #fff inset;
+    }
+    .btn-outline {
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-outline:hover { background: #f9fafb; }
+    .btn-outline.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Card */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+    }
+
+    /* Hero Card */
+    .hero {
+      text-align: center;
+      padding: 28px 24px;
+    }
+    .hero-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--sub);
+    }
+    .hero-total {
+      font-size: clamp(32px, 6vw, 48px);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      margin: 4px 0 22px;
+      color: #111827;
+    }
+    .emblem-stage {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: clamp(20px, 6vw, 64px);
+      margin-bottom: 24px;
+    }
+    .emblem-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      min-width: 110px;
+    }
+    .emblem-box svg {
+      width: 108px;
+      height: 108px;
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.12));
+    }
+    .emblem-box.next svg {
+      opacity: 0.42;
+      filter: grayscale(0.15) drop-shadow(0 4px 8px rgba(0, 0, 0, 0.08));
+    }
+    .emblem-role {
+      font-size: 12px;
+      color: var(--sub);
+      margin-top: 2px;
+    }
+    .emblem-name {
+      font-size: 15px;
+      font-weight: 800;
+    }
+    .emblem-arrow {
+      font-size: 24px;
+      color: #9ca3af;
+      margin-bottom: 28px;
+    }
+
+    /* Progress Bar */
+    .progress-wrap {
+      max-width: 100%;
+      margin: 0 auto;
+    }
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background: var(--bar-bg);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+    .progress-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--sub);
+      margin-top: 6px;
+      font-weight: 600;
+    }
+    .progress-summary {
+      margin-top: 14px;
+      font-size: 18px;
+      font-weight: 800;
+    }
+    .progress-summary .accent {
+      color: var(--accent);
+    }
+    .progress-eta {
+      margin-top: 4px;
+      font-size: 13px;
+      color: var(--sub);
+    }
+
+    /* Stats Row */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 640px) {
+      .stats-grid { grid-template-columns: 1fr; }
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      padding: 18px 20px;
+    }
+    .stat-label {
+      font-size: 12px;
+      color: var(--sub);
+      font-weight: 600;
+    }
+    .stat-val {
+      font-size: 24px;
+      font-weight: 800;
+      margin-top: 6px;
+      letter-spacing: -0.02em;
+    }
+
+    /* Chart Card */
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      gap: 10px;
+    }
+    .section-head h2 {
+      font-size: 16px;
+      font-weight: 800;
+    }
+    .tab-group {
+      display: flex;
+      gap: 6px;
+    }
+    .tab-btn {
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .chart-area {
+      height: 190px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 14px;
+      padding: 24px 12px 0;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+    }
+    .bar-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 48px;
+      flex: 1;
+      max-width: 68px;
+      height: 100%;
+      justify-content: flex-end;
+    }
+    .bar-val {
+      font-size: 11px;
+      color: var(--sub);
+      margin-bottom: 6px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .bar-rect {
+      width: 100%;
+      background: var(--accent);
+      border-radius: 8px 8px 0 0;
+      min-height: 6px;
+      transition: height 0.35s ease;
+    }
+    .chart-labels {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      padding: 8px 12px 0;
+      overflow-x: auto;
+    }
+    .chart-label-item {
+      min-width: 48px;
+      flex: 1;
+      max-width: 68px;
+      text-align: center;
+      font-size: 11px;
+      color: var(--sub);
+      font-weight: 600;
+    }
+    .chart-caption {
+      font-size: 12px;
+      color: var(--sub);
+      margin-top: 12px;
+    }
+
+    /* Roadmap */
+    .roadmap-scroll {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 6px 2px 14px;
+      scrollbar-width: thin;
+    }
+    .roadmap-item {
+      min-width: 90px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px 8px;
+      border-radius: 12px;
+      border: 1.5px solid transparent;
+      text-align: center;
+      transition: all 0.15s;
+    }
+    .roadmap-item.current {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .roadmap-item.locked svg {
+      opacity: 0.28;
+      filter: grayscale(0.9);
+    }
+    .roadmap-item.locked .rm-name,
+    .roadmap-item.locked .rm-req {
+      color: #9ca3af;
+    }
+    .roadmap-item svg {
+      width: 56px;
+      height: 56px;
+      margin-bottom: 6px;
+    }
+    .rm-name {
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .rm-req {
+      font-size: 11px;
+      color: var(--sub);
+      margin-top: 1px;
+    }
+
+    /* Admin Section (Hidden by default) */
+    .admin-panel {
+      display: none;
+    }
+    .admin-panel.open {
+      display: block;
+    }
+    .admin-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .admin-title {
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .sync-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .admin-form {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 10px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .field label {
+      font-size: 12px;
+      color: var(--sub);
+      font-weight: 600;
+    }
+    .field input {
+      height: 40px;
+      padding: 0 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+    .field input:focus {
+      border-color: var(--accent);
+    }
+    .btn-save {
+      height: 40px;
+      padding: 0 20px;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-save:hover { filter: brightness(0.95); }
+    .admin-diff {
+      font-size: 13px;
+      color: var(--sub);
+      margin-top: 10px;
+    }
+    .bulk-toggle {
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      user-select: none;
+    }
+    .bulk-box {
+      display: none;
+      margin-top: 10px;
+      padding: 12px;
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .bulk-box.open { display: block; }
+    .bulk-box textarea {
+      width: 100%;
+      min-height: 90px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 13px;
+      resize: vertical;
+    }
+    .bulk-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      gap: 8px;
+    }
+    .status-msg {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent);
+      margin-top: 12px;
+      min-height: 20px;
+    }
+    .record-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+    }
+    .record-table td {
+      padding: 12px 6px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+    }
+    .record-table td.num {
+      text-align: right;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .record-table td.actions {
+      text-align: right;
+      width: 130px;
+      white-space: nowrap;
+    }
+    .btn-sm {
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 4px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-left: 4px;
+    }
+    .btn-sm:hover { background: #f3f4f6; }
+    .btn-sm.del:hover {
+      border-color: var(--danger);
+      color: var(--danger);
+      background: #fef2f2;
+    }
+
+    /* Footer signature (long-press trigger on mobile, no pointer hint on desktop) */
+    .footer {
+      text-align: center;
+      padding: 12px 0 4px;
+      font-size: 12px;
+      color: #9ca3af;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .footer-sig {
+      cursor: default;
+      padding: 4px 8px;
+    }
+
+    /* Auth Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 340px;
+      background: #fff;
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+    }
+    .modal-card h3 { font-size: 16px; font-weight: 800; margin-bottom: 6px; }
+    .modal-card p { font-size: 12px; color: var(--sub); margin-bottom: 14px; }
+    .modal-card input {
+      width: 100%;
+      height: 40px;
+      padding: 0 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      margin-bottom: 12px;
+      outline: none;
+    }
+    .modal-btns { display: flex; justify-content: flex-end; gap: 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-title">
+        <h1>도현 누적 유저 트래커</h1>
+        <p id="asOfDate">기준일 불러오는 중...</p>
+      </div>
+      <div class="header-controls">
+        <div class="theme-dots" aria-label="테마 색상 선택">
+          <button class="theme-dot" style="background:#c46a54" data-accent="#c46a54" data-soft="#faeae6" title="코랄"></button>
+          <button class="theme-dot active" style="background:#4d8b74" data-accent="#4d8b74" data-soft="#e6f2ed" title="세이지 그린"></button>
+          <button class="theme-dot" style="background:#7a63b8" data-accent="#7a63b8" data-soft="#efeaf9" title="퍼플"></button>
+          <button class="theme-dot" style="background:#a6821c" data-accent="#a6821c" data-soft="#f7f0db" title="머스타드"></button>
+        </div>
+        <button class="btn-outline" id="demoToggleBtn">예시 데이터로 미리보기</button>
+      </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="card hero">
+      <div class="hero-label">누적 유저</div>
+      <div class="hero-total" id="heroTotal">0명</div>
+
+      <div class="emblem-stage">
+        <div class="emblem-box">
+          <div id="curBadgeSvg"></div>
+          <div class="emblem-role">현재</div>
+          <div class="emblem-name" id="curBadgeName">-</div>
+        </div>
+        <div class="emblem-arrow" id="badgeArrow">→</div>
+        <div class="emblem-box next" id="nextBadgeBox">
+          <div id="nextBadgeSvg"></div>
+          <div class="emblem-role">다음 목표</div>
+          <div class="emblem-name" id="nextBadgeName">-</div>
+        </div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill" style="width:0%"></div>
+        </div>
+        <div class="progress-labels">
+          <span id="progMinLabel">0</span>
+          <span id="progPctLabel">0%</span>
+          <span id="progMaxLabel">0</span>
+        </div>
+        <div class="progress-summary" id="progSummary">-</div>
+        <div class="progress-eta" id="progEta">-</div>
+      </div>
+    </section>
+
+    <!-- Stats Row -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label" id="statRecentLabel">최근 증가</div>
+        <div class="stat-val" id="statRecentVal">+0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">이번 달 증가</div>
+        <div class="stat-val" id="statMonthVal">+0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">올해 증가</div>
+        <div class="stat-val" id="statYearVal">+0</div>
+      </div>
+    </section>
+
+    <!-- Chart Card -->
+    <section class="card">
+      <div class="section-head">
+        <h2>증가 추이</h2>
+        <div class="tab-group">
+          <button class="tab-btn" data-mode="year">년도별</button>
+          <button class="tab-btn" data-mode="month">월별</button>
+          <button class="tab-btn active" data-mode="day">일별</button>
+        </div>
+      </div>
+      <div class="chart-area" id="chartBars"></div>
+      <div class="chart-labels" id="chartLabels"></div>
+      <div class="chart-caption" id="chartCaption"></div>
+    </section>
+
+    <!-- Roadmap -->
+    <section class="card">
+      <div class="section-head">
+        <h2>등급 로드맵</h2>
+      </div>
+      <div class="roadmap-scroll" id="roadmapList"></div>
+    </section>
+
+    <!-- Admin Panel (Hidden until Alt+A or long-press signature) -->
+    <section class="card admin-panel" id="adminPanel">
+      <div class="admin-head">
+        <div class="admin-title">🔧 관리자 <span class="sync-badge" id="syncBadge">로컬 모드</span></div>
+        <button class="btn-sm" id="lockAdminBtn">잠금</button>
+      </div>
+      <div class="admin-form">
+        <div class="field">
+          <label for="inputDate">날짜</label>
+          <input type="date" id="inputDate" />
+        </div>
+        <div class="field" style="flex:1; min-width:180px;">
+          <label for="inputTotal">그날의 누적 유저 총값</label>
+          <input type="number" id="inputTotal" placeholder="예: 19889722" min="0" />
+        </div>
+        <button class="btn-save" id="saveRecordBtn">저장</button>
+      </div>
+      <div class="admin-diff" id="adminDiffPreview">직전 기록 대비 변화가 여기에 표시됩니다.</div>
+
+      <div class="bulk-toggle" id="bulkToggle">▶ 과거 기록 한꺼번에 넣기</div>
+      <div class="bulk-box" id="bulkBox">
+        <textarea id="bulkTextarea" placeholder="한 줄에 하나씩 '날짜 총값' 형식으로 입력하세요.&#10;예시:&#10;2026-01-01 11385033&#10;2026-12-26 19889722"></textarea>
+        <div class="bulk-actions">
+          <span style="font-size:12px; color:var(--sub);">공백 또는 쉼표(,)로 구분 가능</span>
+          <button class="btn-outline" id="bulkImportBtn">일괄 추가</button>
+        </div>
+      </div>
+
+      <div class="status-msg" id="statusMsg"></div>
+
+      <table class="record-table">
+        <tbody id="recordTableBody"></tbody>
+      </table>
+    </section>
+
+    <footer class="footer">
+      <span class="footer-sig" id="footerSig">윤슬ツ</span>
+    </footer>
+  </div>
+
+  <!-- Admin Auth Modal -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal-card">
+      <h3>관리자 인증</h3>
+      <p>비밀번호를 입력하세요.</p>
+      <input type="password" id="authPassInput" placeholder="비밀번호" />
+      <div class="modal-btns">
+        <button class="btn-outline" id="authCancelBtn">취소</button>
+        <button class="btn-save" id="authConfirmBtn">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // 설정 영역: Firebase RTDB URL & SHA-256 비밀번호 해시
+    // 비밀번호: 1520711
+    // =========================================================
+    const FIREBASE_DB_URL = ''; // 예: 'https://your-project-default-rtdb.firebaseio.com'
+    const FIREBASE_PATH = '/dohyeon_emblem_records.json';
+    const ADMIN_PASS_HASH = 'c81e63b4b9c717a7a69f48e19df55e97566cb13f05c838a948330c2c9d5616d6';
+
+    const STORAGE_KEY = 'dohyeon_emblem_tracker_v1';
+    const THEME_KEY = 'dohyeon_emblem_theme_v1';
+
+    const TIERS = [
+      { id: 's3', tier: 'silver',   rank: '3', name: '실버 3',     short: '500만',   min: 5000000 },
+      { id: 's2', tier: 'silver',   rank: '2', name: '실버 2',     short: '700만',   min: 7000000 },
+      { id: 's1', tier: 'silver',   rank: '1', name: '실버 1',     short: '1,000만', min: 10000000 },
+      { id: 'g3', tier: 'gold',     rank: '3', name: '골드 3',     short: '1,200만', min: 12000000 },
+      { id: 'g2', tier: 'gold',     rank: '2', name: '골드 2',     short: '1,500만', min: 15000000 },
+      { id: 'g1', tier: 'gold',     rank: '1', name: '골드 1',     short: '2,000만', min: 20000000 },
+      { id: 'p3', tier: 'platinum', rank: '3', name: '플래티넘 3', short: '3,000만', min: 30000000 },
+      { id: 'p2', tier: 'platinum', rank: '2', name: '플래티넘 2', short: '5,000만', min: 50000000 },
+      { id: 'p1', tier: 'platinum', rank: '1', name: '플래티넘 1', short: '8,000만', min: 80000000 },
+      { id: 'e3', tier: 'emerald',  rank: '3', name: '에메랄드 3', short: '1억',     min: 100000000 },
+      { id: 'e2', tier: 'emerald',  rank: '2', name: '에메랄드 2', short: '3억',     min: 300000000 },
+      { id: 'e1', tier: 'emerald',  rank: '1', name: '에메랄드 1', short: '5억',     min: 500000000 },
+      { id: 'd3', tier: 'diamond',  rank: '3', name: '다이아 3',   short: '10억',    min: 1000000000 },
+      { id: 'd2', tier: 'diamond',  rank: '2', name: '다이아 2',   short: '13억',    min: 1300000000 },
+      { id: 'd1', tier: 'diamond',  rank: '1', name: '다이아 1',   short: '15억',    min: 1500000000 },
+      { id: 'pr', tier: 'prestige', rank: '★', name: '프레스티지', short: '20억+',   min: 2000000000 }
+    ];
+
+    let svgUid = 0;
+    function getEmblemSVG(tierObj) {
+      const uid = 'em' + (++svgUid);
+      const { tier, rank } = tierObj;
+
+      if (tier === 'silver') {
+        return `
+        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="${uid}r" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#f8fafc"/>
+              <stop offset="45%" stop-color="#94a3b8"/>
+              <stop offset="100%" stop-color="#475569"/>
+            </linearGradient>
+            <radialGradient id="${uid}c" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#64748b"/>
+              <stop offset="65%" stop-color="#334155"/>
+              <stop offset="100%" stop-color="#1e293b"/>
+            </radialGradient>
+          </defs>
+          <circle cx="50" cy="50" r="44" fill="url(#${uid}r)" stroke="#cbd5e1" stroke-width="2"/>
+          <circle cx="50" cy="50" r="35" fill="url(#${uid}c)" stroke="#e2e8f0" stroke-width="1.5"/>
+          <text x="50" y="64" text-anchor="middle" font-size="40" font-weight="900" fill="#ffffff" font-family="Arial Black, sans-serif">${rank}</text>
+        </svg>`;
+      }
+
+      if (tier === 'gold') {
+        return `
+        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="${uid}r" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fef08a"/>
+              <stop offset="40%" stop-color="#eab308"/>
+              <stop offset="100%" stop-color="#854d0e"/>
+            </linearGradient>
+            <radialGradient id="${uid}c" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#d97706"/>
+              <stop offset="65%" stop-color="#b45309"/>
+              <stop offset="100%" stop-color="#78350f"/>
+            </radialGradient>
+          </defs>
+          <circle cx="50" cy="50" r="44" fill="url(#${uid}r)" stroke="#fef9c3" stroke-width="2"/>
+          <circle cx="50" cy="50" r="35" fill="url(#${uid}c)" stroke="#fde047" stroke-width="1.5"/>
+          <text x="50" y="64" text-anchor="middle" font-size="40" font-weight="900" fill="#fefce8" font-family="Arial Black, sans-serif">${rank}</text>
+        </svg>`;
+      }
+
+      if (tier === 'platinum') {
+        return `
+        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="${uid}r" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#f5f3ff"/>
+              <stop offset="45%" stop-color="#a78bfa"/>
+              <stop offset="100%" stop-color="#4c1d95"/>
+            </linearGradient>
+            <linearGradient id="${uid}c" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#7c3aed"/>
+              <stop offset="100%" stop-color="#3b0764"/>
+            </linearGradient>
+          </defs>
+          <path d="M50 8 L87 22 L83 59 C80 76 66 87 50 94 C34 87 20 76 17 59 L13 22 Z" fill="url(#${uid}r)" stroke="#ede9fe" stroke-width="2"/>
+          <path d="M50 16 L79 27 L76 57 C74 71 62 80 50 86 C38 80 26 71 24 57 L21 27 Z" fill="url(#${uid}c)" stroke="#c4b5fd" stroke-width="1.5"/>
+          <path d="M50 8 L63 14 L50 20 L37 14 Z" fill="#f5f3ff"/>
+          <text x="50" y="64" text-anchor="middle" font-size="38" font-weight="900" fill="#ffffff" font-family="Arial Black, sans-serif">${rank}</text>
+        </svg>`;
+      }
+
+      if (tier === 'emerald') {
+        return `
+        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="${uid}r" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#d9f99d"/>
+              <stop offset="50%" stop-color="#22c55e"/>
+              <stop offset="100%" stop-color="#14532d"/>
+            </linearGradient>
+            <linearGradient id="${uid}c" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#16a34a"/>
+              <stop offset="100%" stop-color="#052e16"/>
+            </linearGradient>
+          </defs>
+          <path d="M12 28 L3 22 L8 42 L18 52 Z" fill="#4ade80" stroke="#14532d" stroke-width="1.2"/>
+          <path d="M88 28 L97 22 L92 42 L82 52 Z" fill="#4ade80" stroke="#14532d" stroke-width="1.2"/>
+          <path d="M50 8 L86 21 L82 59 C79 76 66 87 50 94 C34 87 21 76 18 59 L14 21 Z" fill="url(#${uid}r)" stroke="#ecfccb" stroke-width="2"/>
+          <path d="M50 17 L77 27 L74 56 C72 70 61 79 50 85 C39 79 28 70 26 56 L23 27 Z" fill="url(#${uid}c)" stroke="#86efac" stroke-width="1.5"/>
+          <path d="M50 8 L61 15 L50 22 L39 15 Z" fill="#bef264"/>
+          <text x="50" y="64" text-anchor="middle" font-size="38" font-weight="900" fill="#fefce8" font-family="Arial Black, sans-serif">${rank}</text>
+        </svg>`;
+      }
+
+      if (tier === 'diamond') {
+        return `
+        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="${uid}r" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#e0f2fe"/>
+              <stop offset="45%" stop-color="#38bdf8"/>
+              <stop offset="100%" stop-color="#1e3a8a"/>
+            </linearGradient>
+            <linearGradient id="${uid}c" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#2563eb"/>
+              <stop offset="100%" stop-color="#172554"/>
+            </linearGradient>
+          </defs>
+          <path d="M16 20 L4 26 L12 46 L5 58 L20 68 Z" fill="#7dd3fc" stroke="#1e3a8a" stroke-width="1.2"/>
+          <path d="M84 20 L96 26 L88 46 L95 58 L80 68 Z" fill="#7dd3fc" stroke="#1e3a8a" stroke-width="1.2"/>
+          <path d="M50 6 L85 20 L82 59 C78 77 65 88 50 95 C35 88 22 77 18 59 L15 20 Z" fill="url(#${uid}r)" stroke="#f0f9ff" stroke-width="2"/>
+          <path d="M50 16 L76 26 L73 56 C70 70 60 79 50 85 C40 79 30 70 27 56 L24 26 Z" fill="url(#${uid}c)" stroke="#93c5fd" stroke-width="1.5"/>
+          <path d="M50 4 L60 12 L50 21 L40 12 Z" fill="#bae6fd" stroke="#ffffff" stroke-width="1"/>
+          <text x="50" y="64" text-anchor="middle" font-size="38" font-weight="900" fill="#ffffff" font-family="Arial Black, sans-serif">${rank}</text>
+        </svg>`;
+      }
+
+      return `
+      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="${uid}r" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#fde047"/>
+            <stop offset="35%" stop-color="#f472b6"/>
+            <stop offset="70%" stop-color="#a855f7"/>
+            <stop offset="100%" stop-color="#38bdf8"/>
+          </linearGradient>
+          <linearGradient id="${uid}c" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#6366f1"/>
+            <stop offset="55%" stop-color="#4f46e5"/>
+            <stop offset="100%" stop-color="#2e1065"/>
+          </linearGradient>
+        </defs>
+        <path d="M14 22 L2 32 L12 48 L6 62 L24 72 Z" fill="#f472b6" stroke="#fde047" stroke-width="1.2"/>
+        <path d="M86 22 L98 32 L88 48 L94 62 L76 72 Z" fill="#38bdf8" stroke="#fde047" stroke-width="1.2"/>
+        <path d="M50 5 L86 19 L82 60 C78 78 65 89 50 96 C35 89 22 78 18 60 L14 19 Z" fill="url(#${uid}r)" stroke="#fef9c3" stroke-width="2"/>
+        <path d="M50 15 L76 26 L73 56 C70 71 60 80 50 86 C40 80 30 71 27 56 L24 26 Z" fill="url(#${uid}c)" stroke="#f0abfc" stroke-width="1.5"/>
+        <polygon points="50,30 56,44 71,45 59,55 63,70 50,62 37,70 41,55 29,45 44,44" fill="#fef08a" stroke="#ffffff" stroke-width="1.5"/>
+      </svg>`;
+    }
+
+    const DEFAULT_DATA = [
+      { date: '2026-01-01', total: 11385033 },
+      { date: '2026-12-26', total: 19889722 }
+    ];
+
+    const DEMO_DATA = [
+      { date: '2025-12-31', total: 11200000 },
+      { date: '2026-03-31', total: 13100000 },
+      { date: '2026-06-30', total: 15250000 },
+      { date: '2026-09-30', total: 17400000 },
+      { date: '2026-11-30', total: 18900000 },
+      { date: '2026-12-20', total: 19610000 },
+      { date: '2026-12-22', total: 19695000 },
+      { date: '2026-12-24', total: 19790000 },
+      { date: '2026-12-26', total: 19889722 }
+    ];
+
+    let records = loadLocalRecords();
+    let isDemo = false;
+    let chartMode = 'day';
+    let isAdminUnlocked = false;
+    let firebaseEnabled = Boolean(FIREBASE_DB_URL.trim());
+
+    function sortRecords(list) {
+      return [...list].sort((a, b) => a.date.localeCompare(b.date));
+    }
+
+    function loadLocalRecords() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [...DEFAULT_DATA];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) && parsed.length ? sortRecords(parsed) : [...DEFAULT_DATA];
+      } catch {
+        return [...DEFAULT_DATA];
+      }
+    }
+
+    function saveLocalRecords() {
+      records = sortRecords(records);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    }
+
+    async function syncFromFirebase() {
+      const badge = document.getElementById('syncBadge');
+      if (!firebaseEnabled) {
+        badge.textContent = '로컬 모드';
+        return;
+      }
+      try {
+        const url = FIREBASE_DB_URL.replace(/\/+$/, '') + FIREBASE_PATH;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('FB fetch error');
+        const data = await res.json();
+        if (Array.isArray(data) && data.length) {
+          records = sortRecords(data);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+          render();
+        }
+        badge.textContent = 'Firebase 동기화됨';
+      } catch {
+        badge.textContent = '로컬 폴백';
+      }
+    }
+
+    async function pushToFirebase() {
+      saveLocalRecords();
+      if (!firebaseEnabled) return;
+      try {
+        const url = FIREBASE_DB_URL.replace(/\/+$/, '') + FIREBASE_PATH;
+        await fetch(url, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(records)
+        });
+        document.getElementById('syncBadge').textContent = 'Firebase 동기화됨';
+      } catch {
+        document.getElementById('syncBadge').textContent = '로컬 폴백';
+      }
+    }
+
+    function getActiveRecords() {
+      return sortRecords(isDemo ? DEMO_DATA : records);
+    }
+
+    function formatNum(n) {
+      return Math.round(n).toLocaleString('ko-KR');
+    }
+
+    function formatShort(n) {
+      if (n >= 100000000) return (n / 100000000).toFixed(1).replace(/\.0$/, '') + '억';
+      if (n >= 10000) return Math.round(n / 10000).toLocaleString('ko-KR') + '만';
+      return formatNum(n);
+    }
+
+    function daysBetween(d1, d2) {
+      const a = new Date(d1 + 'T00:00:00');
+      const b = new Date(d2 + 'T00:00:00');
+      return Math.max(0, Math.round((b - a) / 86400000));
+    }
+
+    function addDays(dateStr, days) {
+      const d = new Date(dateStr + 'T00:00:00');
+      d.setDate(d.getDate() + days);
+      return d.toISOString().slice(0, 10);
+    }
+
+    function getTierInfo(total) {
+      let curIdx = 0;
+      for (let i = 0; i < TIERS.length; i++) {
+        if (total >= TIERS[i].min) curIdx = i;
+      }
+      return { curIdx, cur: TIERS[curIdx], next: TIERS[curIdx + 1] || null };
+    }
+
+    function render() {
+      const list = getActiveRecords();
+      if (!list.length) {
+        document.getElementById('asOfDate').textContent = '기록 없음';
+        document.getElementById('heroTotal').textContent = '0명';
+        renderAdminTable();
+        return;
+      }
+
+      const latest = list[list.length - 1];
+      const first = list[0];
+      document.getElementById('asOfDate').textContent = `${latest.date} 기준${isDemo ? ' (예시 데이터)' : ''}`;
+      document.getElementById('heroTotal').textContent = `${formatNum(latest.total)}명`;
+
+      const { curIdx, cur, next } = getTierInfo(latest.total);
+      document.getElementById('curBadgeSvg').innerHTML = getEmblemSVG(cur);
+      document.getElementById('curBadgeName').textContent = cur.name;
+
+      if (next) {
+        document.getElementById('badgeArrow').style.display = '';
+        document.getElementById('nextBadgeBox').style.display = '';
+        document.getElementById('nextBadgeSvg').innerHTML = getEmblemSVG(next);
+        document.getElementById('nextBadgeName').textContent = next.name;
+
+        const span = Math.max(1, next.min - cur.min);
+        const pct = Math.min(100, Math.max(0, ((latest.total - cur.min) / span) * 100));
+        const remain = Math.max(0, next.min - latest.total);
+
+        document.getElementById('progressFill').style.width = `${pct.toFixed(1)}%`;
+        document.getElementById('progMinLabel').textContent = cur.short.replace(',', '');
+        document.getElementById('progPctLabel').textContent = `${pct.toFixed(1)}%`;
+        document.getElementById('progMaxLabel').textContent = next.short.replace(',', '');
+        document.getElementById('progSummary').innerHTML = `${next.name}까지 <span class="accent">${formatNum(remain)}명</span> 남음`;
+
+        const spanDays = Math.max(1, daysBetween(first.date, latest.date));
+        const avgDaily = (latest.total - first.total) / spanDays;
+        if (avgDaily > 0 && remain > 0) {
+          const etaDays = Math.ceil(remain / avgDaily);
+          const etaDate = addDays(latest.date, etaDays);
+          document.getElementById('progEta').textContent = `최근 하루 평균 ${formatNum(avgDaily)}명 → 약 ${formatNum(etaDays)}일 뒤(${etaDate}) 예상`;
+        } else {
+          document.getElementById('progEta').textContent = '추가 기록이 쌓이면 예상 달성일이 계산됩니다.';
+        }
+      } else {
+        document.getElementById('badgeArrow').style.display = 'none';
+        document.getElementById('nextBadgeBox').style.display = 'none';
+        document.getElementById('progressFill').style.width = '100%';
+        document.getElementById('progMinLabel').textContent = cur.short;
+        document.getElementById('progPctLabel').textContent = '100%';
+        document.getElementById('progMaxLabel').textContent = 'MAX';
+        document.getElementById('progSummary').innerHTML = `<span class="accent">최고 등급 프레스티지 달성!</span>`;
+        document.getElementById('progEta').textContent = '';
+      }
+
+      const spanDays = Math.max(1, daysBetween(first.date, latest.date));
+      const totalDiff = latest.total - first.total;
+      document.getElementById('statRecentLabel').textContent = `최근 ${spanDays}일 증가`;
+      document.getElementById('statRecentVal').textContent = `${totalDiff >= 0 ? '+' : ''}${formatNum(totalDiff)}`;
+
+      const curMonth = latest.date.slice(0, 7);
+      const curYear = latest.date.slice(0, 4);
+      const beforeMonth = [...list].reverse().find(r => r.date.slice(0, 7) < curMonth);
+      const monthDiff = latest.total - (beforeMonth ? beforeMonth.total : first.total);
+      document.getElementById('statMonthVal').textContent = `${monthDiff >= 0 ? '+' : ''}${formatNum(monthDiff)}`;
+
+      const beforeYear = [...list].reverse().find(r => r.date.slice(0, 4) < curYear);
+      const yearDiff = latest.total - (beforeYear ? beforeYear.total : first.total);
+      document.getElementById('statYearVal').textContent = `${yearDiff >= 0 ? '+' : ''}${formatNum(yearDiff)}`;
+
+      renderChart(list);
+      renderRoadmap(curIdx);
+      renderAdminTable();
+      updateDiffPreview();
+    }
+
+    function renderChart(list) {
+      const barsEl = document.getElementById('chartBars');
+      const labelsEl = document.getElementById('chartLabels');
+      const captionEl = document.getElementById('chartCaption');
+
+      const diffs = [];
+      for (let i = 1; i < list.length; i++) {
+        diffs.push({
+          date: list[i].date,
+          delta: list[i].total - list[i - 1].total,
+          days: Math.max(1, daysBetween(list[i - 1].date, list[i].date))
+        });
+      }
+
+      let groups = [];
+      if (chartMode === 'day') {
+        groups = diffs.slice(-14).map(d => ({
+          label: d.date.slice(5).replace('-', '/'),
+          val: Math.max(0, d.delta),
+          caption: `${d.date} (${d.days}일간 합계) : +${formatNum(d.delta)}명`
+        }));
+      } else if (chartMode === 'month') {
+        const map = {};
+        diffs.forEach(d => {
+          const k = d.date.slice(0, 7);
+          map[k] = (map[k] || 0) + d.delta;
+        });
+        groups = Object.entries(map).slice(-12).map(([k, v]) => ({
+          label: k.slice(2).replace('-', '.'),
+          val: Math.max(0, v),
+          caption: `${k} 합계 : +${formatNum(v)}명`
+        }));
+      } else {
+        const map = {};
+        diffs.forEach(d => {
+          const k = d.date.slice(0, 4);
+          map[k] = (map[k] || 0) + d.delta;
+        });
+        groups = Object.entries(map).map(([k, v]) => ({
+          label: k,
+          val: Math.max(0, v),
+          caption: `${k}년 합계 : +${formatNum(v)}명`
+        }));
+      }
+
+      if (!groups.length) {
+        barsEl.innerHTML = `<div style="color:var(--sub); font-size:13px; padding-bottom:60px;">기록이 2개 이상이면 증가 추이가 표시됩니다.</div>`;
+        labelsEl.innerHTML = '';
+        captionEl.textContent = '';
+        return;
+      }
+
+      const maxVal = Math.max(1, ...groups.map(g => g.val));
+      barsEl.innerHTML = groups.map(g => {
+        const h = Math.max(6, Math.round((g.val / maxVal) * 145));
+        return `
+          <div class="bar-col" title="${g.caption}">
+            <div class="bar-val">${formatShort(g.val)}</div>
+            <div class="bar-rect" style="height:${h}px"></div>
+          </div>`;
+      }).join('');
+      labelsEl.innerHTML = groups.map(g => `<div class="chart-label-item">${g.label}</div>`).join('');
+      captionEl.textContent = groups[groups.length - 1].caption;
+    }
+
+    function renderRoadmap(curIdx) {
+      const el = document.getElementById('roadmapList');
+      el.innerHTML = TIERS.map((t, idx) => {
+        const cls = idx === curIdx ? 'current' : (idx > curIdx ? 'locked' : '');
+        return `
+          <div class="roadmap-item ${cls}">
+            ${getEmblemSVG(t)}
+            <div class="rm-name">${t.name}</div>
+            <div class="rm-req">${t.short}</div>
+          </div>`;
+      }).join('');
+      const active = el.querySelector('.current');
+      if (active) active.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }
+
+    function renderAdminTable() {
+      const tbody = document.getElementById('recordTableBody');
+      const desc = [...records].sort((a, b) => b.date.localeCompare(a.date));
+      tbody.innerHTML = desc.map(r => `
+        <tr>
+          <td>${r.date}</td>
+          <td class="num">${formatNum(r.total)}</td>
+          <td class="actions">
+            <button class="btn-sm" onclick="editRecord('${r.date}')">수정</button>
+            <button class="btn-sm del" onclick="deleteRecord('${r.date}')">삭제</button>
+          </td>
+        </tr>`).join('');
+    }
+
+    function showStatus(msg) {
+      const el = document.getElementById('statusMsg');
+      el.textContent = msg;
+      setTimeout(() => { if (el.textContent === msg) el.textContent = ''; }, 3500);
+    }
+
+    function updateDiffPreview() {
+      const date = document.getElementById('inputDate').value;
+      const val = Number(document.getElementById('inputTotal').value);
+      const preview = document.getElementById('adminDiffPreview');
+      if (!date || !val) {
+        preview.textContent = '날짜와 누적 총값을 입력하면 직전 기록 대비 변화가 표시됩니다.';
+        return;
+      }
+      const prev = [...records].filter(r => r.date < date).sort((a, b) => b.date.localeCompare(a.date))[0];
+      if (!prev) {
+        preview.textContent = '이전 기록이 없습니다. 첫 기준으로 저장됩니다.';
+        return;
+      }
+      const diff = val - prev.total;
+      preview.textContent = `직전 기록(${prev.date}) 대비 ${diff >= 0 ? '+' : ''}${formatNum(diff)}명`;
+    }
+
+    window.editRecord = function(date) {
+      const found = records.find(r => r.date === date);
+      if (!found) return;
+      document.getElementById('inputDate').value = found.date;
+      document.getElementById('inputTotal').value = found.total;
+      updateDiffPreview();
+      document.getElementById('inputTotal').focus();
+    };
+
+    window.deleteRecord = async function(date) {
+      if (records.length <= 1) {
+        showStatus('최소 1개의 기록은 남겨야 합니다.');
+        return;
+      }
+      records = records.filter(r => r.date !== date);
+      await pushToFirebase();
+      render();
+      showStatus(`${date} 삭제됨`);
+    };
+
+    // SHA-256 Admin Auth
+    async function sha256Hex(text) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function openAuthModal() {
+      if (isAdminUnlocked) {
+        document.getElementById('adminPanel').classList.add('open');
+        return;
+      }
+      const modal = document.getElementById('authModal');
+      const input = document.getElementById('authPassInput');
+      input.value = '';
+      modal.classList.add('open');
+      setTimeout(() => input.focus(), 50);
+    }
+
+    function closeAuthModal() {
+      document.getElementById('authModal').classList.remove('open');
+    }
+
+    async function verifyAuth() {
+      const pass = document.getElementById('authPassInput').value;
+      const hash = await sha256Hex(pass);
+      if (hash === ADMIN_PASS_HASH) {
+        isAdminUnlocked = true;
+        closeAuthModal();
+        document.getElementById('adminPanel').classList.add('open');
+        showStatus('관리자 모드 잠금 해제됨');
+      } else {
+        showStatus('비밀번호가 일치하지 않습니다.');
+        closeAuthModal();
+      }
+    }
+
+    // PC Alt+A trigger
+    document.addEventListener('keydown', (e) => {
+      if (e.altKey && e.key.toLowerCase() === 'a') {
+        e.preventDefault();
+        openAuthModal();
+      }
+    });
+
+    // Mobile long-press signature trigger
+    let pressTimer = null;
+    const footerSig = document.getElementById('footerSig');
+    footerSig.addEventListener('touchstart', () => {
+      pressTimer = setTimeout(openAuthModal, 600);
+    }, { passive: true });
+    footerSig.addEventListener('touchend', () => clearTimeout(pressTimer));
+    footerSig.addEventListener('touchcancel', () => clearTimeout(pressTimer));
+
+    document.getElementById('authCancelBtn').addEventListener('click', closeAuthModal);
+    document.getElementById('authConfirmBtn').addEventListener('click', verifyAuth);
+    document.getElementById('authPassInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') verifyAuth();
+    });
+    document.getElementById('lockAdminBtn').addEventListener('click', () => {
+      isAdminUnlocked = false;
+      document.getElementById('adminPanel').classList.remove('open');
+    });
+
+    // Admin Save / Bulk / Preview
+    document.getElementById('saveRecordBtn').addEventListener('click', async () => {
+      const date = document.getElementById('inputDate').value;
+      const total = Number(document.getElementById('inputTotal').value);
+      if (!date || isNaN(total) || total < 0) {
+        showStatus('날짜와 올바른 누적 총값을 입력해 주세요.');
+        return;
+      }
+      const idx = records.findIndex(r => r.date === date);
+      if (idx >= 0) {
+        records[idx].total = total;
+        showStatus(`${date} 수정됨`);
+      } else {
+        records.push({ date, total });
+        showStatus(`${date} 추가됨`);
+      }
+      isDemo = false;
+      document.getElementById('demoToggleBtn').classList.remove('active');
+      await pushToFirebase();
+      render();
+    });
+
+    document.getElementById('inputDate').addEventListener('change', updateDiffPreview);
+    document.getElementById('inputTotal').addEventListener('input', updateDiffPreview);
+
+    document.getElementById('bulkToggle').addEventListener('click', () => {
+      const box = document.getElementById('bulkBox');
+      const toggle = document.getElementById('bulkToggle');
+      const open = box.classList.toggle('open');
+      toggle.textContent = (open ? '▼' : '▶') + ' 과거 기록 한꺼번에 넣기';
+    });
+
+    document.getElementById('bulkImportBtn').addEventListener('click', async () => {
+      const raw = document.getElementById('bulkTextarea').value.trim();
+      if (!raw) return;
+      let count = 0;
+      raw.split('\n').forEach(line => {
+        const parts = line.trim().split(/[\s,]+/);
+        if (parts.length < 2) return;
+        const date = parts[0];
+        const total = Number(parts[1].replace(/,/g, ''));
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || isNaN(total)) return;
+        const idx = records.findIndex(r => r.date === date);
+        if (idx >= 0) records[idx].total = total;
+        else records.push({ date, total });
+        count++;
+      });
+      if (count > 0) {
+        await pushToFirebase();
+        render();
+        document.getElementById('bulkTextarea').value = '';
+        showStatus(`${count}건 일괄 반영됨`);
+      } else {
+        showStatus('형식에 맞는 기록을 찾지 못했습니다.');
+      }
+    });
+
+    document.getElementById('demoToggleBtn').addEventListener('click', function() {
+      isDemo = !isDemo;
+      this.classList.toggle('active', isDemo);
+      this.textContent = isDemo ? '내 기록으로 돌아가기' : '예시 데이터로 미리보기';
+      render();
+    });
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        chartMode = btn.dataset.mode;
+        renderChart(getActiveRecords());
+      });
+    });
+
+    function applyTheme(accent, soft) {
+      document.documentElement.style.setProperty('--accent', accent);
+      document.documentElement.style.setProperty('--accent-soft', soft);
+      document.querySelectorAll('.theme-dot').forEach(d => {
+        d.classList.toggle('active', d.dataset.accent === accent);
+      });
+      localStorage.setItem(THEME_KEY, JSON.stringify({ accent, soft }));
+    }
+
+    document.querySelectorAll('.theme-dot').forEach(dot => {
+      dot.addEventListener('click', () => applyTheme(dot.dataset.accent, dot.dataset.soft));
+    });
+
+    // Init
+    try {
+      const savedTheme = JSON.parse(localStorage.getItem(THEME_KEY));
+      if (savedTheme?.accent) applyTheme(savedTheme.accent, savedTheme.soft);
+    } catch {}
+
+    const today = new Date().toISOString().slice(0, 10);
+    document.getElementById('inputDate').value = today;
+    if (records.length) {
+      document.getElementById('inputTotal').value = records[records.length - 1].total;
+    }
+    render();
+    syncFromFirebase();
+  </script>
+</body>
+</html>
