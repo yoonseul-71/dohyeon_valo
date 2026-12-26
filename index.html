@@ -209,25 +209,43 @@
       border-color: var(--accent);
       color: #fff;
     }
-    .chart-area {
-      height: 195px;
+
+    /* Unified Chart Scroll */
+    .chart-scroll {
+      overflow-x: auto;
+      padding-bottom: 10px;
+      scrollbar-width: thin;
+      scrollbar-color: #cbd5e1 transparent;
+    }
+    .chart-scroll::-webkit-scrollbar {
+      height: 6px;
+    }
+    .chart-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .chart-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+    .chart-track {
       display: flex;
       align-items: flex-end;
       justify-content: center;
       gap: 14px;
-      padding: 28px 12px 0;
-      border-bottom: 1px solid var(--border);
-      overflow-x: auto;
+      min-width: 100%;
+      width: max-content;
+      padding: 18px 10px 0;
+      margin: 0 auto;
     }
     .bar-col {
       display: flex;
       flex-direction: column;
       align-items: center;
-      min-width: 78px;
-      flex: 1;
-      max-width: 112px;
-      height: 100%;
-      justify-content: flex-end;
+      width: 86px;
+      flex-shrink: 0;
+    }
+    .bar-col.year-col {
+      width: 112px;
     }
     .bar-val {
       font-size: 11px;
@@ -237,33 +255,58 @@
       white-space: nowrap;
       font-variant-numeric: tabular-nums;
     }
-    .bar-rect {
+    .bar-stage {
       width: 100%;
+      height: 150px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      border-bottom: 1px solid var(--border);
+    }
+    .bar-rect {
+      width: 56px;
       background: var(--accent);
       border-radius: 8px 8px 0 0;
       min-height: 6px;
       transition: height 0.35s ease;
     }
-    .chart-labels {
-      display: flex;
-      justify-content: center;
-      gap: 14px;
-      padding: 8px 12px 0;
-      overflow-x: auto;
+    .bar-rect:hover {
+      background: var(--accent-dark);
     }
-    .chart-label-item {
-      min-width: 78px;
-      flex: 1;
-      max-width: 112px;
-      text-align: center;
-      font-size: 11px;
+    .bar-label {
+      margin-top: 8px;
+      font-size: 12px;
       color: var(--sub);
       font-weight: 500;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .year-badge-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .year-badge-wrap svg {
+      width: 34px;
+      height: 34px;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.16));
+    }
+    .chart-empty {
+      width: 100%;
+      text-align: center;
+      color: var(--sub);
+      font-size: 13px;
+      padding: 64px 12px;
+      border-bottom: 1px solid var(--border);
     }
     .chart-caption {
       font-size: 12px;
       color: var(--sub);
-      margin-top: 12px;
+      margin-top: 10px;
     }
 
     /* Roadmap */
@@ -273,6 +316,7 @@
       overflow-x: auto;
       padding: 6px 2px 14px;
       scrollbar-width: thin;
+      scrollbar-color: #cbd5e1 transparent;
     }
     .roadmap-item {
       min-width: 92px;
@@ -530,13 +574,14 @@
       <div class="section-head">
         <h2>증가 추이</h2>
         <div class="tab-group">
-          <button class="tab-btn" data-mode="year">년도별</button>
+          <button class="tab-btn active" data-mode="year">년도별</button>
           <button class="tab-btn" data-mode="month">월별</button>
-          <button class="tab-btn active" data-mode="day">일별</button>
+          <button class="tab-btn" data-mode="day">일별</button>
         </div>
       </div>
-      <div class="chart-area" id="chartBars"></div>
-      <div class="chart-labels" id="chartLabels"></div>
+      <div class="chart-scroll" id="chartScroll">
+        <div class="chart-track" id="chartTrack"></div>
+      </div>
       <div class="chart-caption" id="chartCaption"></div>
     </section>
 
@@ -593,6 +638,7 @@
     const FIREBASE_DB_URL = '';
     const FIREBASE_PATH = '/dohyeon_emblem_records.json';
     const STORAGE_KEY = 'dohyeon_emblem_tracker_v1';
+    const MONTHLY_DAILY_START_DATE = '2027-01-01';
 
     const TIERS = [
       { id: 's3', tier: 'silver',   rank: '3', name: '실버 3',     short: '500만',   min: 5000000 },
@@ -614,9 +660,13 @@
     ];
 
     let svgUid = 0;
-    function getEmblemSVG(tierObj) {
+    function getEmblemSVG(tierObj, isMini = false) {
       const uid = 'em' + (++svgUid);
       const { tier, rank } = tierObj;
+      const fs = isMini ? 48 : 40;
+      const fsShield = isMini ? 46 : 38;
+      const ty = isMini ? 67 : 64;
+      const strokeTxt = isMini ? 'stroke="rgba(0,0,0,0.45)" stroke-width="2" paint-order="stroke"' : '';
 
       if (tier === 'silver') {
         return `
@@ -631,7 +681,7 @@
           </defs>
           <circle cx="50" cy="50" r="44" fill="url(#${uid}r)" stroke="#cbd5e1" stroke-width="2"/>
           <circle cx="50" cy="50" r="35" fill="url(#${uid}c)" stroke="#e2e8f0" stroke-width="1.5"/>
-          <text x="50" y="64" text-anchor="middle" font-size="40" font-weight="900" fill="#ffffff" font-family="Arial Black, sans-serif">${rank}</text>
+          <text x="50" y="${ty}" text-anchor="middle" font-size="${fs}" font-weight="900" fill="#ffffff" ${strokeTxt} font-family="Arial Black, sans-serif">${rank}</text>
         </svg>`;
       }
       if (tier === 'gold') {
@@ -647,7 +697,7 @@
           </defs>
           <circle cx="50" cy="50" r="44" fill="url(#${uid}r)" stroke="#fef9c3" stroke-width="2"/>
           <circle cx="50" cy="50" r="35" fill="url(#${uid}c)" stroke="#fde047" stroke-width="1.5"/>
-          <text x="50" y="64" text-anchor="middle" font-size="40" font-weight="900" fill="#fefce8" font-family="Arial Black, sans-serif">${rank}</text>
+          <text x="50" y="${ty}" text-anchor="middle" font-size="${fs}" font-weight="900" fill="#fefce8" ${strokeTxt} font-family="Arial Black, sans-serif">${rank}</text>
         </svg>`;
       }
       if (tier === 'platinum') {
@@ -664,7 +714,7 @@
           <path d="M50 8 L87 22 L83 59 C80 76 66 87 50 94 C34 87 20 76 17 59 L13 22 Z" fill="url(#${uid}r)" stroke="#ede9fe" stroke-width="2"/>
           <path d="M50 16 L79 27 L76 57 C74 71 62 80 50 86 C38 80 26 71 24 57 L21 27 Z" fill="url(#${uid}c)" stroke="#c4b5fd" stroke-width="1.5"/>
           <path d="M50 8 L63 14 L50 20 L37 14 Z" fill="#f5f3ff"/>
-          <text x="50" y="64" text-anchor="middle" font-size="38" font-weight="900" fill="#ffffff" font-family="Arial Black, sans-serif">${rank}</text>
+          <text x="50" y="${ty}" text-anchor="middle" font-size="${fsShield}" font-weight="900" fill="#ffffff" ${strokeTxt} font-family="Arial Black, sans-serif">${rank}</text>
         </svg>`;
       }
       if (tier === 'emerald') {
@@ -683,7 +733,7 @@
           <path d="M50 8 L86 21 L82 59 C79 76 66 87 50 94 C34 87 21 76 18 59 L14 21 Z" fill="url(#${uid}r)" stroke="#ecfccb" stroke-width="2"/>
           <path d="M50 17 L77 27 L74 56 C72 70 61 79 50 85 C39 79 28 70 26 56 L23 27 Z" fill="url(#${uid}c)" stroke="#86efac" stroke-width="1.5"/>
           <path d="M50 8 L61 15 L50 22 L39 15 Z" fill="#bef264"/>
-          <text x="50" y="64" text-anchor="middle" font-size="38" font-weight="900" fill="#fefce8" font-family="Arial Black, sans-serif">${rank}</text>
+          <text x="50" y="${ty}" text-anchor="middle" font-size="${fsShield}" font-weight="900" fill="#fefce8" ${strokeTxt} font-family="Arial Black, sans-serif">${rank}</text>
         </svg>`;
       }
       if (tier === 'diamond') {
@@ -702,7 +752,7 @@
           <path d="M50 6 L85 20 L82 59 C78 77 65 88 50 95 C35 88 22 77 18 59 L15 20 Z" fill="url(#${uid}r)" stroke="#f0f9ff" stroke-width="2"/>
           <path d="M50 16 L76 26 L73 56 C70 70 60 79 50 85 C40 79 30 70 27 56 L24 26 Z" fill="url(#${uid}c)" stroke="#93c5fd" stroke-width="1.5"/>
           <path d="M50 4 L60 12 L50 21 L40 12 Z" fill="#bae6fd" stroke="#ffffff" stroke-width="1"/>
-          <text x="50" y="64" text-anchor="middle" font-size="38" font-weight="900" fill="#ffffff" font-family="Arial Black, sans-serif">${rank}</text>
+          <text x="50" y="${ty}" text-anchor="middle" font-size="${fsShield}" font-weight="900" fill="#ffffff" ${strokeTxt} font-family="Arial Black, sans-serif">${rank}</text>
         </svg>`;
       }
       return `
@@ -729,7 +779,7 @@
     ];
 
     let records = loadLocalRecords();
-    let chartMode = 'day';
+    let chartMode = 'year';
     let editingDate = null;
     const firebaseEnabled = Boolean(FIREBASE_DB_URL.trim());
 
@@ -876,8 +926,8 @@
     }
 
     function renderChart(list) {
-      const barsEl = document.getElementById('chartBars');
-      const labelsEl = document.getElementById('chartLabels');
+      const scrollEl = document.getElementById('chartScroll');
+      const trackEl = document.getElementById('chartTrack');
       const captionEl = document.getElementById('chartCaption');
 
       const diffs = [];
@@ -890,54 +940,82 @@
       }
 
       let groups = [];
-      if (chartMode === 'day') {
-        groups = diffs.slice(-14).map(d => ({
-          label: d.date.slice(5).replace('-', '/'),
-          val: Math.max(0, d.delta),
-          caption: `${d.date} (${d.days}일간 합계) : +${formatNum(d.delta)}명`
-        }));
-      } else if (chartMode === 'month') {
-        const map = {};
-        diffs.forEach(d => {
-          const k = d.date.slice(0, 7);
-          map[k] = (map[k] || 0) + d.delta;
-        });
-        groups = Object.entries(map).slice(-12).map(([k, v]) => ({
-          label: k.slice(2).replace('-', '.'),
-          val: Math.max(0, v),
-          caption: `${k} 합계 : +${formatNum(v)}명`
-        }));
-      } else {
+      if (chartMode === 'year') {
         const map = {};
         diffs.forEach(d => {
           const k = d.date.slice(0, 4);
           map[k] = (map[k] || 0) + d.delta;
         });
+        groups = Object.entries(map).map(([k, v]) => {
+          // 해당 년도 12/31 기록이 있으면 우선 사용, 없으면 그 해의 마지막 기록 사용
+          const yearRecords = list.filter(r => r.date.startsWith(k + '-'));
+          const endRec = yearRecords.find(r => r.date === `${k}-12-31`) || yearRecords[yearRecords.length - 1];
+          const badgeInfo = endRec ? getTierInfo(endRec.total).cur : null;
+          const badgeTitle = endRec
+            ? `${endRec.date} 기준 ${badgeInfo.name} (${formatNum(endRec.total)}명)`
+            : '';
+          return {
+            label: k,
+            val: Math.max(0, v),
+            caption: `${k}년 합계 : +${formatNum(v)}명${endRec ? ` (${endRec.date} 기준 ${badgeInfo.name})` : ''}`,
+            badgeHtml: badgeInfo
+              ? `<span class="year-badge-wrap" title="${badgeTitle}">${getEmblemSVG(badgeInfo, true)}</span>`
+              : '',
+            isYear: true
+          };
+        });
+      } else if (chartMode === 'month') {
+        const map = {};
+        diffs.filter(d => d.date >= MONTHLY_DAILY_START_DATE).forEach(d => {
+          const k = d.date.slice(0, 7);
+          map[k] = (map[k] || 0) + d.delta;
+        });
         groups = Object.entries(map).map(([k, v]) => ({
-          label: k,
+          label: k.slice(2).replace('-', '.'),
           val: Math.max(0, v),
-          caption: `${k}년 합계 : +${formatNum(v)}명`
+          caption: `${k} 합계 : +${formatNum(v)}명`,
+          badgeHtml: '',
+          isYear: false
         }));
+      } else {
+        groups = diffs
+          .filter(d => d.date >= MONTHLY_DAILY_START_DATE)
+          .map(d => ({
+            label: d.date.slice(5).replace('-', '/'),
+            val: Math.max(0, d.delta),
+            caption: `${d.date} (${d.days}일간 합계) : +${formatNum(d.delta)}명`,
+            badgeHtml: '',
+            isYear: false
+          }));
       }
 
       if (!groups.length) {
-        barsEl.innerHTML = `<div style="color:var(--sub); font-size:13px; padding-bottom:60px;">기록이 2개 이상이면 증가 추이가 표시됩니다.</div>`;
-        labelsEl.innerHTML = '';
+        const emptyText = chartMode === 'year'
+          ? '기록이 2개 이상이면 증가 추이가 표시됩니다.'
+          : '월별·일별 기록은 2027년 1월 1일부터 표시됩니다.';
+        trackEl.innerHTML = `<div class="chart-empty">${emptyText}</div>`;
         captionEl.textContent = '';
         return;
       }
 
       const maxVal = Math.max(1, ...groups.map(g => g.val));
-      barsEl.innerHTML = groups.map(g => {
-        const h = Math.max(6, Math.round((g.val / maxVal) * 145));
+      trackEl.innerHTML = groups.map(g => {
+        const h = Math.max(6, Math.round((g.val / maxVal) * 135));
         return `
-          <div class="bar-col" title="${g.caption}">
+          <div class="bar-col ${g.isYear ? 'year-col' : ''}" title="${g.caption}">
             <div class="bar-val">+${formatNum(g.val)}</div>
-            <div class="bar-rect" style="height:${h}px"></div>
+            <div class="bar-stage">
+              <div class="bar-rect" style="height:${h}px"></div>
+            </div>
+            <div class="bar-label">
+              <span>${g.label}</span>
+              ${g.badgeHtml}
+            </div>
           </div>`;
       }).join('');
-      labelsEl.innerHTML = groups.map(g => `<div class="chart-label-item">${g.label}</div>`).join('');
+
       captionEl.textContent = groups[groups.length - 1].caption;
+      scrollEl.scrollLeft = scrollEl.scrollWidth;
     }
 
     function renderRoadmap(curIdx) {
